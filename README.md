@@ -36,7 +36,7 @@ Open http://localhost:3000. Try http://localhost:3000/editor/?sample=1 to load t
 | Script              | What it does                                                         |
 | ------------------- | -------------------------------------------------------------------- |
 | `npm run dev`       | Starts the development server                                        |
-| `npm run build`     | Builds the static site into `out/`                                   |
+| `npm run build`     | Builds the static site into `out/`, then runs the export fix below   |
 | `npm start`         | Serves `out/` locally (runs `npx serve`)                             |
 | `npm run lint`      | Runs ESLint                                                          |
 | `npm run typecheck` | Generates route types and runs `tsc --noEmit`                        |
@@ -61,6 +61,8 @@ $env:NEXT_PUBLIC_SITE_URL="https://your-domain.com"; npm run build
 ## Deployment
 
 `next.config.ts` sets `output: "export"`, so `npm run build` produces a fully static site in `out/` that any static host can serve. The site uses trailing slashes (`/editor/` maps to `/editor/index.html`), so no rewrites are needed.
+
+`scripts/fix-export.mjs` runs automatically after every build (as the npm `postbuild` script). When the build runs on Windows, Next.js writes the per-route prefetch files into nested folders (`editor/__next.editor/__PAGE__.txt`) instead of the dotted file name the browser requests (`editor/__next.editor.__PAGE__.txt`), which causes 404s and can break client-side navigation. The script renames them. On macOS and Linux it finds nothing to do. If you call `next build` directly instead of `npm run build`, run `node scripts/fix-export.mjs` afterwards.
 
 ### Vercel
 
@@ -128,6 +130,7 @@ src/
       sample.ts           The fictional sample resume
       photo.ts            Photo cropping and downscaling
     pdf/export-pdf.ts     Vector PDF export (walks the preview pages and redraws them with jsPDF)
+scripts/fix-export.mjs    Post-build fix for prefetch file names in exports built on Windows
 public/
   fonts/                  Resume fonts (TTF) and their licences
   og.png                  Open Graph image
