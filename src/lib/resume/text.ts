@@ -1,0 +1,169 @@
+import type { DateFormat, Item } from "./types";
+
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+export interface ParsedDate {
+  year: number;
+  /** 1–12, or 0 when only a year was given. */
+  month: number;
+}
+
+function validYear(y: number): boolean {
+  return y >= 1900 && y <= 2100;
+}
+
+/**
+ * Understands the common ways people type a month: 2024-03, 03/2024, 3.2024,
+ * Mar 2024, March 2024 and plain 2024. Returns null for anything else, which
+ * callers then show exactly as typed (for example "Summer 2020").
+ */
+export function parseDate(raw: string): ParsedDate | null {
+  const s = raw.trim();
+  if (!s) return null;
+  let m = /^(\d{4})$/.exec(s);
+  if (m) return validYear(+m[1]) ? { year: +m[1], month: 0 } : null;
+  m = /^(\d{4})[-/.](\d{1,2})$/.exec(s);
+  if (m && +m[2] >= 1 && +m[2] <= 12 && validYear(+m[1])) return { year: +m[1], month: +m[2] };
+  m = /^(\d{1,2})[-/. ](\d{4})$/.exec(s);
+  if (m && +m[1] >= 1 && +m[1] <= 12 && validYear(+m[2])) return { year: +m[2], month: +m[1] };
+  m = /^([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(s);
+  if (m) {
+    const name = m[1].toLowerCase() === "sept" ? "sep" : m[1].toLowerCase();
+    const idx = MONTHS.findIndex((mo) => mo.toLowerCase().startsWith(name));
+    if (idx >= 0 && validYear(+m[2])) return { year: +m[2], month: idx + 1 };
+  }
+  return null;
+}
+
+export function formatDate(raw: string, format: DateFormat): string {
+  const d = parseDate(raw);
+  if (!d) return raw.trim();
+  if (format === "YYYY" || d.month === 0) return String(d.year);
+  if (format === "MM/YYYY") return `${String(d.month).padStart(2, "0")}/${d.year}`;
+  const name = MONTHS[d.month - 1];
+  return `${format === "MMM YYYY" ? name.slice(0, 3) : name} ${d.year}`;
+}
+
+/** "Mar 2021 – Present", "2019 – 2022", or a single date. */
+export function formatRange(item: Pick<Item, "start" | "end" | "current">, format: DateFormat): string {
+  const start = formatDate(item.start, format);
+  const end = item.current ? "Present" : formatDate(item.end, format);
+  if (start && end) return start === end ? start : `${start} – ${end}`;
+  return start || end;
+}
+
+export type TextLine = { type: "bullet" | "para"; text: string };
+
+const BULLET_RE = /^\s*(?:[-*•·▪◦‣–—]|\d{1,2}[.)])\s+/;
+
+/** Splits free text into paragraphs and bullets. Blank lines are dropped. */
+export function parseLines(text: string): TextLine[] {
+  const out: TextLine[] = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || /^[-*•·▪◦‣–—]$/.test(line)) continue;
+    if (/^[-*•·▪◦‣–—]\s+/.test(line)) out.push({ type: "bullet", text: line.replace(/^[-*•·▪◦‣–—]\s+/, "").trim() });
+    else out.push({ type: "para", text: line });
+  }
+  return out;
+}
+
+/** Rewrites pasted bullet characters (•, *, –, 1.) to the "- " form the editor uses. */
+export function normalizeBullets(text: string): string {
+  return text
+    .split(/\r?\n/)
+    .map((line) => (BULLET_RE.test(line) ? `- ${line.replace(BULLET_RE, "")}` : line))
+    .join("\n");
+}
+
+export type Inline = { text: string; bold?: boolean; italic?: boolean };
+
+/** Minimal inline formatting: **bold** and *italic*. */
+export function parseInline(text: string): Inline[] {
+  const out: Inline[] = [];
+  const re = /\*\*([^*\n]+?)\*\*|\*([^*\s][^*\n]*?)\*/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index) });
+    if (m[1] !== undefined) out.push({ text: m[1], bold: true });
+    else out.push({ text: m[2], italic: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last) });
+  return out;
+}
+
+export function stripInline(text: string): string {
+  return parseInline(text)
+    .map((p) => p.text)
+    .join("");
+}
+
+/** Splits a comma, semicolon or newline separated list. */
+export function splitList(text: string): string[] {
+  return text
+    .split(/[,;\n]+/)
+    .map((s) => s.replace(/^[-•*]\s+/, "").trim())
+    .filter(Boolean);
+}
+
+export function displayUrl(url: string): string {
+  return url
+    .trim()
+    .replace(/^https?:\/\//i, "")
+    .replace(/^mailto:/i, "")
+    .replace(/\/$/, "");
+}
+
+/** Makes a typed address clickable. Only http(s), mailto and tel links are produced. */
+export function hrefFor(value: string, kind: "url" | "email" | "phone" = "url"): string | undefined {
+  const v = value.trim();
+  if (!v) return undefined;
+  if (kind === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : undefined;
+  if (kind === "phone") {
+    const digits = v.replace(/[^\d+]/g, "");
+    return digits.length >= 5 ? `tel:${digits}` : undefined;
+  }
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return undefined;
+  return /^[^\s/]+\.[^\s/]+/.test(v) ? `https://${v}` : undefined;
+}
+
+export function countWords(text: string): number {
+  const t = text.trim();
+  return t ? t.split(/\s+/).length : 0;
+}
+
+export interface TextStats {
+  chars: number;
+  words: number;
+  bullets: number;
+  longBullets: number;
+}
+
+export const LONG_BULLET = 190;
+
+export function textStats(text: string): TextStats {
+  const lines = parseLines(text);
+  const bullets = lines.filter((l) => l.type === "bullet");
+  return {
+    chars: text.trim().length,
+    words: countWords(text),
+    bullets: bullets.length,
+    longBullets: bullets.filter((b) => b.text.length > LONG_BULLET).length,
+  };
+}

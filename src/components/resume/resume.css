@@ -1,0 +1,479 @@
+/* Resume fonts. The same TTF files are embedded in exported PDFs, so the preview and the PDF share metrics. */
+@font-face { font-family: "RF Inter"; src: url("/fonts/inter-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Inter"; src: url("/fonts/inter-400i.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "RF Inter"; src: url("/fonts/inter-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Inter"; src: url("/fonts/inter-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF DM Sans"; src: url("/fonts/dm-sans-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF DM Sans"; src: url("/fonts/dm-sans-400i.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "RF DM Sans"; src: url("/fonts/dm-sans-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF DM Sans"; src: url("/fonts/dm-sans-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Lato"; src: url("/fonts/lato-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Lato"; src: url("/fonts/lato-400i.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "RF Lato"; src: url("/fonts/lato-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-400i.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-400i.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Playfair"; src: url("/fonts/playfair-display-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "RF Playfair"; src: url("/fonts/playfair-display-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/*
+ * Resume styles. Rules for the PDF exporter, which redraws these pages from the
+ * computed layout: plain solid colours only (no opacity, gradients or shadows),
+ * no pseudo-elements, and no list markers. Anything visible must be a real
+ * element or real text.
+ */
+.rf-root {
+  --rf-ink: #1c1d20;
+  --rf-muted: #5a6068;
+  --rf-rule: #d3d6db;
+  font-family: var(--rf-font-body);
+  font-size: var(--rf-size);
+  line-height: var(--rf-lh);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  color: var(--rf-ink);
+  font-synthesis: none;
+  font-variant-ligatures: none;
+  font-kerning: normal;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+  color-scheme: light;
+}
+.rf-root *,
+.rf-root *::before,
+.rf-root *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid transparent;
+}
+.rf-root a {
+  color: inherit;
+  text-decoration: none;
+  /* Links are live in the exported PDF; in the preview a stray click should not open a mail client. */
+  pointer-events: none;
+}
+.rf-root strong {
+  font-weight: 700;
+}
+.rf-root em {
+  font-style: italic;
+}
+
+.rf-measure {
+  position: fixed;
+  left: -100000px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.rf-sheet {
+  position: relative;
+  flex-shrink: 0;
+}
+.rf-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  background: #ffffff;
+  transform-origin: 0 0;
+}
+.rf-col {
+  position: absolute;
+}
+.rf-side-bg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.rf-band-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+.rf-block {
+  display: flow-root;
+}
+
+/* Header */
+.rf-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+}
+.rf-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.rf-name {
+  font-family: var(--rf-font-head);
+  font-size: 2.5em;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.rf-headline {
+  margin-top: 0.3em;
+  font-size: 1.18em;
+  line-height: 1.3;
+  color: var(--rf-accent-ink);
+}
+.rf-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 1.4em;
+  margin-top: 0.7em;
+  font-size: 0.93em;
+  color: var(--rf-muted);
+}
+.rf-photo {
+  display: block;
+  flex-shrink: 0;
+  width: 6.6em;
+  height: 6.6em;
+  object-fit: cover;
+}
+.rf-photo-circle {
+  border-radius: 50%;
+}
+.rf-photo-rounded {
+  border-radius: 0.8em;
+}
+
+/* Section titles */
+.rf-stitle {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-family: var(--rf-font-head);
+  font-size: 1.02em;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--rf-accent-ink);
+}
+.rf-stitle-mark,
+.rf-stitle-rule {
+  display: none;
+}
+
+/* Entries */
+.rf-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.2em;
+}
+.rf-etitle {
+  font-weight: 700;
+}
+.rf-edate,
+.rf-eloc {
+  color: var(--rf-muted);
+  font-size: 0.93em;
+}
+.rf-row > .rf-edate,
+.rf-row > .rf-eloc {
+  flex-shrink: 0;
+  max-width: 45%;
+  text-align: right;
+}
+.rf-elink {
+  color: var(--rf-muted);
+  font-size: 0.93em;
+}
+.rf-bullet {
+  display: flex;
+  gap: 0.6em;
+  padding-left: 0.25em;
+}
+.rf-bullet-mark {
+  flex-shrink: 0;
+  color: var(--rf-accent-ink);
+}
+.rf-bullet-text {
+  flex: 1;
+  min-width: 0;
+}
+.rf-skill-label {
+  font-weight: 700;
+}
+.rf-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.38em 0.4em;
+  margin-top: 0.35em;
+}
+.rf-tag {
+  padding: 0.08em 0.6em;
+  border-radius: 0.3em;
+  background: var(--rf-accent-soft);
+  color: var(--rf-accent-ink);
+  font-size: 0.92em;
+}
+.rf-inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1.8em;
+}
+.rf-lang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5em;
+}
+.rf-lang-name {
+  font-weight: 700;
+}
+.rf-lang-level {
+  color: var(--rf-muted);
+  font-size: 0.93em;
+}
+
+/* Narrow column */
+.rf-col-side .rf-contacts {
+  flex-direction: column;
+  gap: 0.28em;
+  margin-top: 0;
+}
+.rf-col-side .rf-edate {
+  margin-top: 0.05em;
+}
+.rf-side-photo {
+  display: flex;
+  justify-content: center;
+}
+.rf-side-photo .rf-photo {
+  width: 8.4em;
+  height: 8.4em;
+}
+
+/* Label column (minimal) */
+.rf-gut {
+  display: flex;
+  gap: 1.8em;
+}
+.rf-gut-label {
+  flex: 0 0 21%;
+  padding-top: 0.2em;
+  font-size: 0.8em;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rf-accent-ink);
+}
+.rf-gut-body {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ───────── Classic ───────── */
+.rf-t-classic .rf-header {
+  flex-direction: column;
+  gap: 0.9em;
+  text-align: center;
+}
+.rf-t-classic .rf-header-text {
+  width: 100%;
+}
+.rf-t-classic .rf-name {
+  font-size: 2.55em;
+  letter-spacing: 0.01em;
+}
+.rf-t-classic .rf-headline {
+  color: var(--rf-muted);
+}
+.rf-t-classic .rf-contacts {
+  justify-content: center;
+  color: var(--rf-ink);
+}
+.rf-t-classic .rf-stitle {
+  padding-bottom: 0.28em;
+  border-bottom: 1px solid var(--rf-accent-ink);
+  font-size: 0.92em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rf-t-classic .rf-esub {
+  font-style: italic;
+}
+
+/* ───────── Modern ───────── */
+.rf-t-modern .rf-side-bg {
+  background: var(--rf-accent);
+}
+.rf-t-modern .rf-name {
+  font-size: 2.7em;
+  color: var(--rf-accent-ink);
+}
+.rf-t-modern .rf-headline {
+  color: var(--rf-ink);
+  font-weight: 600;
+}
+.rf-t-modern .rf-col-main .rf-stitle {
+  font-size: 0.9em;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.rf-t-modern .rf-col-main .rf-stitle-rule {
+  display: block;
+  flex: 1;
+  height: 1px;
+  background: var(--rf-rule);
+}
+.rf-t-modern .rf-esub {
+  color: var(--rf-accent-ink);
+  font-weight: 600;
+}
+.rf-t-modern .rf-col-side {
+  color: var(--rf-on-accent);
+}
+.rf-t-modern .rf-col-side .rf-stitle {
+  padding-bottom: 0.38em;
+  border-bottom: 1px solid var(--rf-on-accent-rule);
+  color: var(--rf-on-accent);
+  font-size: 0.84em;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.rf-t-modern .rf-col-side .rf-contacts {
+  color: var(--rf-on-accent);
+}
+.rf-t-modern .rf-col-side .rf-esub {
+  color: var(--rf-on-accent);
+  font-weight: 400;
+}
+.rf-t-modern .rf-col-side .rf-edate,
+.rf-t-modern .rf-col-side .rf-eloc,
+.rf-t-modern .rf-col-side .rf-elink,
+.rf-t-modern .rf-col-side .rf-lang-level,
+.rf-t-modern .rf-col-side .rf-bullet-mark {
+  color: var(--rf-on-accent-muted);
+}
+
+/* ───────── Compact ───────── */
+.rf-t-compact .rf-header {
+  align-items: flex-end;
+  gap: 1.2em;
+  padding-bottom: 0.65em;
+  border-bottom: 2px solid var(--rf-accent-ink);
+}
+.rf-t-compact .rf-photo {
+  width: 4.6em;
+  height: 4.6em;
+  align-self: center;
+}
+.rf-t-compact .rf-name {
+  font-size: 2.05em;
+}
+.rf-t-compact .rf-headline {
+  margin-top: 0.15em;
+  font-size: 1.08em;
+}
+.rf-t-compact .rf-contacts {
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  max-width: 48%;
+  margin-top: 0;
+  text-align: right;
+  line-height: 1.35;
+}
+.rf-t-compact .rf-stitle {
+  padding: 0.12em 0.55em;
+  background: var(--rf-accent-soft);
+  font-size: 0.88em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rf-t-compact .rf-eloc {
+  font-size: 1em;
+}
+.rf-t-compact .rf-bullet {
+  padding-left: 0.1em;
+}
+
+/* ───────── Minimal ───────── */
+.rf-t-minimal .rf-name {
+  font-size: 2.9em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.rf-t-minimal .rf-headline {
+  color: var(--rf-muted);
+}
+.rf-t-minimal .rf-etitle {
+  font-weight: 600;
+}
+.rf-t-minimal .rf-esub {
+  color: var(--rf-muted);
+}
+.rf-t-minimal .rf-bullet {
+  padding-left: 0;
+}
+.rf-t-minimal .rf-bullet-mark {
+  color: var(--rf-muted);
+}
+
+/* ───────── Banner ───────── */
+.rf-t-banner .rf-band .rf-header {
+  padding: calc(var(--rf-m) * 0.85) var(--rf-m);
+  background: var(--rf-accent);
+  color: var(--rf-on-accent);
+}
+.rf-t-banner .rf-band .rf-headline {
+  color: var(--rf-on-accent);
+}
+.rf-t-banner .rf-band .rf-contacts {
+  color: var(--rf-on-accent-muted);
+}
+.rf-t-banner .rf-stitle {
+  color: var(--rf-ink);
+  font-size: 1.1em;
+}
+.rf-t-banner .rf-stitle-mark {
+  display: block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 0.1em;
+  background: var(--rf-accent);
+}
+.rf-t-banner .rf-esub {
+  color: var(--rf-accent-ink);
+  font-weight: 600;
+}
+
+/* Printing: only the pages, one sheet each, with no browser margins. */
+@media print {
+  .rf-pages {
+    display: block !important;
+  }
+  .rf-sheet {
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    break-after: page;
+    break-inside: avoid;
+  }
+  .rf-sheet:last-child {
+    break-after: auto;
+  }
+  .rf-page {
+    position: relative;
+    transform: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
