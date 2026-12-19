@@ -155,7 +155,7 @@ function Welcome() {
             </button>
           </div>
           {importer.input}
-          <Button type="button" variant="ghost" className="mt-4 text-muted-foreground" onClick={importer.open}>
+          <Button type="button" variant="ghost" className="mt-4 h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal text-muted-foreground" onClick={importer.open}>
             <FileUp /> Import a ResumeForge or JSON Resume file
           </Button>
         </div>
