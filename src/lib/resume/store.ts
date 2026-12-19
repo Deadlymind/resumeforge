@@ -65,6 +65,13 @@ function ensure(): StoreState {
   if (!state) {
     state = read();
     window.addEventListener("pagehide", flush);
+    // Another tab saved: take its version, unless this tab has an edit of its own waiting to be written.
+    // Without this, the next keystroke here wrote this tab's old copy over everything the other tab did.
+    window.addEventListener("storage", (e) => {
+      if (e.key !== STORAGE_KEY || timer) return;
+      state = read();
+      listeners.forEach((l) => l());
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") flush();
     });

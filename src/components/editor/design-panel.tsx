@@ -218,7 +218,7 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
         variant="ghost"
         size="sm"
         className="text-muted-foreground"
-        onClick={() => set({ ...DEFAULT_SETTINGS, template: s.template, pageSize: s.pageSize, showPhoto: s.showPhoto, photoShape: s.photoShape })}
+        onClick={() => set({ ...DEFAULT_SETTINGS, template: s.template, pageSize: s.pageSize, showPhoto: s.showPhoto, photoShape: s.photoShape, dateFormat: s.dateFormat })}
       >
         <RotateCcw /> Reset colours, fonts and spacing
       </Button>

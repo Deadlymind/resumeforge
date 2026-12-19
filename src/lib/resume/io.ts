@@ -36,7 +36,7 @@ function cleanItem(v: unknown): Item {
 
 function cleanSection(v: unknown): Section | null {
   if (!isObj(v)) return null;
-  const kind = (typeof v.kind === "string" && v.kind in KIND_META ? v.kind : "custom") as SectionKind;
+  const kind = (typeof v.kind === "string" && Object.prototype.hasOwnProperty.call(KIND_META, v.kind) ? v.kind : "custom") as SectionKind;
   const items = arr(v.items).slice(0, 100).map(cleanItem);
   return newSection(kind, {
     title: str(v.title, 120) || KIND_META[kind].label,
@@ -145,6 +145,10 @@ function fromJsonResume(o: Loose): Resume {
     text: bullets(e.summary, e.highlights),
   }), "Volunteering");
   add("custom", o.awards, (e) => ({ title: str(e.title), subtitle: str(e.awarder), end: ym(e.date), text: str(e.summary) }), "Awards");
+  // These three are standard JSON Resume sections too; they used to be dropped without a word.
+  add("custom", o.publications, (e) => ({ title: str(e.name), subtitle: str(e.publisher), end: ym(e.releaseDate), url: str(e.url), text: str(e.summary) }), "Publications");
+  add("custom", o.interests, (e) => ({ title: str(e.name), text: arr(e.keywords).map((k) => str(k)).join(", ") }), "Interests");
+  add("custom", o.references, (e) => ({ title: str(e.name), text: str(e.reference) }), "References");
 
   return cleanResume({
     name: str(b.name) ? `${str(b.name)} (imported)` : "Imported resume",
@@ -248,9 +252,9 @@ export function toPlainText(resume: Resume): string {
 
 export function fileSlug(resume: Resume): string {
   const base = (resume.basics.name || resume.name || "resume")
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9]+/g, "-")
+    // Letters of every alphabet stay: Łukasz became "ukasz" and a Cyrillic or Chinese name became "resume".
+    .normalize("NFC")
+    .replace(new RegExp("[^\\p{L}\\p{N}]+", "gu"), "-")
     .replace(/^-+|-+$/g, "");
   return base || "resume";
 }

@@ -157,9 +157,22 @@ export function SmartTextarea({
     const el = ref.current;
     if (!el) return;
     const { selectionStart: s, selectionEnd: e } = el;
-    const selected = el.value.slice(s, e);
-    replaceRange(el, s, e, `${marker}${selected || "text"}${marker}`, onChange);
-    el.setSelectionRange(s + marker.length, s + marker.length + (selected || "text").length);
+    const selected = el.value.slice(s, e) || "text";
+    // Each line is wrapped on its own, after its bullet mark and inside its outer spaces: the marks do not
+    // work across a line break, around the dash of a bullet or next to a space.
+    const parts = selected.split("\n").map((line) => {
+      const m = /^(\s*(?:[-*•]\s+)?)(.*?)(\s*)$/.exec(line);
+      const lead = m?.[1] ?? "";
+      const body = m?.[2] ?? "";
+      const tail = m?.[3] ?? "";
+      return body ? { lead, inner: body.length, text: `${lead}${marker}${body}${marker}${tail}` } : { lead: "", inner: 0, text: line };
+    });
+    replaceRange(el, s, e, parts.map((p) => p.text).join("\n"), onChange);
+    const only = parts.length === 1 ? parts[0] : undefined;
+    if (only && only.inner) {
+      const from = s + only.lead.length + marker.length;
+      el.setSelectionRange(from, from + only.inner);
+    }
   };
 
   const toggleBullets = () => {

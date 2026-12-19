@@ -116,7 +116,8 @@ export function stripInline(text: string): string {
 /** Splits a comma, semicolon or newline separated list. */
 export function splitList(text: string): string[] {
   return text
-    .split(/[,;\n]+/)
+    // A comma inside brackets belongs to the entry: "AWS (EC2, S3), Docker" is two skills, not three.
+    .split(/[,;\n]+(?![^()]*\))/)
     .map((s) => s.replace(/^[-•*]\s+/, "").trim())
     .filter(Boolean);
 }
@@ -139,7 +140,10 @@ export function hrefFor(value: string, kind: "url" | "email" | "phone" = "url"):
     return digits.length >= 5 ? `tel:${digits}` : undefined;
   }
   if (/^https?:\/\//i.test(v)) return v;
-  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return undefined;
+  // An email address typed as a link is a mailto link, not https://me@work.com.
+  if (/^[^\s@/:]+@[^\s@/]+\.[^\s@/]+$/.test(v)) return `mailto:${v}`;
+  // "example.com:8080/x" starts like a scheme but is a host and a port.
+  if (/^[a-z][a-z0-9+.-]*:(?!\d)/i.test(v)) return undefined;
   return /^[^\s/]+\.[^\s/]+/.test(v) ? `https://${v}` : undefined;
 }
 
@@ -162,7 +166,8 @@ export function textStats(text: string): TextStats {
   const bullets = lines.filter((l) => l.type === "bullet");
   return {
     chars: text.trim().length,
-    words: countWords(text),
+    // Counted on the text as printed, without bullet marks and ** marks.
+    words: countWords(lines.map((l) => stripInline(l.text)).join(" ")),
     bullets: bullets.length,
     longBullets: bullets.filter((b) => b.text.length > LONG_BULLET).length,
   };
