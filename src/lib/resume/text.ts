@@ -83,9 +83,12 @@ export function parseLines(text: string): TextLine[] {
 
 /** Rewrites pasted bullet characters (•, *, –, 1.) to the "- " form the editor uses. */
 export function normalizeBullets(text: string): string {
-  return text
-    .split(/\r?\n/)
-    .map((line) => (BULLET_RE.test(line) ? `- ${line.replace(BULLET_RE, "")}` : line))
+  const lines = text.split(/\r?\n/);
+  // One line that starts with "3. " is an ordinal or a date; two or more are a numbered list.
+  const numbered = /^\s*\d{1,2}[.)]\s+/;
+  const isList = lines.filter((l) => numbered.test(l)).length > 1;
+  return lines
+    .map((line) => (BULLET_RE.test(line) && (isList || !numbered.test(line)) ? `- ${line.replace(BULLET_RE, "")}` : line))
     .join("\n");
 }
 
@@ -94,13 +97,15 @@ export type Inline = { text: string; bold?: boolean; italic?: boolean };
 /** Minimal inline formatting: **bold** and *italic*. */
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
-  const re = /\*\*([^*\n]+?)\*\*|\*([^*\s][^*\n]*?)\*/g;
+  // ***both*** comes from pressing Bold and then Italic on the same words.
+  const re = /\*\*\*([^*\n]+?)\*\*\*|\*\*([^*\n]+?)\*\*|\*([^*\s][^*\n]*?)\*/g;
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push({ text: text.slice(last, m.index) });
-    if (m[1] !== undefined) out.push({ text: m[1], bold: true });
-    else out.push({ text: m[2], italic: true });
+    if (m[1] !== undefined) out.push({ text: m[1], bold: true, italic: true });
+    else if (m[2] !== undefined) out.push({ text: m[2], bold: true });
+    else out.push({ text: m[3], italic: true });
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });
@@ -136,7 +141,9 @@ export function hrefFor(value: string, kind: "url" | "email" | "phone" = "url"):
   if (!v) return undefined;
   if (kind === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : undefined;
   if (kind === "phone") {
-    const digits = v.replace(/[^\d+]/g, "");
+    // One number only: stop at an extension or a second number, and drop the "(0)" of "+44 (0)20 …".
+    const one = v.split(/[/;,]|\s+(?:ext|extn|x)\b\.?|\s+x(?=\d)/i)[0].replace(/^(\+[\d\s]*)\(\s*0\s*\)/, "$1");
+    const digits = one.replace(/[^\d+]/g, "");
     return digits.length >= 5 ? `tel:${digits}` : undefined;
   }
   if (/^https?:\/\//i.test(v)) return v;

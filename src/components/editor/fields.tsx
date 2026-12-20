@@ -185,17 +185,20 @@ export function SmartTextarea({
       s = 0;
       e = text.length;
     } else {
+      // A selection made with Shift+Down ends at the start of the next line; that line is not part of it.
+      if (e > s && text[e - 1] === "\n") e -= 1;
       s = text.lastIndexOf("\n", s - 1) + 1;
       const nl = text.indexOf("\n", e);
       e = nl === -1 ? text.length : nl;
     }
     const lines = text.slice(s, e).split("\n");
+    const mark = /^\s*[-*•·▪◦‣–—]\s+/; // every mark the preview draws as a bullet
     const filled = lines.filter((l) => l.trim());
-    const allBullets = filled.length > 0 && filled.every((l) => /^\s*- /.test(l));
+    const allBullets = filled.length > 0 && filled.every((l) => mark.test(l));
     const next = lines
       .map((l) => {
         if (!l.trim()) return filled.length === 0 ? "- " : l;
-        return allBullets ? l.replace(/^\s*- /, "") : /^\s*- /.test(l) ? l : `- ${l.trim()}`;
+        return allBullets ? l.replace(mark, "") : mark.test(l) ? l : `- ${l.trim()}`;
       })
       .join("\n");
     replaceRange(el, s, e, next, onChange);

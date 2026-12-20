@@ -108,7 +108,12 @@ function fromJsonResume(o: Loose): Resume {
   };
   const bullets = (summary: unknown, highlights: unknown) =>
     [str(summary), ...arr(highlights).map((h) => `- ${str(h)}`)].filter((l) => l.trim()).join("\n");
-  const ym = (d: unknown) => str(d, 40).slice(0, 7);
+  // Only a full ISO date is cut to its month; "Jun 2014" or "06/2014" is kept and understood by parseDate.
+  const ym = (d: unknown) => {
+    const s = str(d, 40).trim();
+    const m = /^(\d{4}[-/.]\d{1,2})[-/.T]\d/.exec(s);
+    return m ? m[1] : s;
+  };
 
   if (str(b.summary)) sections.push(newSection("summary", { items: [newItem({ text: str(b.summary) })] }));
   add("experience", o.work, (e) => ({
@@ -234,7 +239,8 @@ export function toPlainText(resume: Resume): string {
         const head = [it.title, it.subtitle, it.location].map((s) => s.trim()).filter(Boolean).join(", ");
         const dates = formatRange(it, settings.dateFormat);
         const hasBody = it.text.trim() || it.url.trim();
-        if (!head && !dates && !hasBody) continue;
+        // Same test as the preview: the "current" switch alone does not make an entry.
+        if (!head && !hasBody && !it.start.trim() && !it.end.trim()) continue;
         if (!first) push("");
         first = false;
         if (head || dates) push([head, dates].filter(Boolean).join(" | "));
@@ -254,7 +260,7 @@ export function fileSlug(resume: Resume): string {
   const base = (resume.basics.name || resume.name || "resume")
     // Letters of every alphabet stay: Łukasz became "ukasz" and a Cyrillic or Chinese name became "resume".
     .normalize("NFC")
-    .replace(new RegExp("[^\\p{L}\\p{N}]+", "gu"), "-")
+    .replace(new RegExp("[^\\p{L}\\p{M}\\p{N}]+", "gu"), "-")
     .replace(/^-+|-+$/g, "");
   return base || "resume";
 }

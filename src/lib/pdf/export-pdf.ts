@@ -221,7 +221,12 @@ function collectPage(page: HTMLElement, widthPt: number): Op[] {
     }
 
     for (const run of runs) {
-      let str = data.slice(run.start, run.end).replace(/\s+/g, " ");
+      // Soft hyphens and zero-width characters are invisible in the preview; some fonts would draw a hyphen or an empty box.
+      let str = data
+        .slice(run.start, run.end)
+        .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "")
+        .replace(/\s+/g, " ");
+      if (!str) continue;
       if (upper) str = str.toUpperCase();
       else if (lower) str = str.toLowerCase();
       ops.push({
