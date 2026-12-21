@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageMenu } from "../../app/language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -124,6 +125,7 @@ function Welcome() {
           </span>
         </Link>
         <div className="ml-auto">
+          <LanguageMenu />
           <ThemeToggle />
         </div>
       </header>
@@ -282,7 +284,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="min-w-0 max-w-[36vw] shrink justify-start gap-1.5 px-2 sm:max-w-xs" aria-label={`Resume: ${resume.name}. Open resume menu`}>
               <FileText className="text-muted-foreground" />
-              <span className="truncate">{resume.name}</span>
+              <span translate="no" className="truncate">{resume.name}</span>
               <ChevronsUpDown className="size-3.5 text-muted-foreground" />
             </Button>
           </DropdownMenuTrigger>
@@ -325,6 +327,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
 
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2.5">
           <SaveBadge />
+          <LanguageMenu />
           <ThemeToggle />
           <div className="flex">
             <Button size="lg" className="rounded-r-none bg-brand text-brand-foreground hover:bg-brand/90" onClick={downloadPdf} disabled={busy}>
@@ -438,7 +441,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
       <AlertDialog open={deleting} onOpenChange={setDeleting}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{resume.name}”?</AlertDialogTitle>
+            <AlertDialogTitle>Delete “<bdi translate="no">{resume.name}</bdi>”?</AlertDialogTitle>
             <AlertDialogDescription>
               This removes the resume from this browser. It cannot be undone, so export it as JSON first if you might want it back.
             </AlertDialogDescription>

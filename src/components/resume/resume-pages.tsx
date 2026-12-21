@@ -160,7 +160,7 @@ export function ResumePages({ resume, zoom = 1, className, onPageCount, maxPages
 
   return (
     <div className={className ? `rf-pages ${className}` : "rf-pages"}>
-      <div ref={measureRef} className={`${rootClass} rf-measure`} style={vars} aria-hidden="true">
+      <div ref={measureRef} translate="no" dir="ltr" className={`${rootClass} rf-measure`} style={vars} aria-hidden="true">
         {built.band ? (
           <div data-band style={{ width: geo.width }} className="rf-band">
             {built.band}
@@ -182,7 +182,7 @@ export function ResumePages({ resume, zoom = 1, className, onPageCount, maxPages
         return (
           <div key={page} className="rf-sheet" style={{ width: geo.width * zoom, height: geo.height * zoom }}>
             <div
-              className={`${rootClass} rf-page`}
+              translate="no" dir="ltr" className={`${rootClass} rf-page`}
               data-rf-page={page + 1}
               style={{
                 ...vars,
