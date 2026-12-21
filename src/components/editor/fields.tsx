@@ -1,5 +1,7 @@
 "use client";
 
+import { locale, plural, t } from "@/i18n";
+
 import { useId, useRef, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Bold, Italic, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,13 +64,15 @@ export function TextField({
       label={label}
       htmlFor={id}
       className={className}
-      hint={over ? <span className="text-amber-700 dark:text-amber-400">{value.length} characters. Shorter reads better here (about {softLimit}).</span> : undefined}
+      hint={over ? <span className="text-amber-700 dark:text-amber-400">{t("{count} characters. Shorter reads better here (about {limit}).", { count: value.length, limit: softLimit })}</span> : undefined}
     >
       <Input
         id={id}
         type={type}
         value={value}
-        placeholder={placeholder}
+        translate="no"
+        dir="auto"
+        placeholder={placeholder === "Design" && locale() !== "en" ? t("Design skills") : placeholder ? t(placeholder) : undefined}
         autoComplete={autoComplete}
         spellCheck={type === "text"}
         onChange={(e) => onChange(e.target.value)}
@@ -97,9 +101,9 @@ export function DateField({
   const parsed = parseDate(value);
   const shown = formatDate(value, format);
   let hint: ReactNode;
-  if (disabled) hint = "Shown as Present";
-  else if (!value.trim()) hint = "e.g. 2021-03, 03/2021 or Mar 2021";
-  else if (parsed) hint = shown === value.trim() ? "Looks good" : `Shown as ${shown}`;
+  if (disabled) hint = t("Shown as {date}", { date: t("Present") });
+  else if (!value.trim()) hint = t("e.g. 2021-03, 03/2021 or {date}", { date: formatDate("2021-03", "MMM YYYY") });
+  else if (parsed) hint = shown === value.trim() ? "Looks good" : t("Shown as {date}", { date: shown });
   else hint = "Not a date we recognise. It will be shown as typed.";
   return (
     <Field label={label} htmlFor={id} className={className} hint={hint}>
@@ -107,7 +111,9 @@ export function DateField({
         id={id}
         value={disabled ? "" : value}
         disabled={disabled}
-        placeholder={disabled ? "Present" : "2021-03"}
+        dir="auto"
+        translate="no"
+        placeholder={disabled ? t("Present") : "2021-03"}
         autoComplete="off"
         inputMode="text"
         onChange={(e) => onChange(e.target.value)}
@@ -157,7 +163,7 @@ export function SmartTextarea({
     const el = ref.current;
     if (!el) return;
     const { selectionStart: s, selectionEnd: e } = el;
-    const selected = el.value.slice(s, e) || "text";
+    const selected = el.value.slice(s, e) || t("text");
     // Each line is wrapped on its own, after its bullet mark and inside its outer spaces: the marks do not
     // work across a line break, around the dash of a bullet or next to a space.
     const parts = selected.split("\n").map((line) => {
@@ -239,7 +245,7 @@ export function SmartTextarea({
   if (mode === "summary") {
     hint = stats.chars ? (
       <>
-        {stats.chars} characters · {stats.words} words
+        <span translate="no">{plural(stats.chars, "{count} character", "{count} characters")} · {plural(stats.words, "{count} word", "{count} words")}</span>
         {stats.chars > 700 ? (
           <span className="text-amber-700 dark:text-amber-400"> · On the long side. Two to four sentences is plenty.</span>
         ) : stats.chars < 120 ? (
@@ -252,11 +258,11 @@ export function SmartTextarea({
   } else if (mode === "bullets") {
     hint = stats.bullets ? (
       <>
-        {stats.bullets} {stats.bullets === 1 ? "bullet" : "bullets"} · {stats.words} words
+        <span translate="no">{plural(stats.bullets, "{count} bullet", "{count} bullets")} · {plural(stats.words, "{count} word", "{count} words")}</span>
         {stats.longBullets ? (
           <span className="text-amber-700 dark:text-amber-400">
             {" "}
-            · {stats.longBullets} {stats.longBullets === 1 ? "bullet runs" : "bullets run"} past {LONG_BULLET} characters
+            · {plural(stats.longBullets, "{count} bullet runs past {limit} characters", "{count} bullets run past {limit} characters", { limit: LONG_BULLET })}
           </span>
         ) : null}
         {stats.bullets > 6 ? <span className="text-amber-700 dark:text-amber-400"> · Consider keeping the strongest 4 to 6</span> : null}
@@ -310,7 +316,9 @@ export function SmartTextarea({
         ref={ref}
         value={value}
         rows={rows}
-        placeholder={placeholder}
+        translate="no"
+        dir="auto"
+        placeholder={placeholder ? t(placeholder) : undefined}
         className="min-h-0 resize-y leading-relaxed"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={mode === "list" ? undefined : onKeyDown}

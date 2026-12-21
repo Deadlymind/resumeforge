@@ -13,6 +13,7 @@ import {
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical } from "lucide-react";
+import { t } from "@/i18n";
 import { cn } from "@/lib/utils";
 
 /** A vertical list whose rows can be reordered by dragging a handle or with the keyboard. */
@@ -37,7 +38,20 @@ export function SortableList({
     if (from >= 0 && to >= 0) onMove(from, to);
   };
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={onDragEnd}
+      accessibility={{
+        screenReaderInstructions: { draggable: t("Press space to pick up or drop, arrow keys to move, Escape to cancel.") },
+        announcements: {
+          onDragStart: ({ active }) => t("Picked up item {position}.", { position: ids.indexOf(String(active.id)) + 1 }),
+          onDragOver: ({ over }) => over ? t("Position {position} of {total}", { position: ids.indexOf(String(over.id)) + 1, total: ids.length }) : undefined,
+          onDragEnd: ({ over }) => over ? t("Dropped at position {position}.", { position: ids.indexOf(String(over.id)) + 1 }) : t("Move cancelled."),
+          onDragCancel: () => t("Move cancelled."),
+        },
+      }}
+    >
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         {children}
       </SortableContext>
@@ -76,7 +90,9 @@ export function SortableRow({
       ref={setActivatorNodeRef}
       {...attributes}
       {...listeners}
-      aria-label={`Reorder ${label}. Press space, then use the arrow keys.`}
+      translate="no"
+      aria-roledescription={t("Reorder")}
+      aria-label={t("Reorder {label}. Press space, then use the arrow keys.", { label })}
       className="flex size-7 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground/70 outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
     >
       <GripVertical className="size-4" />

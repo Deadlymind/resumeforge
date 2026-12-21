@@ -1,7 +1,10 @@
 "use client";
 
+import { locale, plural, t } from "@/i18n";
+import { useLocale } from "@/use-locale";
+import { documentName, presentResume } from "@/lib/resume/presentation";
 import { LanguageMenu } from "../../app/language";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -70,14 +73,14 @@ function SaveBadge() {
   if (status === "error") {
     return (
       <span className="flex items-center gap-1 text-xs text-destructive" role="status">
-        <CircleAlert className="size-3.5" /> <span className="hidden sm:inline">Not saved: browser storage is full</span>
+        <CircleAlert className="size-3.5" /> <span className="hidden lg:inline">Not saved: browser storage is full</span>
       </span>
     );
   }
   return (
     <span className="flex items-center gap-1 text-xs text-muted-foreground" role="status">
       {status === "saving" ? <LoaderCircle className="size-3.5 animate-spin" /> : <Check className="size-3.5 text-brand" />}
-      <span className="hidden sm:inline">{status === "saving" ? "Saving…" : "Saved on this device"}</span>
+      <span className="hidden lg:inline">{status === "saving" ? "Saving…" : "Saved on this device"}</span>
     </span>
   );
 }
@@ -87,12 +90,14 @@ function useImport() {
   const onFile = async (file: File | undefined) => {
     if (!file) return;
     try {
-      if (file.size > MAX_IMPORT_BYTES) throw new Error("That file is larger than 8 MB.");
+      if (file.size > MAX_IMPORT_BYTES) throw new Error(t("That file is larger than 8 MB."));
       const resumes = importResumes(await file.text());
       resumes.forEach((r) => store.add(r));
-      toast.success(resumes.length === 1 ? `Imported “${resumes[0].name}”` : `Imported ${resumes.length} resumes`);
+      toast.success(<span translate="no">{resumes.length === 1
+        ? t("Imported “{name}”", { name: documentName(resumes[0]) })
+        : plural(resumes.length, "Imported {count} resume", "Imported {count} resumes")}</span>);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "That file could not be imported.");
+      toast.error(err instanceof Error && !(err instanceof DOMException) ? err.message : t("That file could not be imported."));
     }
   };
   const input = (
@@ -124,7 +129,7 @@ function Welcome() {
             Resume<span className="text-brand">Forge</span>
           </span>
         </Link>
-        <div className="ml-auto">
+        <div className="ms-auto flex items-center">
           <LanguageMenu />
           <ThemeToggle />
         </div>
@@ -140,7 +145,7 @@ function Welcome() {
             <button
               type="button"
               onClick={() => store.add(sampleResume())}
-              className="group rounded-2xl border bg-card p-5 text-left outline-none transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-ring"
+              className="group rounded-2xl border bg-card p-5 text-start outline-none transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Sparkles className="size-5 text-brand" />
               <div className="mt-3 font-medium">Load the sample resume</div>
@@ -149,7 +154,7 @@ function Welcome() {
             <button
               type="button"
               onClick={() => store.add(blankResume("My resume"))}
-              className="group rounded-2xl border bg-card p-5 text-left outline-none transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-ring"
+              className="group rounded-2xl border bg-card p-5 text-start outline-none transition-colors hover:border-brand focus-visible:ring-2 focus-visible:ring-ring"
             >
               <FilePlus2 className="size-5 text-brand" />
               <div className="mt-3 font-medium">Start blank</div>
@@ -157,7 +162,7 @@ function Welcome() {
             </button>
           </div>
           {importer.input}
-          <Button type="button" variant="ghost" className="mt-4 h-auto min-h-8 max-w-full py-1.5 text-left whitespace-normal text-muted-foreground" onClick={importer.open}>
+          <Button type="button" variant="ghost" className="mt-4 h-auto min-h-8 max-w-full py-1.5 text-start whitespace-normal text-muted-foreground" onClick={importer.open}>
             <FileUp /> Import a ResumeForge or JSON Resume file
           </Button>
         </div>
@@ -167,7 +172,7 @@ function Welcome() {
 }
 
 function RenameDialog({ resume, open, onOpenChange }: { resume: Resume; open: boolean; onOpenChange: (open: boolean) => void }) {
-  const [name, setName] = useState(resume.name);
+  const [name, setName] = useState<string | null>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-sm">
@@ -175,7 +180,7 @@ function RenameDialog({ resume, open, onOpenChange }: { resume: Resume; open: bo
           className="contents"
           onSubmit={(e) => {
             e.preventDefault();
-            store.rename(resume.id, name);
+            if (name !== null) store.rename(resume.id, name);
             onOpenChange(false);
           }}
         >
@@ -185,7 +190,7 @@ function RenameDialog({ resume, open, onOpenChange }: { resume: Resume; open: bo
           </DialogHeader>
           <div className="space-y-1.5">
             <Label htmlFor="rename-input">Name</Label>
-            <Input id="rename-input" value={name} maxLength={120} autoFocus onChange={(e) => setName(e.target.value)} />
+            <Input id="rename-input" value={name ?? resume.name} maxLength={120} autoFocus onChange={(e) => setName(e.target.value)} />
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
@@ -199,7 +204,9 @@ function RenameDialog({ resume, open, onOpenChange }: { resume: Resume; open: bo
   );
 }
 
-function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
+function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume[] }) {
+  const lang = useLocale();
+  const resume = useMemo(() => presentResume(draft), [draft, lang]);
   const pagesRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<"edit" | "preview">("edit");
   const [busy, setBusy] = useState(false);
@@ -229,21 +236,22 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
       const result = await exportPdf(pages, {
         width: size.width,
         height: size.height,
-        title: person ? `${person} — Resume` : resume.name,
+        title: person ? t("{name} — Resume", { name: person }) : resume.name,
+        language: locale(),
         author: person,
         subject: resume.basics.headline.trim(),
       });
       downloadBlob(result.blob, `${slug}-resume.pdf`);
       if (result.missing.length) {
-        toast.warning("Some characters are not in the selected font", {
-          description: `${result.missing.slice(0, 12).join(" ")} could not be drawn. Try another font pairing, or use Print and choose “Save as PDF”.`,
+        toast.warning(t("Some characters are not in the selected font"), {
+          description: t("Some text was rendered as an image ({characters}). For selectable text, use Print and choose “Save as PDF”.", { characters: result.missing.slice(0, 12).join(" ") }),
           duration: 12000,
         });
       } else {
-        toast.success(`PDF downloaded (${result.pages} ${result.pages === 1 ? "page" : "pages"})`);
+        toast.success(plural(result.pages, "PDF downloaded ({count} page)", "PDF downloaded ({count} pages)"));
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "The PDF could not be created.");
+      toast.error(err instanceof Error && !(err instanceof DOMException) ? err.message : t("The PDF could not be created."));
     } finally {
       setBusy(false);
     }
@@ -251,22 +259,22 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
 
   const downloadText = () => {
     downloadBlob(new Blob([toPlainText(resume)], { type: "text/plain;charset=utf-8" }), `${slug}-resume.txt`);
-    toast.success("Plain text downloaded");
+    toast.success(t("Plain text downloaded"));
   };
 
   const copyText = async () => {
     try {
       await navigator.clipboard.writeText(toPlainText(resume));
-      toast.success("Plain text copied to the clipboard");
+      toast.success(t("Plain text copied to the clipboard"));
     } catch {
-      toast.error("Your browser blocked clipboard access. Download the text file instead.");
+      toast.error(t("Your browser blocked clipboard access. Download the text file instead."));
     }
   };
 
   const downloadJson = () => {
     flush();
     downloadBlob(new Blob([exportResumeJson(resume)], { type: "application/json" }), `${slug}-resume.json`);
-    toast.success("JSON file downloaded", { description: "Keep it as a backup, or import it on another device." });
+    toast.success(t("JSON file downloaded"), { description: t("Keep it as a backup, or import it on another device.") });
   };
 
   return (
@@ -274,7 +282,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
       <header className="flex h-14 shrink-0 items-center gap-1 border-b bg-background px-2.5 sm:gap-3 sm:px-4" data-print-hide>
         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight" aria-label="ResumeForge home">
           <LogoMark />
-          <span className="hidden text-[15px] md:inline">
+          <span className="hidden text-[15px] xl:inline">
             Resume<span className="text-brand">Forge</span>
           </span>
         </Link>
@@ -282,7 +290,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="min-w-0 max-w-[36vw] shrink justify-start gap-1.5 px-2 sm:max-w-xs" aria-label={`Resume: ${resume.name}. Open resume menu`}>
+            <Button variant="ghost" className="min-w-0 max-w-[36vw] shrink justify-start gap-1.5 px-2 sm:max-w-xs" translate="no" aria-label={t("Resume: {name}. Open resume menu", { name: resume.name })}>
               <FileText className="text-muted-foreground" />
               <span translate="no" className="truncate">{resume.name}</span>
               <ChevronsUpDown className="size-3.5 text-muted-foreground" />
@@ -293,7 +301,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
             <DropdownMenuRadioGroup value={resume.id} onValueChange={(id) => store.setActive(id)}>
               {resumes.map((r) => (
                 <DropdownMenuRadioItem key={r.id} value={r.id}>
-                  <span className="truncate">{r.name}</span>
+                  <span translate="no" dir="auto" className="truncate">{documentName(r)}</span>
                 </DropdownMenuRadioItem>
               ))}
             </DropdownMenuRadioGroup>
@@ -325,12 +333,12 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
         </DropdownMenu>
         {importer.input}
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2.5">
+        <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2.5">
           <SaveBadge />
           <LanguageMenu />
           <ThemeToggle />
           <div className="flex">
-            <Button size="lg" className="rounded-r-none bg-brand text-brand-foreground hover:bg-brand/90" onClick={downloadPdf} disabled={busy}>
+            <Button size="lg" className="rounded-e-none bg-brand text-brand-foreground hover:bg-brand/90" onClick={downloadPdf} disabled={busy}>
               {busy ? <LoaderCircle className="animate-spin" /> : <Download />}
               <span className="hidden sm:inline">Download PDF</span>
               <span className="sm:hidden">PDF</span>
@@ -340,7 +348,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
                 <Button
                   size="icon-lg"
                   aria-label="More export options"
-                  className="rounded-l-none border-l border-l-brand-foreground/25 bg-brand text-brand-foreground hover:bg-brand/90"
+                  className="rounded-s-none border-s border-l-brand-foreground/25 bg-brand text-brand-foreground hover:bg-brand/90"
                 >
                   <ChevronsUpDown className="size-3.5" />
                 </Button>
@@ -441,7 +449,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
       <AlertDialog open={deleting} onOpenChange={setDeleting}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “<bdi translate="no">{resume.name}</bdi>”?</AlertDialogTitle>
+            <AlertDialogTitle translate="no">{t("Delete “{name}”?", { name: resume.name })}</AlertDialogTitle>
             <AlertDialogDescription>
               This removes the resume from this browser. It cannot be undone, so export it as JSON first if you might want it back.
             </AlertDialogDescription>
@@ -452,7 +460,7 @@ function Workspace({ resume, resumes }: { resume: Resume; resumes: Resume[] }) {
               variant="destructive"
               onClick={() => {
                 store.remove(resume.id);
-                toast.success("Resume deleted");
+                toast.success(t("Resume deleted"));
               }}
             >
               Delete
@@ -488,7 +496,8 @@ export function Editor() {
       const fresh = wantsBlank ? blankResume("My resume") : sampleResume();
       store.add(template ? { ...fresh, settings: { ...fresh.settings, template } } : fresh);
     }
-    router.replace("/editor/");
+    const language = params.get("lang");
+    router.replace(language ? "/editor/?lang=" + encodeURIComponent(language) : "/editor/");
   }, [ready, params, router]);
 
   if (!state) {

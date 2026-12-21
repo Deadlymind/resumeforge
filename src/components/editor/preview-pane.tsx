@@ -1,5 +1,7 @@
 "use client";
 
+import { plural } from "@/i18n";
+
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -36,17 +38,17 @@ export function PreviewPane({ resume, pagesRef }: { resume: Resume; pagesRef: Re
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-print-flat>
-      <div className="flex h-10 shrink-0 items-center gap-2 border-b bg-background/70 px-3 text-xs text-muted-foreground" data-print-hide>
+      <div className="flex min-h-10 shrink-0 items-center gap-2 border-b bg-background/70 px-3 text-xs text-muted-foreground" data-print-hide>
         <span className="tabular" aria-live="polite">
-          <span className="font-medium text-foreground">
-            {pages} {pages === 1 ? "page" : "pages"}
+          <span translate="no" className="font-medium text-foreground">
+            {plural(pages, "{count} page", "{count} pages")}
           </span>{" "}
           · {size.label}
         </span>
         {pages > 2 ? (
           <span className="hidden text-amber-700 sm:inline dark:text-amber-400">Most resumes read best at one or two pages</span>
         ) : null}
-        <div className="ml-auto flex items-center gap-0.5">
+        <div className="ms-auto flex items-center gap-0.5">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button type="button" variant="ghost" size="icon-sm" aria-label="Zoom out" onClick={() => step(-1)} disabled={zoom <= STEPS[0] + 0.01}>

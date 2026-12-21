@@ -19,7 +19,12 @@ export interface ContactLink {
   url: string;
 }
 
-export interface Basics {
+/** Local draft provenance only. Never read these flags from an imported file. */
+export interface Seeded {
+  builtIn?: string[];
+}
+
+export interface Basics extends Seeded {
   name: string;
   headline: string;
   email: string;
@@ -35,7 +40,7 @@ export interface Basics {
  * One entry inside a section. Every section kind uses the same shape and only
  * shows the fields that make sense for it (see `KIND_META`).
  */
-export interface Item {
+export interface Item extends Seeded {
   id: string;
   hidden: boolean;
   title: string;
@@ -49,7 +54,7 @@ export interface Item {
   text: string;
 }
 
-export interface Section {
+export interface Section extends Seeded {
   id: string;
   kind: SectionKind;
   title: string;
@@ -76,7 +81,7 @@ export interface Settings {
   photoShape: PhotoShape;
 }
 
-export interface Resume {
+export interface Resume extends Seeded {
   id: string;
   /** Name of the document in the resume list, not the person's name. */
   name: string;

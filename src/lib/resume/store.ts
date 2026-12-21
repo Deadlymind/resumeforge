@@ -34,7 +34,7 @@ function read(): StoreState {
     const data = JSON.parse(raw) as { resumes?: unknown; activeId?: unknown };
     const resumes = (Array.isArray(data.resumes) ? data.resumes : []).map((r) => {
       const src = r as Partial<Resume>;
-      const clean = cleanResume(r, "Untitled resume");
+      const clean = cleanResume(r, "Untitled resume", true);
       return {
         ...clean,
         id: typeof src.id === "string" && src.id ? src.id : clean.id,
@@ -144,14 +144,17 @@ export const store = {
   },
 
   rename(id: string, name: string) {
-    store.update(id, (r) => ({ ...r, name: name.trim() || "Untitled resume" }));
+    store.update(id, (r) => ({ ...r, name: name.trim() || "Untitled resume", builtIn: name.trim() ? undefined : ["name"] }));
   },
 
   duplicate(id: string) {
     const s = ensure();
     const src = s.resumes.find((r) => r.id === id);
     if (!src) return;
-    const copy: Resume = { ...structuredClone(src), id: newId(), name: `${src.name} (copy)`, updatedAt: Date.now() };
+    const copy: Resume = {
+      ...structuredClone(src), id: newId(), name: `${src.name} (copy)`, updatedAt: Date.now(),
+      builtIn: [...(src.builtIn ?? []), "copy"],
+    };
     commit({ resumes: [...s.resumes, copy], activeId: copy.id });
   },
 

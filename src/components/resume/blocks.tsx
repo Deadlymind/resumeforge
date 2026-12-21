@@ -2,7 +2,8 @@
 
 import { createContext, Fragment, useContext, type ReactNode } from "react";
 import { KIND_META } from "@/lib/resume/defaults";
-import { displayUrl, formatRange, hrefFor, parseInline, parseLines, splitList } from "@/lib/resume/text";
+import { t } from "@/i18n";
+import { displayUrl, formatRange, hrefFor, joinList, parseInline, parseLines, splitList } from "@/lib/resume/text";
 import type { Item, Resume, Section } from "@/lib/resume/types";
 import type { TemplateSpec } from "./templates";
 
@@ -114,7 +115,7 @@ function ContactList({ contacts }: { contacts: Contact[] }) {
   return (
     <div className="rf-contacts">
       {contacts.map((c) => (
-        <div key={c.key} className="rf-contact">
+        <div key={c.key} dir={c.key === "location" ? "auto" : "ltr"} className="rf-contact">
           <Linked href={c.href}>{c.breakable ? <Breakable text={c.text} /> : c.text}</Linked>
         </div>
       ))}
@@ -154,7 +155,7 @@ function EntryHead({ item, resume, spec, narrow }: { item: Item; resume: Resume;
   const loc = item.location.trim();
   const url = item.url.trim();
   const link = url ? (
-    <div className="rf-elink">
+    <div className="rf-elink" dir="ltr">
       <Linked href={hrefFor(url)}>
         <Breakable text={displayUrl(url)} />
       </Linked>
@@ -265,12 +266,12 @@ function sectionBlocks(section: Section, resume: Resume, spec: TemplateSpec, nar
         ) : narrow ? (
           <div className="rf-skill">
             {label ? <div className="rf-skill-label">{label}</div> : null}
-            <div className="rf-skill-list">{list.join(", ")}</div>
+          <div className="rf-skill-list">{joinList(list)}</div>
           </div>
         ) : (
           <div className="rf-skill">
             {label ? <span className="rf-skill-label">{list.length ? `${label}: ` : label}</span> : null}
-            <span className="rf-skill-list">{list.join(", ")}</span>
+        <span className="rf-skill-list">{joinList(list)}</span>
           </div>
         ),
       });
@@ -326,7 +327,7 @@ function sectionBlocks(section: Section, resume: Resume, spec: TemplateSpec, nar
   }
 
   if (!content.length) return [];
-  const title = section.title.trim() || KIND_META[section.kind].label;
+  const title = section.title.trim() || t(KIND_META[section.kind].label);
 
   if (spec.gutter && !narrow) {
     return content.map((b, i) => ({
@@ -362,7 +363,7 @@ export function buildBlocks(resume: Resume, spec: TemplateSpec): Built {
     if (hasIdentity) main.push({ key: "header", gap: 0, node: <Header resume={{ ...resume, basics: { ...resume.basics, photo: "" } }} contacts={null} /> });
     if (hasPhoto) side.push({ key: "photo", gap: 0, node: <div className="rf-side-photo"><Photo resume={resume} /></div> });
     if (contacts.length) {
-      side.push({ key: "contact:t", gap: spec.gaps.section * k, keep: true, node: <SectionTitle title="Contact" /> });
+      side.push({ key: "contact:t", gap: spec.gaps.section * k, keep: true, node: <SectionTitle title={t("Contact")} /> });
       side.push({ key: "contact", gap: spec.gaps.title * k, node: <ContactList contacts={contacts} /> });
     }
   } else if (hasIdentity || contacts.length || hasPhoto) {

@@ -1,3 +1,4 @@
+import { locale, rtl, t } from "@/i18n";
 import type { DateFormat, Item } from "./types";
 
 const MONTHS = [
@@ -25,13 +26,43 @@ function validYear(y: number): boolean {
   return y >= 1900 && y <= 2100;
 }
 
+function dateDigits(value: string) {
+  return value.replace(/[٠-٩۰-۹०-९০-৯０-９]/g, (c) => {
+    const code = c.charCodeAt(0);
+    const zero = [0x0660, 0x06f0, 0x0966, 0x09e6, 0xff10].find((z) => code >= z && code < z + 10);
+    return zero === undefined ? c : String(code - zero);
+  });
+}
+
+const datePatterns = new Map<string, Map<string, number>>();
+
+function readLocalizedDate(value: string): ParsedDate | null {
+  const lang = locale();
+  const year = value.match(/\d{4}/)?.[0];
+  if (lang === "en" || !year || !validYear(+year)) return null;
+  const normalize = (s: string) => dateDigits(s).toLocaleLowerCase(lang).replace(/[\s.,\u200e\u200f]/g, "");
+  let patterns = datePatterns.get(lang);
+  if (!patterns) {
+    patterns = new Map();
+    for (const month of ["short", "long"] as const) {
+      const formatter = new Intl.DateTimeFormat(lang, {
+        calendar: "gregory", timeZone: "UTC", year: "numeric", month,
+      });
+      for (let i = 0; i < 12; i++) patterns.set(normalize(formatter.format(Date.UTC(2000, i, 1))), i + 1);
+    }
+    datePatterns.set(lang, patterns);
+  }
+  const month = patterns.get(normalize(value.replace(year, "2000")));
+  return month ? { month, year: +year } : null;
+}
+
 /**
  * Understands the common ways people type a month: 2024-03, 03/2024, 3.2024,
  * Mar 2024, March 2024 and plain 2024. Returns null for anything else, which
  * callers then show exactly as typed (for example "Summer 2020").
  */
 export function parseDate(raw: string): ParsedDate | null {
-  const s = raw.trim();
+  const s = dateDigits(raw.trim());
   if (!s) return null;
   let m = /^(\d{4})$/.exec(s);
   if (m) return validYear(+m[1]) ? { year: +m[1], month: 0 } : null;
@@ -45,7 +76,7 @@ export function parseDate(raw: string): ParsedDate | null {
     const idx = MONTHS.findIndex((mo) => mo.toLowerCase().startsWith(name));
     if (idx >= 0 && validYear(+m[2])) return { year: +m[2], month: idx + 1 };
   }
-  return null;
+  return readLocalizedDate(s);
 }
 
 export function formatDate(raw: string, format: DateFormat): string {
@@ -53,6 +84,11 @@ export function formatDate(raw: string, format: DateFormat): string {
   if (!d) return raw.trim();
   if (format === "YYYY" || d.month === 0) return String(d.year);
   if (format === "MM/YYYY") return `${String(d.month).padStart(2, "0")}/${d.year}`;
+  if (locale() !== "en") {
+    return new Intl.DateTimeFormat(locale(), {
+      calendar: "gregory", timeZone: "UTC", year: "numeric", month: format === "MMM YYYY" ? "short" : "long",
+    }).format(Date.UTC(d.year, d.month - 1, 1));
+  }
   const name = MONTHS[d.month - 1];
   return `${format === "MMM YYYY" ? name.slice(0, 3) : name} ${d.year}`;
 }
@@ -60,7 +96,7 @@ export function formatDate(raw: string, format: DateFormat): string {
 /** "Mar 2021 – Present", "2019 – 2022", or a single date. */
 export function formatRange(item: Pick<Item, "start" | "end" | "current">, format: DateFormat): string {
   const start = formatDate(item.start, format);
-  const end = item.current ? "Present" : formatDate(item.end, format);
+  const end = item.current ? t("Present") : formatDate(item.end, format);
   if (start && end) return start === end ? start : `${start} – ${end}`;
   return start || end;
 }
@@ -122,9 +158,13 @@ export function stripInline(text: string): string {
 export function splitList(text: string): string[] {
   return text
     // A comma inside brackets belongs to the entry: "AWS (EC2, S3), Docker" is two skills, not three.
-    .split(/[,;\n]+(?![^()]*\))/)
+    .split(/[,;،؛、，；\n]+(?![^()]*\))/)
     .map((s) => s.replace(/^[-•*]\s+/, "").trim())
     .filter(Boolean);
+}
+
+export function joinList(values: string[]): string {
+  return values.join(rtl() ? "، " : locale() === "ja" || locale() === "zh" ? "、" : ", ");
 }
 
 export function displayUrl(url: string): string {
@@ -155,8 +195,12 @@ export function hrefFor(value: string, kind: "url" | "email" | "phone" = "url"):
 }
 
 export function countWords(text: string): number {
-  const t = text.trim();
-  return t ? t.split(/\s+/).length : 0;
+  const trimmed = text.trim();
+  if (!trimmed) return 0;
+  if (typeof Intl.Segmenter === "function" && /[\u3040-\u30ff\u3400-\u9fff]/.test(trimmed)) {
+    return Array.from(new Intl.Segmenter(locale(), { granularity: "word" }).segment(trimmed)).filter((p) => p.isWordLike).length;
+  }
+  return trimmed.split(/\s+/).length;
 }
 
 export interface TextStats {

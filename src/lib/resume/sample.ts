@@ -3,11 +3,13 @@ import type { Resume, Settings } from "./types";
 
 /** A filled-in resume for a fictional person, used as demo content. */
 export function sampleResume(): Resume {
-  return {
+  const sample: Resume = {
     id: newId(),
     name: "Sample resume",
+    builtIn: ["name"],
     updatedAt: Date.now(),
     basics: {
+      builtIn: ["headline", "location"],
       name: "Amelia Hartwell",
       headline: "Senior Product Designer",
       email: "amelia.hartwell@example.com",
@@ -134,6 +136,16 @@ export function sampleResume(): Resume {
     ],
     settings: { ...DEFAULT_SETTINGS },
   };
+  for (const section of sample.sections) {
+    section.builtIn = ["title"];
+    for (const item of section.items) {
+      // Names of employers, institutions and projects are proper nouns.
+      item.builtIn = ["location", "text"];
+      if (section.kind !== "projects") item.builtIn.push("title");
+      if (section.kind === "languages" || section.kind === "projects") item.builtIn.push("subtitle");
+    }
+  }
+  return sample;
 }
 
 /**

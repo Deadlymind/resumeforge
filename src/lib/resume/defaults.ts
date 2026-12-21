@@ -325,6 +325,7 @@ export function newSection(kind: SectionKind, partial: Partial<Section> = {}): S
     id: newId(),
     kind,
     title: kind === "custom" ? "Custom section" : meta.label,
+    builtIn: partial.title === undefined ? ["title"] : undefined,
     hidden: false,
     sidebar: meta.sidebar,
     items: meta.single ? [newItem()] : [],
@@ -336,6 +337,7 @@ export function blankResume(name = "Untitled resume"): Resume {
   return {
     id: newId(),
     name,
+    builtIn: ["name"],
     updatedAt: Date.now(),
     basics: { name: "", headline: "", email: "", phone: "", location: "", website: "", links: [], photo: "" },
     sections: [

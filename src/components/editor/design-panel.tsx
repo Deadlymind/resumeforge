@@ -1,5 +1,7 @@
 "use client";
 
+import { locale } from "@/i18n";
+
 import { useId, type ReactNode } from "react";
 import { Check, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -58,6 +60,8 @@ function SliderRow({
 
 export function DesignPanel({ resume, update }: { resume: Resume; update: Update }) {
   const s = resume.settings;
+  const numbers = new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 });
+  const decimal = new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const set = (patch: Partial<typeof s>) => update(ops.settings(patch));
   const fontId = useId();
   const dateId = useId();
@@ -79,7 +83,7 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
                 title={t.blurb}
                 onClick={() => set({ template: t.id as TemplateId })}
                 className={cn(
-                  "group rounded-lg border p-1.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                  "group rounded-lg border p-1.5 text-start outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                   active ? "border-brand bg-brand-soft/60" : "hover:border-foreground/30",
                 )}
               >
@@ -157,11 +161,11 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
             </SelectContent>
           </Select>
         </div>
-        <SliderRow label="Font size" value={s.fontSize} display={`${s.fontSize} pt`} {...LIMITS.fontSize} onChange={(v) => set({ fontSize: v })} />
+        <SliderRow label="Font size" value={s.fontSize} display={`${numbers.format(s.fontSize)} pt`} {...LIMITS.fontSize} onChange={(v) => set({ fontSize: v })} />
         <SliderRow
           label="Line spacing"
           value={s.lineHeight}
-          display={s.lineHeight.toFixed(2)}
+          display={decimal.format(s.lineHeight)}
           {...LIMITS.lineHeight}
           onChange={(v) => set({ lineHeight: Math.round(v * 100) / 100 })}
         />
@@ -186,11 +190,11 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
             ))}
           </ToggleGroup>
         </div>
-        <SliderRow label="Page margins" value={s.margin} display={`${s.margin} mm`} {...LIMITS.margin} onChange={(v) => set({ margin: v })} />
+        <SliderRow label="Page margins" value={s.margin} display={`${numbers.format(s.margin)} mm`} {...LIMITS.margin} onChange={(v) => set({ margin: v })} />
         <SliderRow
           label="Section spacing"
           value={s.spacing}
-          display={`${Math.round(s.spacing * 100)}%`}
+          display={new Intl.NumberFormat(locale(), { style: "percent" }).format(s.spacing)}
           {...LIMITS.spacing}
           onChange={(v) => set({ spacing: Math.round(v * 100) / 100 })}
         />
@@ -217,7 +221,7 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
         type="button"
         variant="ghost"
         size="sm"
-        className="text-muted-foreground"
+        className="h-auto min-h-7 max-w-full whitespace-normal text-muted-foreground"
         onClick={() => set({ ...DEFAULT_SETTINGS, template: s.template, pageSize: s.pageSize, showPhoto: s.showPhoto, photoShape: s.photoShape, dateFormat: s.dateFormat })}
       >
         <RotateCcw /> Reset colours, fonts and spacing

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { FONT_FAMILIES, getFontPair } from "@/lib/resume/defaults";
 import { paletteFor } from "@/lib/resume/color";
+import { rtl } from "@/i18n";
+import { useLocale } from "@/use-locale";
 import type { Resume } from "@/lib/resume/types";
 import { buildBlocks, type Block } from "./blocks";
 import { geometryFor, TEMPLATE_SPECS, type Geometry } from "./templates";
@@ -87,7 +89,9 @@ export interface ResumePagesProps {
  */
 export function ResumePages({ resume, zoom = 1, className, onPageCount, maxPages }: ResumePagesProps) {
   const spec = TEMPLATE_SPECS[resume.settings.template];
-  const built = useMemo(() => buildBlocks(resume, spec), [resume, spec]);
+  const lang = useLocale();
+  const dir = rtl() ? "rtl" : "ltr";
+  const built = useMemo(() => buildBlocks(resume, spec), [resume, spec, lang]);
   const geo = useMemo(
     () => geometryFor(resume.settings, spec, built.side.length > 0),
     [resume.settings, spec, built.side.length],
@@ -160,7 +164,7 @@ export function ResumePages({ resume, zoom = 1, className, onPageCount, maxPages
 
   return (
     <div className={className ? `rf-pages ${className}` : "rf-pages"}>
-      <div ref={measureRef} translate="no" dir="ltr" className={`${rootClass} rf-measure`} style={vars} aria-hidden="true">
+      <div ref={measureRef} translate="no" lang={lang} dir={dir} className={`${rootClass} rf-measure`} style={vars} aria-hidden="true">
         {built.band ? (
           <div data-band style={{ width: geo.width }} className="rf-band">
             {built.band}
@@ -182,7 +186,7 @@ export function ResumePages({ resume, zoom = 1, className, onPageCount, maxPages
         return (
           <div key={page} className="rf-sheet" style={{ width: geo.width * zoom, height: geo.height * zoom }}>
             <div
-              translate="no" dir="ltr" className={`${rootClass} rf-page`}
+              translate="no" lang={lang} dir={dir} className={`${rootClass} rf-page`}
               data-rf-page={page + 1}
               style={{
                 ...vars,
@@ -191,10 +195,10 @@ export function ResumePages({ resume, zoom = 1, className, onPageCount, maxPages
                 transform: zoom === 1 ? undefined : `scale(${zoom})`,
               }}
             >
-              {geo.sideBg ? <div className="rf-side-bg" style={{ left: geo.sideBg.x, width: geo.sideBg.width }} /> : null}
+              {geo.sideBg ? <div className="rf-side-bg" style={{ insetInlineStart: geo.sideBg.x, width: geo.sideBg.width }} /> : null}
               {page === 0 && built.band ? <div className="rf-band rf-band-page">{built.band}</div> : null}
               {geo.columns.map((col) => (
-                <div key={col.key} className={`rf-col rf-col-${col.key}`} style={{ left: col.x, top, width: col.width }}>
+                <div key={col.key} className={`rf-col rf-col-${col.key}`} style={{ insetInlineStart: col.x, top, width: col.width }}>
                   {pageBlocks(col.key, col.key === "main" ? built.main : built.side, page).map((b, i) => (
                     <div key={b.key} className="rf-block" style={{ paddingTop: i === 0 ? 0 : b.gap * em }}>
                       {b.node}

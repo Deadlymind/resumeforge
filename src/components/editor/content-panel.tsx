@@ -1,5 +1,8 @@
 "use client";
 
+import { t } from "@/i18n";
+import { store } from "@/lib/resume/store";
+
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import {
   AlignLeft,
@@ -44,7 +47,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { KIND_META, SECTION_KINDS, newId, newItem, newSection } from "@/lib/resume/defaults";
 import { ops, type Update } from "@/lib/resume/ops";
 import { fileToPhoto } from "@/lib/resume/photo";
-import { formatRange, splitList } from "@/lib/resume/text";
+import { formatRange, joinList, splitList } from "@/lib/resume/text";
 import type { Item, PhotoShape, Resume, Section, SectionKind } from "@/lib/resume/types";
 import { cn } from "@/lib/utils";
 import { DateField, SmartTextarea, TextField } from "./fields";
@@ -138,14 +141,14 @@ function Panel({
           aria-expanded={open}
           aria-controls={bodyId}
           onClick={onToggle}
-          className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-start outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
         >
           <ChevronRight className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
           {Icon ? <Icon className={cn("size-4 shrink-0", dimmed ? "text-muted-foreground" : "text-brand")} /> : null}
-          <span className={cn("truncate text-sm font-medium", dimmed && "text-muted-foreground line-through decoration-1")}>
+          <span translate="no" className={cn("truncate text-sm font-medium", dimmed && "text-muted-foreground line-through decoration-1")}>
             {title}
           </span>
-          {subtitle ? <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground">{subtitle}</span> : null}
+          {subtitle ? <span className="ms-auto shrink-0 ps-2 text-xs text-muted-foreground">{subtitle}</span> : null}
         </button>
         {actions}
       </div>
@@ -171,7 +174,7 @@ function PhotoField({ resume, update }: { resume: Resume; update: Update }) {
       const data = await fileToPhoto(file);
       update((r) => ops.settings({ showPhoto: true })(ops.basics({ photo: data })(r)));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "That image could not be read.");
+      toast.error(err instanceof Error ? err.message : t("That image could not be read."));
     }
   };
 
@@ -300,10 +303,10 @@ function BasicsForm({ resume, update }: { resume: Resume; update: Update }) {
 function itemLabel(section: Section, item: Item, resume: Resume): { title: string; detail: string } {
   if (section.kind === "skills") {
     const list = splitList(item.text);
-    return { title: item.title.trim() || list.slice(0, 3).join(", ") || "New skill group", detail: list.length ? `${list.length}` : "" };
+    return { title: item.title.trim() || joinList(list.slice(0, 3)) || t("New skill group"), detail: list.length ? `${list.length}` : "" };
   }
   const noun = KIND_META[section.kind].noun;
-  const title = [item.title.trim(), item.subtitle.trim()].filter(Boolean).join(" · ") || `New ${noun}`;
+  const title = [item.title.trim(), item.subtitle.trim()].filter(Boolean).join(" · ") || t(`New ${noun}`);
   return { title, detail: formatRange(item, resume.settings.dateFormat) };
 }
 
@@ -393,11 +396,11 @@ function ItemRow({
               type="button"
               aria-expanded={open}
               onClick={onToggle}
-              className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1.5 text-start outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight className={cn("size-3.5 shrink-0 text-muted-foreground transition-transform", open && "rotate-90")} />
-              <span className={cn("truncate text-[13px]", item.hidden && "text-muted-foreground line-through decoration-1")}>{title}</span>
-              {detail ? <span className="ml-auto hidden shrink-0 pl-2 text-xs text-muted-foreground sm:inline">{detail}</span> : null}
+              <span translate="no" dir="auto" className={cn("truncate text-[13px]", item.hidden && "text-muted-foreground line-through decoration-1")}>{title}</span>
+              {detail ? <span translate="no" className="ms-auto hidden shrink-0 ps-2 text-xs text-muted-foreground sm:inline">{detail}</span> : null}
             </button>
             <IconButton
               label={item.hidden ? "Show on resume" : "Hide from resume"}
@@ -408,7 +411,7 @@ function ItemRow({
             </IconButton>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button type="button" variant="ghost" size="icon-sm" aria-label={`More actions for ${title}`} className="text-muted-foreground">
+                <Button type="button" variant="ghost" size="icon-sm" translate="no" aria-label={t("More actions for {title}", { title })} className="text-muted-foreground">
                   <Ellipsis />
                 </Button>
               </DropdownMenuTrigger>
@@ -470,7 +473,7 @@ function SectionCard({
   handle: ReactNode;
 }) {
   const meta = KIND_META[section.kind];
-  const title = section.title.trim() || meta.label;
+  const title = section.title.trim() || t(meta.label);
   const last = resume.sections.length - 1;
   const hasSideColumn = TEMPLATE_SPECS[resume.settings.template].layout !== "single";
   const visible = section.items.filter((i) => !i.hidden).length;
@@ -501,7 +504,7 @@ function SectionCard({
           </IconButton>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button type="button" variant="ghost" size="icon-sm" aria-label={`More actions for ${title}`} className="text-muted-foreground">
+              <Button type="button" variant="ghost" size="icon-sm" translate="no" aria-label={t("More actions for {title}", { title })} className="text-muted-foreground">
                 <Ellipsis />
               </Button>
             </DropdownMenuTrigger>
@@ -522,12 +525,14 @@ function SectionCard({
               <DropdownMenuItem
                 variant="destructive"
                 onSelect={() => {
-                  const removed = section;
+                  // Restore the original seed, not the translated view.
+                  const removed = store.get().resumes.find((r) => r.id === resume.id)?.sections.find((s) => s.id === section.id);
+                  if (!removed) return;
                   const at = index;
                   update(ops.removeSection(section.id));
-                  toast(`Removed “${title}”`, {
+                  toast(<span translate="no">{t("Removed “{title}”", { title })}</span>, {
                     action: {
-                      label: "Undo",
+                      label: t("Undo"),
                       onClick: () =>
                         update((r) => {
                           if (r.sections.some((s) => s.id === removed.id)) return r;
@@ -587,7 +592,7 @@ function SectionCard({
             </SortableList>
           </div>
           <Button type="button" variant="outline" size="sm" onClick={addItem}>
-            <Plus /> Add {meta.noun}
+            <Plus /> <span translate="no">{t(`Add ${meta.noun}`)}</span>
           </Button>
         </>
       )}
@@ -615,7 +620,7 @@ export function ContentPanel({ resume, update }: { resume: Resume; update: Updat
         open={openSection === "basics"}
         onToggle={() => toggle("basics")}
         icon={User}
-        title="Personal details"
+        title={t("Personal details")}
         subtitle={b.name.trim() ? undefined : "Start here"}
         lead={<span className="w-7 shrink-0" aria-hidden="true" />}
       >
@@ -624,7 +629,7 @@ export function ContentPanel({ resume, update }: { resume: Resume; update: Updat
 
       <SortableList ids={resume.sections.map((s) => s.id)} onMove={(from, to) => update(ops.moveSection(from, to))}>
         {resume.sections.map((section, i) => (
-          <SortableRow key={section.id} id={section.id} label={section.title.trim() || KIND_META[section.kind].label} className="rounded-xl">
+          <SortableRow key={section.id} id={section.id} label={section.title.trim() || t(KIND_META[section.kind].label)} className="rounded-xl">
             {({ handle }) => (
               <SectionCard
                 section={section}

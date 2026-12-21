@@ -5,6 +5,8 @@ import { ResumeLinks } from "@/components/resume/blocks";
 import { ResumePages } from "@/components/resume/resume-pages";
 import { PAGE_SIZES } from "@/lib/resume/defaults";
 import { demoResume } from "@/lib/resume/sample";
+import { presentResume } from "@/lib/resume/presentation";
+import { useLocale } from "@/use-locale";
 import type { Settings } from "@/lib/resume/types";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +14,8 @@ import { cn } from "@/lib/utils";
 export function ResumeThumb({ settings, className }: { settings: Partial<Settings>; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number | null>(null);
-  const resume = useMemo(() => demoResume(settings), [settings]);
+  const lang = useLocale();
+  const resume = useMemo(() => presentResume(demoResume(settings)), [settings, lang]);
   const size = PAGE_SIZES[resume.settings.pageSize];
   const pageWidth = (size.width * 96) / 72;
 

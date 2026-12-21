@@ -1,4 +1,5 @@
 import type { jsPDF } from "jspdf";
+import { t } from "@/i18n";
 import { FONT_FAMILIES, type FontFamily } from "@/lib/resume/defaults";
 
 /**
@@ -21,7 +22,7 @@ interface Face {
 
 type Op =
   | { t: "rect"; x: number; y: number; w: number; h: number; r: number; color: Rgb }
-  | { t: "text"; x: number; y: number; w: number; str: string; size: number; face: Face; color: Rgb }
+  | { t: "text"; x: number; y: number; w: number; str: string; size: number; face: Face; color: Rgb; font: string; rtl: boolean }
   | { t: "image"; x: number; y: number; w: number; h: number; r: number; data: string }
   | { t: "link"; x: number; y: number; w: number; h: number; url: string };
 
@@ -32,6 +33,7 @@ export interface PdfOptions {
   title: string;
   author: string;
   subject: string;
+  language: string;
 }
 
 export interface PdfResult {
@@ -115,7 +117,7 @@ function loadFont(url: string): Promise<string> {
   let p = fontData.get(url);
   if (!p) {
     p = fetch(url).then(async (res) => {
-      if (!res.ok) throw new Error(`Could not load font ${url}`);
+      if (!res.ok) throw new Error(t("Could not load font {url}", { url }));
       const bytes = new Uint8Array(await res.arrayBuffer());
       let bin = "";
       for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -168,7 +170,7 @@ function radiusOf(cs: CSSStyleDeclaration, wPt: number, hPt: number): number {
   return Math.max(0, Math.min(r, wPt / 2, hPt / 2));
 }
 
-function collectPage(page: HTMLElement, widthPt: number): Op[] {
+function collectPage(page: HTMLElement, widthPt: number, language: string): Op[] {
   const origin = page.getBoundingClientRect();
   const k = widthPt / origin.width; // screen px (the preview may be zoomed) → pt
   const X = (v: number) => (v - origin.left) * k;
@@ -190,9 +192,11 @@ function collectPage(page: HTMLElement, widthPt: number): Op[] {
     const runs: Run[] = [];
     const add = (start: number, end: number, r: DOMRect) => {
       const last = runs[runs.length - 1];
-      if (last && Math.abs(r.top - last.top) < 1 && r.left >= last.right - 1) {
+      // Mixed scripts can create multiple visual runs on the same line.
+      if (last && Math.abs(Y(r.top) - Y(last.top)) < sizePx * PT_PER_PX * 0.45) {
         last.end = end;
-        last.right = r.right;
+        last.left = Math.min(last.left, r.left);
+        last.right = Math.max(last.right, r.right);
       } else {
         runs.push({ start, end, left: r.left, right: r.right, top: r.top });
       }
@@ -212,10 +216,15 @@ function collectPage(page: HTMLElement, widthPt: number): Op[] {
       if (rects.length === 1) {
         add(start, end, rects[0]);
       } else if (rects.length > 1) {
-        // A long word (usually a URL) that the browser broke across lines.
-        for (let i = start; i < end; i++) {
-          const r = rectsOf(i, i + 1)[0];
-          if (r) add(i, i + 1, r);
+        // Keep combining marks and joined letters intact when wrapping.
+        const units = typeof Intl.Segmenter === "function"
+          ? Array.from(new Intl.Segmenter(language).segment(m[0]), (part) => part.segment)
+          : Array.from(m[0]);
+        let i = start;
+        for (const unit of units) {
+          const r = rectsOf(i, i + unit.length)[0];
+          if (r) add(i, i + unit.length, r);
+          i += unit.length;
         }
       }
     }
@@ -224,11 +233,11 @@ function collectPage(page: HTMLElement, widthPt: number): Op[] {
       // Soft hyphens and zero-width characters are invisible in the preview; some fonts would draw a hyphen or an empty box.
       let str = data
         .slice(run.start, run.end)
-        .replace(/[\u00ad\u200b-\u200d\u2060\ufeff]/g, "")
+        .replace(/[\u00ad\u200b\u2060\ufeff]/g, "")
         .replace(/\s+/g, " ");
       if (!str) continue;
-      if (upper) str = str.toUpperCase();
-      else if (lower) str = str.toLowerCase();
+      if (upper) str = str.toLocaleUpperCase(language);
+      else if (lower) str = str.toLocaleLowerCase(language);
       ops.push({
         t: "text",
         x: X(run.left),
@@ -238,6 +247,8 @@ function collectPage(page: HTMLElement, widthPt: number): Op[] {
         size: sizePx * PT_PER_PX,
         face,
         color,
+        font: `${cs.fontStyle} ${cs.fontWeight} ${sizePx * PT_PER_PX}px ${cs.fontFamily}`,
+        rtl: cs.direction === "rtl",
       });
     }
   };
@@ -327,11 +338,34 @@ interface FontMetadata {
   characterToGlyph?: (code: number) => number;
 }
 
+// Browser shaping handles scripts absent from the bundled PDF fonts. Keep all
+// supported lines as PDF text and draw only the unsupported run at print DPI.
+function drawFallback(doc: jsPDF, op: Extract<Op, { t: "text" }>) {
+  const canvas = document.createElement("canvas");
+  const scale = 4;
+  const pad = op.size;
+  const ascent = op.size * 1.7;
+  canvas.width = Math.ceil((op.w + 2 * pad) * scale);
+  canvas.height = Math.ceil(op.size * 2.6 * scale);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error(t("The PDF could not be created."));
+  ctx.scale(scale, scale);
+  ctx.font = op.font;
+  ctx.direction = op.rtl ? "rtl" : "ltr";
+  ctx.textAlign = "left";
+  ctx.fillStyle = `rgb(${op.color.join(",")})`;
+  const width = ctx.measureText(op.str).width;
+  ctx.translate(pad, ascent);
+  if (width > 0) ctx.scale(op.w / width, 1);
+  ctx.fillText(op.str, 0, 0);
+  doc.addImage(canvas, "PNG", op.x - pad, op.y - ascent, canvas.width / scale, canvas.height / scale);
+}
+
 export async function exportPdf(pages: HTMLElement[], options: PdfOptions): Promise<PdfResult> {
-  if (!pages.length) throw new Error("There is nothing to export yet.");
+  if (!pages.length) throw new Error(t("There is nothing to export yet."));
   await document.fonts.ready;
 
-  const pageOps = pages.map((p) => collectPage(p, options.width));
+  const pageOps = pages.map((p) => collectPage(p, options.width, options.language));
   const faces = new Map<string, Face>();
   for (const ops of pageOps) for (const op of ops) if (op.t === "text") faces.set(op.face.id, op.face);
 
@@ -348,7 +382,8 @@ export async function exportPdf(pages: HTMLElement[], options: PdfOptions): Prom
     subject: options.subject,
     creator: "ResumeForge",
   });
-  doc.setLanguage("en");
+  // The shared locale selector is restricted to jsPDF-supported language tags.
+  doc.setLanguage(options.language as Parameters<jsPDF["setLanguage"]>[0]);
 
   for (const [face, base64] of fontFiles) {
     doc.addFileToVFS(`${face.id}.ttf`, base64);
@@ -388,11 +423,17 @@ export async function exportPdf(pages: HTMLElement[], options: PdfOptions): Prom
           glyphCheck.set(op.face.id, meta?.characterToGlyph?.bind(meta));
         }
         const toGlyph = glyphCheck.get(op.face.id);
-        if (toGlyph) {
-          for (const ch of op.str) {
-            const code = ch.codePointAt(0) as number;
-            if (code > 32 && !toGlyph(code)) missing.add(ch);
+        let fallback = false;
+        for (const ch of op.str) {
+          const code = ch.codePointAt(0) as number;
+          if (code > 32 && ((toGlyph && !toGlyph(code)) || /[\u0600-\u06ff\u0900-\u09ff]/.test(ch))) {
+            missing.add(ch);
+            fallback = true;
           }
+        }
+        if (fallback) {
+          drawFallback(doc, op);
+          continue;
         }
 
         // The browser kerns and may letter-space; spread the small difference

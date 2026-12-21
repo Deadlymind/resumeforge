@@ -1,5 +1,6 @@
+import { locale, t } from "@/i18n";
 import { DATE_FORMATS, DEFAULT_SETTINGS, FONT_PAIRS, KIND_META, LIMITS, TEMPLATES, newId, newItem, newSection } from "./defaults";
-import { displayUrl, formatRange, parseLines, splitList, stripInline } from "./text";
+import { displayUrl, formatRange, joinList, parseLines, splitList, stripInline } from "./text";
 import type { Basics, Item, Resume, Section, SectionKind, Settings } from "./types";
 
 export const FILE_MARKER = "resumeforge";
@@ -19,9 +20,15 @@ function cleanPhoto(v: unknown): string {
   return typeof v === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(v) && v.length < 2_000_000 ? v : "";
 }
 
-function cleanItem(v: unknown): Item {
+function seedFields(o: Loose, local: boolean): string[] | undefined {
+  if (!local || !Array.isArray(o.builtIn)) return;
+  return o.builtIn.slice(0, 40).filter((k): k is string => typeof k === "string");
+}
+
+function cleanItem(v: unknown, local: boolean): Item {
   const o = isObj(v) ? v : {};
   return newItem({
+    builtIn: seedFields(o, local),
     hidden: bool(o.hidden),
     title: str(o.title, 300),
     subtitle: str(o.subtitle, 300),
@@ -34,12 +41,13 @@ function cleanItem(v: unknown): Item {
   });
 }
 
-function cleanSection(v: unknown): Section | null {
+function cleanSection(v: unknown, local: boolean): Section | null {
   if (!isObj(v)) return null;
   const kind = (typeof v.kind === "string" && Object.prototype.hasOwnProperty.call(KIND_META, v.kind) ? v.kind : "custom") as SectionKind;
-  const items = arr(v.items).slice(0, 100).map(cleanItem);
+  const items = arr(v.items).slice(0, 100).map((item) => cleanItem(item, local));
   return newSection(kind, {
     title: str(v.title, 120) || KIND_META[kind].label,
+    builtIn: str(v.title) ? seedFields(v, local) : ["title"],
     hidden: bool(v.hidden),
     sidebar: bool(v.sidebar, KIND_META[kind].sidebar),
     items: KIND_META[kind].single && items.length === 0 ? [newItem()] : items,
@@ -67,10 +75,11 @@ function cleanSettings(v: unknown): Settings {
 }
 
 /** Rebuilds a resume from untrusted data, keeping only known fields and giving everything fresh ids. */
-export function cleanResume(v: unknown, fallbackName = "Imported resume"): Resume {
+export function cleanResume(v: unknown, fallbackName = "Imported resume", local = false): Resume {
   const o = isObj(v) ? v : {};
   const b = isObj(o.basics) ? o.basics : {};
   const basics: Basics = {
+    builtIn: seedFields(b, local),
     name: str(b.name, 200),
     headline: str(b.headline, 300),
     email: str(b.email, 200),
@@ -85,11 +94,12 @@ export function cleanResume(v: unknown, fallbackName = "Imported resume"): Resum
   };
   const sections = arr(o.sections)
     .slice(0, 40)
-    .map(cleanSection)
+    .map((section) => cleanSection(section, local))
     .filter((s): s is Section => s !== null);
   return {
     id: newId(),
     name: str(o.name, 120) || basics.name || fallbackName,
+    builtIn: str(o.name) || basics.name ? seedFields(o, local) : ["name"],
     updatedAt: Date.now(),
     basics,
     sections,
@@ -104,7 +114,7 @@ function fromJsonResume(o: Loose): Resume {
   const sections: Section[] = [];
   const add = (kind: SectionKind, list: unknown, map: (e: Loose) => Partial<Item>, title?: string) => {
     const items = arr(list).filter(isObj).map((e) => newItem(map(e)));
-    if (items.length) sections.push(newSection(kind, { items, ...(title ? { title } : {}) }));
+    if (items.length) sections.push(newSection(kind, { items, builtIn: ["title"], ...(title ? { title } : {}) }));
   };
   const bullets = (summary: unknown, highlights: unknown) =>
     [str(summary), ...arr(highlights).map((h) => `- ${str(h)}`)].filter((l) => l.trim()).join("\n");
@@ -131,6 +141,7 @@ function fromJsonResume(o: Loose): Resume {
     start: ym(e.startDate),
     end: ym(e.endDate),
     text: str(e.score) ? `Grade: ${str(e.score)}` : "",
+    builtIn: str(e.score) ? ["text"] : undefined,
   }));
   add("projects", o.projects, (e) => ({
     title: str(e.name),
@@ -157,6 +168,7 @@ function fromJsonResume(o: Loose): Resume {
 
   return cleanResume({
     name: str(b.name) ? `${str(b.name)} (imported)` : "Imported resume",
+    builtIn: [str(b.name) ? "imported" : "name"],
     basics: {
       name: str(b.name),
       headline: str(b.label),
@@ -170,7 +182,7 @@ function fromJsonResume(o: Loose): Resume {
     },
     sections,
     settings: DEFAULT_SETTINGS,
-  });
+  }, "Imported resume", true);
 }
 
 /** Parses an exported ResumeForge file, or a JSON Resume file. Throws with a readable message. */
@@ -179,24 +191,25 @@ export function importResumes(json: string): Resume[] {
   try {
     data = JSON.parse(json);
   } catch {
-    throw new Error("That file is not valid JSON.");
+    throw new Error(t("That file is not valid JSON."));
   }
-  if (!isObj(data)) throw new Error("That file does not contain a resume.");
+  if (!isObj(data)) throw new Error(t("That file does not contain a resume."));
   if (data.app === FILE_MARKER) {
     const list = Array.isArray(data.resumes) ? data.resumes : data.resume ? [data.resume] : [];
     const out = list.filter(isObj).map((r) => cleanResume(r));
-    if (!out.length) throw new Error("That file does not contain a resume.");
+    if (!out.length) throw new Error(t("That file does not contain a resume."));
     return out;
   }
   if (isObj(data.basics) && Array.isArray(data.sections)) return [cleanResume(data)];
   if (isObj(data.basics) || Array.isArray(data.work) || Array.isArray(data.education)) return [fromJsonResume(data)];
-  throw new Error("That file is not a ResumeForge or JSON Resume file.");
+  throw new Error(t("That file is not a ResumeForge or JSON Resume file."));
 }
 
 export function exportResumeJson(resume: Resume): string {
   return JSON.stringify(
     { app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), resume },
-    null,
+    // Backups contain the displayed text, never internal draft provenance.
+    (key, value) => key === "builtIn" ? undefined : value,
     2,
   );
 }
@@ -205,7 +218,7 @@ export function exportResumeJson(resume: Resume): string {
 export function toPlainText(resume: Resume): string {
   const { basics, settings } = resume;
   const out: string[] = [];
-  if (basics.name) out.push(basics.name.toUpperCase());
+  if (basics.name) out.push(basics.name.toLocaleUpperCase(locale()));
   if (basics.headline) out.push(basics.headline);
   const contact = [basics.email, basics.phone, basics.location, displayUrl(basics.website)].filter((s) => s.trim());
   if (contact.length) out.push(contact.join(" | "));
@@ -224,7 +237,7 @@ export function toPlainText(resume: Resume): string {
     const start = out.length;
     if (section.kind === "skills") {
       for (const it of items) {
-        const list = splitList(it.text).join(", ");
+        const list = joinList(splitList(it.text));
         if (it.title.trim() || list) push(it.title.trim() && list ? `${it.title.trim()}: ${list}` : it.title.trim() || list);
       }
     } else if (section.kind === "languages") {
@@ -236,7 +249,7 @@ export function toPlainText(resume: Resume): string {
     } else {
       let first = true;
       for (const it of items) {
-        const head = [it.title, it.subtitle, it.location].map((s) => s.trim()).filter(Boolean).join(", ");
+        const head = joinList([it.title, it.subtitle, it.location].map((s) => s.trim()).filter(Boolean));
         const dates = formatRange(it, settings.dateFormat);
         const hasBody = it.text.trim() || it.url.trim();
         // Same test as the preview: the "current" switch alone does not make an entry.
@@ -249,7 +262,7 @@ export function toPlainText(resume: Resume): string {
       }
     }
     if (out.length > start) {
-      const title = (section.title.trim() || KIND_META[section.kind].label).toUpperCase();
+      const title = (section.title.trim() || t(KIND_META[section.kind].label)).toLocaleUpperCase(locale());
       out.splice(start, 0, "", title, "-".repeat(Math.min(title.length, 40)));
     }
   }

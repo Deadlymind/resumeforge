@@ -37,7 +37,7 @@
   font-weight: 400;
   font-style: normal;
   letter-spacing: 0;
-  text-align: left;
+  text-align: start;
   text-transform: none;
   color: var(--rf-ink);
   font-synthesis: none;
@@ -47,6 +47,18 @@
   -webkit-font-smoothing: antialiased;
   overflow-wrap: anywhere;
   color-scheme: light;
+}
+html[dir="rtl"] .rf-root[dir="rtl"] {
+  direction: rtl;
+}
+.rf-root:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
+  font-family: var(--rf-font-body), "Loadout Script", sans-serif;
+  line-height: max(1.55, var(--rf-lh));
+}
+.rf-root:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) :is(.rf-name, .rf-stitle, .rf-etitle, .rf-gut-label) {
+  font-family: var(--rf-font-head), "Loadout Script", sans-serif;
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 .rf-root *,
 .rf-root *::before,
@@ -186,7 +198,7 @@
 .rf-row > .rf-eloc {
   flex-shrink: 0;
   max-width: 45%;
-  text-align: right;
+  text-align: end;
 }
 .rf-elink {
   color: var(--rf-muted);
@@ -195,7 +207,7 @@
 .rf-bullet {
   display: flex;
   gap: 0.6em;
-  padding-left: 0.25em;
+  padding-inline-start: 0.25em;
 }
 .rf-bullet-mark {
   flex-shrink: 0;
@@ -387,7 +399,7 @@
   gap: 0;
   max-width: 48%;
   margin-top: 0;
-  text-align: right;
+  text-align: end;
   line-height: 1.35;
 }
 .rf-t-compact .rf-stitle {
@@ -401,7 +413,7 @@
   font-size: 1em;
 }
 .rf-t-compact .rf-bullet {
-  padding-left: 0.1em;
+  padding-inline-start: 0.1em;
 }
 
 /* ───────── Minimal ───────── */
@@ -420,7 +432,7 @@
   color: var(--rf-muted);
 }
 .rf-t-minimal .rf-bullet {
-  padding-left: 0;
+  padding-inline-start: 0;
 }
 .rf-t-minimal .rf-bullet-mark {
   color: var(--rf-muted);

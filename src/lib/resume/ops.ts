@@ -1,5 +1,10 @@
 import { newId, newItem, newSection } from "./defaults";
-import type { Basics, Item, Resume, Section, SectionKind, Settings } from "./types";
+import type { Basics, Item, Resume, Section, SectionKind, Seeded, Settings } from "./types";
+
+// An edit takes ownership even when the value happens to match a dictionary key.
+function edited<T extends Seeded>(row: T, patch: Partial<T>): T {
+  return { ...row, ...patch, builtIn: row.builtIn?.filter((field) => !Object.hasOwn(patch, field)) };
+}
 
 /** Applies a change to the resume being edited. */
 export type Update = (recipe: (resume: Resume) => Resume) => void;
@@ -18,7 +23,7 @@ const mapSection = (r: Resume, sectionId: string, fn: (s: Section) => Section): 
 });
 
 export const ops = {
-  basics: (patch: Partial<Basics>) => (r: Resume): Resume => ({ ...r, basics: { ...r.basics, ...patch } }),
+  basics: (patch: Partial<Basics>) => (r: Resume): Resume => ({ ...r, basics: edited(r.basics, patch) }),
   settings: (patch: Partial<Settings>) => (r: Resume): Resume => ({ ...r, settings: { ...r.settings, ...patch } }),
 
   addLink: () => (r: Resume): Resume => ({
@@ -39,14 +44,14 @@ export const ops = {
     sections: [...r.sections, section ?? newSection(kind, kind === "summary" ? {} : { items: [newItem()] })],
   }),
   patchSection: (id: string, patch: Partial<Section>) => (r: Resume): Resume =>
-    mapSection(r, id, (s) => ({ ...s, ...patch })),
+    mapSection(r, id, (s) => edited(s, patch)),
   removeSection: (id: string) => (r: Resume): Resume => ({ ...r, sections: r.sections.filter((s) => s.id !== id) }),
   moveSection: (from: number, to: number) => (r: Resume): Resume => ({ ...r, sections: arrayMove(r.sections, from, to) }),
 
   addItem: (sectionId: string, item: Item) => (r: Resume): Resume =>
     mapSection(r, sectionId, (s) => ({ ...s, items: [...s.items, item] })),
   patchItem: (sectionId: string, itemId: string, patch: Partial<Item>) => (r: Resume): Resume =>
-    mapSection(r, sectionId, (s) => ({ ...s, items: s.items.map((i) => (i.id === itemId ? { ...i, ...patch } : i)) })),
+    mapSection(r, sectionId, (s) => ({ ...s, items: s.items.map((i) => (i.id === itemId ? edited(i, patch) : i)) })),
   removeItem: (sectionId: string, itemId: string) => (r: Resume): Resume =>
     mapSection(r, sectionId, (s) => ({ ...s, items: s.items.filter((i) => i.id !== itemId) })),
   duplicateItem: (sectionId: string, itemId: string, copyId: string) => (r: Resume): Resume =>
