@@ -1,6 +1,6 @@
 "use client";
 
-import { plural } from "@/i18n";
+import { locale, plural } from "@/i18n";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
@@ -57,7 +57,7 @@ export function PreviewPane({ resume, pagesRef }: { resume: Resume; pagesRef: Re
             </TooltipTrigger>
             <TooltipContent>Zoom out</TooltipContent>
           </Tooltip>
-          <span className="tabular w-10 text-center">{Math.round(zoom * 100)}%</span>
+          <span className="tabular min-w-10 text-center">{new Intl.NumberFormat(locale(), { style: "percent" }).format(zoom)}</span>
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

@@ -1,6 +1,6 @@
 "use client";
 
-import { locale } from "@/i18n";
+import { locale, t } from "@/i18n";
 
 import { useId, type ReactNode } from "react";
 import { Check, RotateCcw } from "lucide-react";
@@ -125,7 +125,7 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
             htmlFor={colorId}
             title="Custom colour"
             className={cn(
-              "relative flex h-7 cursor-pointer items-center gap-1.5 rounded-full border pr-2.5 pl-1 text-xs text-muted-foreground ring-offset-2 ring-offset-card focus-within:ring-2 focus-within:ring-ring",
+              "relative flex h-7 cursor-pointer items-center gap-1.5 rounded-full border pe-2.5 ps-1 text-xs text-muted-foreground ring-offset-2 ring-offset-card focus-within:ring-2 focus-within:ring-ring",
               !isPreset && "ring-2 ring-foreground/70",
             )}
           >
@@ -161,7 +161,7 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
             </SelectContent>
           </Select>
         </div>
-        <SliderRow label="Font size" value={s.fontSize} display={`${numbers.format(s.fontSize)} pt`} {...LIMITS.fontSize} onChange={(v) => set({ fontSize: v })} />
+        <SliderRow label="Font size" value={s.fontSize} display={t("{size} pt", { size: numbers.format(s.fontSize) })} {...LIMITS.fontSize} onChange={(v) => set({ fontSize: v })} />
         <SliderRow
           label="Line spacing"
           value={s.lineHeight}
@@ -183,14 +183,18 @@ export function DesignPanel({ resume, update }: { resume: Resume; update: Update
             onValueChange={(v) => v && set({ pageSize: v as PageSize })}
           >
             {(Object.keys(PAGE_SIZES) as PageSize[]).map((k) => (
-              <ToggleGroupItem key={k} value={k} className={cn("flex-1 gap-1.5 text-xs", PRESSED)}>
+              <ToggleGroupItem key={k} value={k} className={cn("h-auto min-w-0 flex-1 flex-col gap-0.5 py-1 text-xs whitespace-normal", PRESSED)}>
                 {PAGE_SIZES[k].label}
-                <span className="opacity-70">{PAGE_SIZES[k].detail}</span>
+                <span translate="no" className="opacity-70">
+                  {k === "a4"
+                    ? t("{size} mm", { size: `${numbers.format(210)} × ${numbers.format(297)}` })
+                    : t("{size} in", { size: `${numbers.format(8.5)} × ${numbers.format(11)}` })}
+                </span>
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </div>
-        <SliderRow label="Page margins" value={s.margin} display={`${numbers.format(s.margin)} mm`} {...LIMITS.margin} onChange={(v) => set({ margin: v })} />
+        <SliderRow label="Page margins" value={s.margin} display={t("{size} mm", { size: numbers.format(s.margin) })} {...LIMITS.margin} onChange={(v) => set({ margin: v })} />
         <SliderRow
           label="Section spacing"
           value={s.spacing}

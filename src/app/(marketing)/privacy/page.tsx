@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -60,7 +59,7 @@ export default function PrivacyPage() {
       <p className="text-sm font-medium text-brand">Privacy</p>
       <h1 className="mt-2 font-display text-4xl font-medium tracking-tight">Your resume never leaves your device</h1>
       <p className="mt-4 text-lg text-muted-foreground">
-        A resume holds your name, phone number, address and work history. {siteConfig.name} is built so that none of it has to be trusted to anyone.
+        Your resume includes your name, phone number, address and work history. With ResumeForge, all of that information stays on your device.
       </p>
       <div className="mt-12 space-y-10">
         {sections.map((s) => (
@@ -75,7 +74,7 @@ export default function PrivacyPage() {
         ))}
       </div>
       <p className="mt-12 text-sm text-muted-foreground">
-        More detail on how things work is in the <Link href="/faq/" className="text-foreground underline underline-offset-4">FAQ</Link>.
+        <Link href="/faq/" className="text-foreground underline underline-offset-4">Frequently asked questions</Link>
       </p>
     </div>
   );

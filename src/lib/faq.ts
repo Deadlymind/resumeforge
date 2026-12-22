@@ -9,7 +9,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: "Will applicant tracking systems (ATS) be able to read the PDF?",
-    a: "The PDF contains real text, not a picture of text. Every line is written as selectable, searchable text in an embedded font, in the same order it appears on the page, and links stay clickable. That is what parsers need. For the most conservative systems, single-column templates such as Classic, Compact and Minimal are the safest choice, and a plain-text export is included for forms that ask you to paste your resume.",
+    a: "Most systems can read text in the PDF’s embedded fonts. Some scripts and unsupported characters require entire lines to be saved as images. The editor warns you when this happens. For best results, choose a single-column template and check that you can select the text. You can also copy the plain text into an application form.",
   },
   {
     q: "Why does the PDF have no date, URL or page title in the margins?",

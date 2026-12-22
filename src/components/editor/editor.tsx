@@ -217,7 +217,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
   const update: Update = useCallback((recipe) => store.update(resumeId, recipe), [resumeId]);
 
   const size = PAGE_SIZES[resume.settings.pageSize];
-  const slug = fileSlug(resume);
+  const slug = `${fileSlug(resume)}-${t("resume")}`;
 
   // Tell the print dialog the paper size and remove the browser's own margins,
   // which is where it would otherwise print the URL and date.
@@ -241,7 +241,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
         author: person,
         subject: resume.basics.headline.trim(),
       });
-      downloadBlob(result.blob, `${slug}-resume.pdf`);
+      downloadBlob(result.blob, `${slug}.pdf`);
       if (result.missing.length) {
         toast.warning(t("Some characters are not in the selected font"), {
           description: t("Some text was rendered as an image ({characters}). For selectable text, use Print and choose “Save as PDF”.", { characters: result.missing.slice(0, 12).join(" ") }),
@@ -258,7 +258,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
   };
 
   const downloadText = () => {
-    downloadBlob(new Blob([toPlainText(resume)], { type: "text/plain;charset=utf-8" }), `${slug}-resume.txt`);
+    downloadBlob(new Blob([toPlainText(resume)], { type: "text/plain;charset=utf-8" }), `${slug}.txt`);
     toast.success(t("Plain text downloaded"));
   };
 
@@ -273,7 +273,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
 
   const downloadJson = () => {
     flush();
-    downloadBlob(new Blob([exportResumeJson(resume)], { type: "application/json" }), `${slug}-resume.json`);
+    downloadBlob(new Blob([exportResumeJson(resume)], { type: "application/json" }), `${slug}.json`);
     toast.success(t("JSON file downloaded"), { description: t("Keep it as a backup, or import it on another device.") });
   };
 
@@ -348,7 +348,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
                 <Button
                   size="icon-lg"
                   aria-label="More export options"
-                  className="rounded-s-none border-s border-l-brand-foreground/25 bg-brand text-brand-foreground hover:bg-brand/90"
+                  className="rounded-s-none border-s border-s-brand-foreground/25 bg-brand text-brand-foreground hover:bg-brand/90"
                 >
                   <ChevronsUpDown className="size-3.5" />
                 </Button>
@@ -356,7 +356,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel>Export</DropdownMenuLabel>
                 <DropdownMenuItem onSelect={downloadPdf}>
-                  <Download /> PDF with selectable text
+                  <Download /> Download as PDF
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={downloadText}>
                   <FileText /> Plain text (.txt)
@@ -380,7 +380,7 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
       <div className="relative flex min-h-0 flex-1" data-print-flat>
         <aside
           className={cn(
-            "flex min-h-0 w-full shrink-0 flex-col border-r bg-muted/30 lg:w-[460px] xl:w-[500px]",
+            "flex min-h-0 w-full shrink-0 flex-col border-e bg-muted/30 lg:w-[460px] xl:w-[500px]",
             view === "preview" && "max-lg:hidden",
           )}
           aria-label="Resume editor"
@@ -503,7 +503,7 @@ export function Editor() {
   if (!state) {
     return (
       <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground" role="status">
-        <LoaderCircle className="mr-2 size-4 animate-spin" /> Loading your resumes…
+        <LoaderCircle className="me-2 size-4 animate-spin" /> Loading your resumes…
       </div>
     );
   }

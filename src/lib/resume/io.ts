@@ -270,12 +270,12 @@ export function toPlainText(resume: Resume): string {
 }
 
 export function fileSlug(resume: Resume): string {
-  const base = (resume.basics.name || resume.name || "resume")
+  const base = (resume.basics.name || resume.name || t("resume"))
     // Letters of every alphabet stay: Łukasz became "ukasz" and a Cyrillic or Chinese name became "resume".
     .normalize("NFC")
     .replace(new RegExp("[^\\p{L}\\p{M}\\p{N}]+", "gu"), "-")
     .replace(/^-+|-+$/g, "");
-  return base || "resume";
+  return base || t("resume");
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

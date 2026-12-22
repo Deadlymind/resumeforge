@@ -241,6 +241,7 @@ export function SmartTextarea({
   };
 
   const stats = textStats(value);
+  const [beforeMarker, afterMarker] = t("Start a line with - for a bullet. Enter continues the list.").split(" - ");
   let hint: ReactNode = null;
   if (mode === "summary") {
     hint = stats.chars ? (
@@ -268,9 +269,9 @@ export function SmartTextarea({
         {stats.bullets > 6 ? <span className="text-amber-700 dark:text-amber-400"> · Consider keeping the strongest 4 to 6</span> : null}
       </>
     ) : (
-      <>
-        Start a line with <kbd className="rounded border px-1 font-mono text-[10px]">-</kbd> for a bullet. Enter continues the list.
-      </>
+      <span translate="no">
+        {beforeMarker} <kbd className="rounded border px-1 font-mono text-[10px]">-</kbd> {afterMarker}
+      </span>
     );
   }
 

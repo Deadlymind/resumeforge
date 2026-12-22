@@ -35,8 +35,8 @@ const SHOWCASE: Record<TemplateId, Partial<Settings>> = {
 const features: { icon: LucideIcon; title: string; body: string }[] = [
   {
     icon: ScanText,
-    title: "PDF with real text",
-    body: "Every line is written as selectable text in an embedded font, so recruiters can search it and applicant tracking systems can read it.",
+    title: "Searchable PDF text",
+    body: "Recruiters can search text in supported fonts. If a line has to be saved as an image, the editor lets you know.",
   },
   {
     icon: Rows3,
@@ -115,13 +115,12 @@ export default function HomePage() {
               Forge a resume that <em className="text-brand">gets read.</em>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Write it once, see every page as it will print, and download a clean PDF with real, selectable text. No account, no watermark, no
-              upload.
+              Preview each page as you write, then download a polished PDF. No account, watermark or upload required.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button asChild size="lg" className="h-11 bg-brand px-5 text-[15px] text-brand-foreground hover:bg-brand/90">
                 <Link href="/editor/">
-                  Build my resume <ArrowRight />
+                  Build my resume <ArrowRight className="rtl:rotate-180" />
                 </Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-11 px-5 text-[15px]">
@@ -130,7 +129,7 @@ export default function HomePage() {
                 </Link>
               </Button>
             </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 text-sm">
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-3 text-sm [overflow-wrap:anywhere] sm:gap-6">
               {[
                 ["5", "templates"],
                 ["A4 + Letter", "paper sizes"],
@@ -174,7 +173,7 @@ export default function HomePage() {
                 </div>
                 <div className="mt-3 flex items-center justify-between text-sm font-medium">
                   {t.name}
-                  <ArrowRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-brand" />
+                  <ArrowRight className="rtl:rotate-180 size-4 text-muted-foreground transition-transform ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-brand" />
                 </div>
                 <p className="mt-0.5 text-sm text-muted-foreground">{t.blurb}</p>
               </Link>
@@ -226,8 +225,7 @@ export default function HomePage() {
             <LockKeyhole className="size-6 text-brand" />
             <h2 className="mt-4 font-display text-2xl font-medium tracking-tight">Private by construction</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              A resume is your name, phone number, address and work history in one file. {siteConfig.name} has no server to send it to. The page
-              is static, your resumes are kept in your own browser, and the PDF is built on your device.
+              Your resume contains your contact details and work history. ResumeForge saves it in your browser and creates the PDF on your device without sending your details to a server.
             </p>
             <ul className="mt-5 space-y-2 text-sm">
               {["No account or email address", "No analytics, cookies or trackers", "No upload, ever"].map((line) => (
@@ -238,7 +236,7 @@ export default function HomePage() {
             </ul>
             <Button asChild variant="link" className="mt-4 h-auto p-0">
               <Link href="/privacy/">
-                Read the privacy page <ArrowRight />
+                Read the privacy page <ArrowRight className="rtl:rotate-180" />
               </Link>
             </Button>
           </div>
@@ -260,7 +258,7 @@ export default function HomePage() {
           </Accordion>
           <Button asChild variant="link" className="mt-4 h-auto p-0">
             <Link href="/faq/">
-              All questions <ArrowRight />
+              All questions <ArrowRight className="rtl:rotate-180" />
             </Link>
           </Button>
         </div>
@@ -276,7 +274,7 @@ export default function HomePage() {
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" className="h-11 bg-brand px-5 text-[15px] text-brand-foreground hover:bg-brand/90">
               <Link href="/editor/">
-                Build my resume <ArrowRight />
+                Build my resume <ArrowRight className="rtl:rotate-180" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-11 border-primary-foreground/25 bg-transparent px-5 text-[15px] text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
