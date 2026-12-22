@@ -1,0 +1,452 @@
+/* The front page: a resume, a stopwatch, and what is left after seven seconds. */
+
+/* A page as wide as the box around it. One CSS pixel of an A4 page is this part of the box. */
+.hero-sheet,
+.design-sheet,
+.reader-sheet {
+  --u: calc(100cqw / 793.7);
+  display: block;
+  container-type: inline-size;
+  aspect-ratio: 210 / 297;
+  background: var(--sheet);
+  box-shadow: var(--sheet-shadow);
+}
+
+/* Typographic choices: the chosen word is underlined, as with a pen. */
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 20px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice legend {
+  float: inline-start;
+  padding: 0;
+  margin-inline-end: 4px;
+  color: var(--muted);
+}
+.choice label {
+  position: relative;
+  padding-block: 5px;
+  cursor: pointer;
+}
+.choice label > span {
+  font-family: var(--display);
+  font-size: 1.22rem;
+  line-height: 1.3;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.26em;
+  transition: text-decoration-color var(--quick), color var(--quick);
+}
+.choice label:hover > span {
+  text-decoration-color: var(--field);
+}
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice label:has(:checked) > span {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration-color: currentColor;
+}
+.choice label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .choice label {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* First screen -------------------------------------------------------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 346px) minmax(0, 1fr) minmax(0, 268px);
+  grid-template-areas:
+    "say page time"
+    "choices page time";
+  grid-template-rows: auto 1fr;
+  gap: 40px 52px;
+  align-items: start;
+  padding-block: 22px clamp(56px, 7vw, 104px);
+}
+.hero-say {
+  grid-area: say;
+}
+.hero h1 {
+  font-size: clamp(3rem, 1rem + 5vw, 5.4rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.034em;
+}
+.hero-lead {
+  margin-top: 26px;
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+.hero-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 28px;
+}
+.hero-open {
+  padding-block: 8px;
+}
+.hero-page {
+  grid-area: page;
+}
+.hero-time {
+  grid-area: time;
+}
+.hero-choices {
+  grid-area: choices;
+  display: grid;
+  gap: 18px;
+}
+.hero-choices .choice + .choice {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.hero-stuck {
+  margin-block: 34px 10px;
+  font-size: 1.4rem;
+  letter-spacing: -0.008em;
+}
+.hero-time .hint {
+  margin-top: 12px;
+}
+
+@media (max-width: 1220px) {
+  .hero {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas:
+      "say page"
+      "time page"
+      "choices page";
+    grid-template-rows: auto auto 1fr;
+    gap: 34px 44px;
+  }
+}
+/* On a narrow screen the page keeps its size and moves along under the eye. */
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "say"
+      "page"
+      "time"
+      "choices";
+    grid-template-rows: none;
+    gap: 22px;
+    padding-top: 10px;
+  }
+  .hero-lead {
+    margin-top: 14px;
+    font-size: 1.15rem;
+  }
+  .hero-go {
+    margin-top: 18px;
+    gap: 6px 22px;
+  }
+  .hero-page {
+    --wide-page: 640px;
+    --window: min(430px, 52dvh);
+    height: var(--window);
+    margin-inline: calc(-1 * var(--side));
+    container-type: inline-size;
+    overflow: hidden;
+    border-block: 1px solid var(--line);
+    background: var(--sheet);
+  }
+  .hero-sheet {
+    width: max(var(--wide-page), 100cqw);
+    box-shadow: none;
+    /* The spot stays in the middle, and the page never leaves its window. */
+    translate: clamp(100cqw - var(--wide-page), 50cqw - var(--x) * var(--wide-page), 0px)
+      clamp(var(--window) - var(--wide-page) * 1.4142, var(--window) * 0.42 - var(--y) * var(--wide-page) * 1.4142, 0px);
+  }
+  .hero-time {
+    padding-top: 2px;
+  }
+  .hero-stuck {
+    margin-top: 22px;
+  }
+  .clock-time > .serif {
+    font-size: 3.4rem;
+  }
+}
+@media (max-width: 420px) {
+  .hero h1 {
+    font-size: 2.85rem;
+  }
+}
+
+/* Five designs on a field of burgundy --------------------------------- */
+
+.designs {
+  padding-block: clamp(52px, 6.5vw, 96px) clamp(56px, 7vw, 104px);
+  background: var(--deep);
+  color: var(--on-deep);
+  overflow: hidden;
+}
+.designs :focus-visible {
+  outline-color: var(--on-deep);
+}
+.designs-head {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 14px 52px;
+  align-items: end;
+}
+.designs-head h2 {
+  grid-row: span 2;
+}
+.designs-head .switch {
+  justify-content: flex-start;
+}
+.designs .switch input {
+  border-color: var(--on-deep);
+  background: transparent;
+}
+.designs .switch input::after {
+  background: var(--on-deep);
+}
+.designs .switch input:checked {
+  background: var(--wash);
+  border-color: var(--wash);
+}
+.designs .switch input:checked::after {
+  background: var(--deep);
+}
+.designs-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(238px, 1fr));
+  gap: 26px;
+  max-width: calc(1640px + 2 * var(--side));
+  margin: 40px auto 0;
+  padding: 0 var(--side) 6px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--side);
+}
+.designs-row > li {
+  scroll-snap-align: start;
+}
+.design {
+  display: grid;
+  text-decoration: none;
+}
+.design-sheet {
+  margin-bottom: 18px;
+  box-shadow: 0 18px 36px -14px rgb(20 2 9 / 0.6);
+}
+.design-name {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--quick);
+}
+.design:hover .design-name {
+  text-decoration-color: currentColor;
+}
+.design-blurb {
+  margin-top: 4px;
+  line-height: 1.35;
+  color: var(--on-deep-muted);
+}
+@media (max-width: 860px) {
+  .designs-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .designs-row {
+    grid-template-columns: repeat(5, min(76vw, 330px));
+    gap: 18px;
+    margin-top: 26px;
+  }
+}
+
+/* What software reads -------------------------------------------------- */
+
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 384px) minmax(0, 5fr) minmax(0, 4fr);
+  gap: 36px 52px;
+  align-items: start;
+  padding-block: clamp(64px, 9vw, 136px);
+}
+.reader-say > p {
+  margin-top: 20px;
+}
+.reader-slide {
+  margin-block: 26px 22px;
+}
+.reader-sheet [data-bk] {
+  opacity: clamp(0.07, var(--b) - var(--at) + 1, 1);
+  transition: opacity 0.18s ease-out;
+}
+.reader-text {
+  max-height: min(860px, 100vh);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  font: 400 0.98rem/1.42 var(--text);
+}
+.reader-text li {
+  padding-block: 1px;
+  opacity: clamp(0, var(--at) - var(--b), 1);
+  overflow-wrap: anywhere;
+  transition: opacity 0.18s ease-out;
+}
+.reader-text .is-heading {
+  padding-top: 9px;
+  font-weight: 600;
+}
+.found {
+  margin: 28px 0 0;
+}
+.found > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 14px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.found dt {
+  color: var(--muted);
+}
+.found dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1220px) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .reader-say {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 620px) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .reader-text {
+    max-height: none;
+  }
+}
+
+/* The advert ----------------------------------------------------------- */
+
+.advert {
+  padding-block: clamp(56px, 7vw, 104px);
+  background: var(--desk);
+}
+.advert > .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  gap: 34px 64px;
+  align-items: start;
+}
+.advert-say {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: inherit;
+  gap: 16px 64px;
+  align-items: end;
+}
+.advert-paper {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.advert-paper textarea {
+  min-height: 330px;
+  padding: 26px 30px;
+  border-color: transparent;
+  background: var(--sheet);
+  color: var(--sheet-ink);
+  box-shadow: var(--sheet-shadow);
+  font: 400 1.16rem/1.55 var(--display);
+}
+.advert-count {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.advert-terms ul {
+  margin: 14px 0 26px;
+  padding: 0;
+  list-style: none;
+}
+.advert-terms li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  min-height: 48px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.advert-term {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.advert-where,
+.advert-terms li .text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.advert-where svg {
+  color: var(--good);
+}
+@media (max-width: 860px) {
+  .advert > .wrap,
+  .advert-say {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .advert-paper textarea {
+    padding: 18px;
+  }
+}
+
+/* The end -------------------------------------------------------------- */
+
+.closing {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  gap: 18px 64px;
+  padding-block: clamp(64px, 8vw, 120px);
+}
+.closing-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 26px;
+  margin-top: 24px;
+}
+@media (max-width: 860px) {
+  .closing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

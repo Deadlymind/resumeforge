@@ -1,0 +1,81 @@
+/* Pages that are read: questions, privacy, not found. Set like the quietest of the five designs. */
+
+.article {
+  padding-block: clamp(18px, 4vw, 52px) clamp(64px, 8vw, 120px);
+}
+.article h1 {
+  max-width: 15ch;
+  font-size: clamp(2.7rem, 1.3rem + 5vw, 5.4rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.lead {
+  max-width: 56ch;
+  margin-top: 24px;
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+.questions {
+  margin: clamp(36px, 5vw, 72px) 0 0;
+}
+.questions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  gap: 8px 52px;
+  padding-block: 26px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 12px;
+}
+.questions dt {
+  font: 600 1.45rem/1.24 var(--display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.questions dd {
+  max-width: 66ch;
+  margin: 0;
+}
+.questions dd > * + * {
+  margin-top: 0.8em;
+}
+.questions > div:target dt {
+  text-decoration: underline 3px var(--accent);
+  text-underline-offset: 0.2em;
+}
+.article-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 34px;
+}
+@media (max-width: 760px) {
+  .questions > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 20px;
+  }
+}
+
+/* An empty page, and an eye that finds nothing on it. */
+.nothing {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px 64px;
+  align-items: start;
+}
+.nothing-sheet {
+  aspect-ratio: 210 / 297;
+  max-width: 400px;
+  width: 100%;
+  background: radial-gradient(circle at 34% 24%, transparent 13%, var(--veil) 24%), var(--sheet);
+  box-shadow: var(--sheet-shadow);
+}
+@media (max-width: 760px) {
+  .nothing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nothing-sheet {
+    max-width: 240px;
+  }
+}

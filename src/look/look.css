@@ -1,0 +1,72 @@
+/* The spot of attention, the stopwatch, and the list of what was read. */
+
+/* Everything but the spot is dimmed. Words that were read stay above it, see .rf-seen in paper.css. */
+.look-veil {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: radial-gradient(
+    ellipse calc(178 * var(--u, 1px)) calc(92 * var(--u, 1px)) at calc(var(--x, 0.5) * 100%) calc(var(--y, 0.2) * 100%),
+    transparent 42%,
+    var(--veil)
+  );
+}
+.look-page {
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+}
+.look-page:active {
+  cursor: grabbing;
+}
+
+.clock-time {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: var(--accent);
+}
+.clock-time > .serif {
+  min-width: 1.5em;
+  font-size: 4.6rem;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.clock-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+}
+.clock-play {
+  min-width: 7.2em;
+}
+
+.stuck {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stuck li {
+  --on: clamp(0, var(--n, 0) - var(--from), 1);
+  --share: clamp(0, (var(--n, 0) - var(--from)) / (var(--to) - var(--from)), 1);
+  padding-block: 7px;
+  border-top: 1px solid var(--line);
+  line-height: 1.32;
+  overflow-wrap: anywhere;
+}
+.stuck li > span {
+  padding: 0.08em 0.24em;
+  margin-inline: -0.24em;
+  opacity: var(--on);
+  color: var(--sheet-ink);
+  background: linear-gradient(var(--wash), var(--wash)) no-repeat 0 0 / calc(100% * var(--share)) 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+[dir="rtl"] .stuck li > span {
+  background-position-x: 100%;
+}

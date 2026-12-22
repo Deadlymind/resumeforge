@@ -1,0 +1,462 @@
+@import "./fonts.css";
+
+/*
+ * The paper. All sizes are in em of the body text, or in --u, which is one CSS pixel at full size.
+ * The PDF is drawn from what the browser lays out here: plain colours only, no pseudo-elements, no
+ * list markers, nothing translucent. Whatever can be seen has to be an element or a text.
+ */
+.rf-root {
+  --rf-ink: #1e1c1d;
+  --rf-muted: #5c5759;
+  position: relative;
+  color: var(--rf-ink);
+  color-scheme: light;
+  font-family: var(--rf-body);
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+  font-kerning: normal;
+  font-optical-sizing: none;
+  font-variant: normal;
+  font-variant-ligatures: none;
+  line-height: var(--rf-leading);
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+  text-wrap: wrap;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+.rf-root *,
+.rf-root *::before,
+.rf-root *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid transparent;
+}
+.rf-root a {
+  color: inherit;
+  text-decoration: none;
+  /* In the PDF these are links. On the screen a click on the paper opens the field. */
+  pointer-events: none;
+}
+.rf-root strong {
+  font-weight: 700;
+}
+.rf-root em {
+  font-style: italic;
+}
+/* These alphabets need more room between their lines. */
+.rf-root:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
+  line-height: max(1.55, var(--rf-leading));
+}
+
+/* The direction comes from the resume, not from the page around it (see language.css). */
+.rf-root[dir="rtl"] {
+  direction: rtl !important;
+}
+.rf-page {
+  isolation: isolate;
+  overflow: hidden;
+  background: #ffffff;
+  transform-origin: 0 0;
+}
+.rf-sheet {
+  position: relative;
+  flex: none;
+  direction: ltr;
+}
+.rf-measure {
+  position: fixed;
+  inset-block-start: 0;
+  left: -100000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.rf-measured,
+.rf-column {
+  display: flex;
+  flex-direction: column;
+}
+.rf-body {
+  position: relative;
+}
+.rf-column {
+  position: absolute;
+  top: 0;
+}
+.rf-block {
+  flex: none;
+  min-width: 0;
+}
+.rf-part {
+  overflow: hidden;
+}
+.rf-tint {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: var(--rf-accent);
+}
+
+/* The parts every design shares --------------------------------------- */
+
+.rf-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5em;
+}
+.rf-names {
+  flex: 1;
+  min-width: 0;
+}
+.rf-name {
+  font-family: var(--rf-head);
+  font-size: 2.5em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.012em;
+}
+.rf-headline {
+  margin-block-start: 0.18em;
+  font-size: 1.2em;
+  line-height: 1.3;
+}
+.rf-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.08em 1.5em;
+  margin-block-start: 0.65em;
+  font-size: 0.95em;
+}
+.rf-photo {
+  display: block;
+  flex: none;
+  width: 6.6em;
+  height: 6.6em;
+  object-fit: cover;
+}
+.rf-circle {
+  border-radius: 50%;
+}
+.rf-rounded {
+  border-radius: 0.8em;
+}
+.rf-heading {
+  font-family: var(--rf-head);
+  font-size: 1.14em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.004em;
+  color: var(--rf-accent-ink);
+}
+.rf-line {
+  display: none;
+}
+.rf-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.4em;
+}
+.rf-row > :first-child {
+  min-width: 0;
+}
+.rf-title {
+  font-weight: 600;
+}
+.rf-quiet {
+  font-size: 0.95em;
+  color: var(--rf-muted);
+}
+.rf-end {
+  flex: none;
+  max-width: 46%;
+  text-align: end;
+}
+.rf-bullet {
+  display: flex;
+}
+.rf-dot {
+  flex: none;
+  width: 1.05em;
+  color: var(--rf-accent-ink);
+}
+.rf-point {
+  flex: 1;
+  min-width: 0;
+}
+.rf-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 2em;
+}
+.rf-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.55em;
+}
+
+/* The column at the side */
+.rf-side {
+  font-size: 1em;
+}
+.rf-side .rf-contacts {
+  flex-direction: column;
+  gap: 0.22em;
+  margin-block-start: 0;
+}
+.rf-side .rf-photo {
+  width: 8.4em;
+  height: 8.4em;
+}
+.rf-side .rf-skills > * {
+  display: block;
+}
+.rf-side .rf-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9em;
+}
+.rf-side .rf-languages {
+  display: block;
+}
+
+/* The letter */
+.rf-subject {
+  font-weight: 600;
+}
+.rf-sign {
+  margin-block-start: 1.6em;
+}
+
+/* Classic: centred, with the double line of old letterheads ----------- */
+
+.rf-classic .rf-header {
+  flex-direction: column;
+  gap: 0;
+  text-align: center;
+}
+.rf-classic .rf-header > * {
+  width: 100%;
+}
+.rf-classic .rf-header > .rf-photo {
+  width: 6.6em;
+  margin-block-end: 0.85em;
+}
+.rf-classic .rf-headline {
+  font-family: var(--rf-head);
+  font-style: italic;
+  color: var(--rf-muted);
+}
+.rf-classic .rf-contacts {
+  justify-content: center;
+  margin-block-start: 0.45em;
+}
+.rf-double {
+  margin-block-start: 0.6em;
+}
+.rf-double > span {
+  display: block;
+  background: var(--rf-accent-ink);
+}
+.rf-double > :first-child {
+  height: calc(1.6 * var(--u, 1px));
+}
+.rf-double > :last-child {
+  height: calc(0.7 * var(--u, 1px));
+  margin-block-start: calc(2 * var(--u, 1px));
+}
+.rf-classic .rf-heading {
+  padding-block-end: 0.12em;
+  border-block-end: calc(0.7 * var(--u, 1px)) solid var(--rf-rule);
+}
+.rf-classic .rf-entry .rf-subtitle {
+  font-style: italic;
+}
+
+/* Modern: a coloured column, and a line above every section ----------- */
+
+.rf-modern .rf-name {
+  font-size: 2.75em;
+  color: var(--rf-accent-ink);
+}
+.rf-modern .rf-main .rf-heading {
+  padding-block-start: 0.3em;
+  border-block-start: calc(0.9 * var(--u, 1px)) solid var(--rf-accent-ink);
+}
+.rf-modern .rf-main .rf-subtitle {
+  color: var(--rf-accent-ink);
+}
+.rf-modern .rf-side {
+  color: var(--rf-on);
+}
+.rf-modern .rf-side .rf-heading {
+  padding-block-end: 0.18em;
+  border-block-end: calc(0.7 * var(--u, 1px)) solid var(--rf-on-rule);
+  color: var(--rf-on);
+}
+.rf-modern .rf-side :is(.rf-quiet, .rf-dot, .rf-list) {
+  color: var(--rf-on-muted);
+}
+.rf-modern .rf-side .rf-photo {
+  margin-inline: auto;
+}
+
+/* Compact: everything in fewer lines ---------------------------------- */
+
+.rf-compact .rf-header {
+  align-items: flex-end;
+  gap: 1.4em;
+  padding-block-end: 0.6em;
+  border-block-end: calc(1.8 * var(--u, 1px)) solid var(--rf-accent-ink);
+}
+.rf-compact .rf-photo {
+  width: 4.6em;
+  height: 4.6em;
+  align-self: center;
+}
+.rf-compact .rf-name {
+  font-size: 2.1em;
+}
+.rf-compact .rf-headline {
+  margin-block-start: 0.05em;
+  font-size: 1.1em;
+  color: var(--rf-accent-ink);
+}
+.rf-compact .rf-contacts {
+  flex: 0 1 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+  max-width: 48%;
+  margin-block-start: 0;
+  line-height: 1.32;
+  text-align: end;
+}
+.rf-compact .rf-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  font-size: 1.04em;
+}
+.rf-compact .rf-line {
+  display: block;
+  flex: 1;
+  height: calc(0.8 * var(--u, 1px));
+  background: var(--rf-rule);
+}
+.rf-compact .rf-entry .rf-quiet {
+  font-size: 1em;
+}
+
+/* Minimal: names of the sections in the margin, and no lines at all --- */
+
+.rf-minimal .rf-name {
+  font-size: 2.9em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+.rf-minimal .rf-headline {
+  color: var(--rf-accent-ink);
+}
+.rf-labelled {
+  display: flex;
+  align-items: baseline;
+  gap: 1.8em;
+}
+.rf-label {
+  flex: 0 0 21%;
+  min-width: 0;
+  font-family: var(--rf-head);
+  font-style: italic;
+  line-height: 1.25;
+  color: var(--rf-accent-ink);
+}
+.rf-beside {
+  flex: 1;
+  min-width: 0;
+}
+.rf-minimal .rf-dot {
+  color: var(--rf-muted);
+}
+.rf-minimal .rf-subtitle {
+  color: var(--rf-muted);
+}
+
+/* Banner: a coloured header across the page --------------------------- */
+
+.rf-banner .rf-band .rf-header {
+  padding: calc(var(--rf-margin) * 0.82) var(--rf-margin);
+  background: var(--rf-accent);
+  color: var(--rf-on);
+}
+.rf-banner .rf-name {
+  font-size: 2.8em;
+}
+.rf-banner .rf-band .rf-contacts {
+  color: var(--rf-on-muted);
+}
+.rf-banner .rf-main .rf-heading {
+  font-size: 1.24em;
+}
+.rf-banner .rf-side .rf-heading {
+  padding-block-start: 0.32em;
+  border-block-start: calc(2 * var(--u, 1px)) solid var(--rf-accent);
+}
+.rf-banner .rf-entry .rf-subtitle {
+  color: var(--rf-accent-ink);
+}
+
+/* What is marked on the paper ----------------------------------------- */
+
+/* A word that was read: the wash runs over it as the seconds pass. --n words have been read so far. */
+.rf-seen {
+  --on: clamp(0, var(--n, 0) - var(--i), 1);
+  position: relative;
+  z-index: calc(2 * var(--on));
+  margin-inline: -0.12em;
+  padding-inline: 0.12em;
+  background: linear-gradient(#f3c6b8, #f3c6b8) no-repeat 0 0 / calc(100% * var(--on)) 100%;
+}
+.rf-root[dir="rtl"] .rf-seen {
+  background-position-x: 100%;
+}
+.rf-tint ~ .rf-body .rf-side .rf-seen,
+.rf-band .rf-seen {
+  color: color-mix(in srgb, #1e1c1d calc(100% * var(--on)), currentcolor);
+}
+.rf-asked {
+  background: linear-gradient(#f3c6b8, #f3c6b8) no-repeat 0 92% / 100% 0.42em;
+}
+.rf-noted {
+  text-decoration: underline #7a1f3d;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+/* Printing: the pages and nothing else, one on each sheet ------------- */
+
+@media print {
+  .rf-sheets {
+    display: block;
+  }
+  .rf-sheet {
+    width: auto !important;
+    height: auto !important;
+    break-inside: avoid;
+    break-after: page;
+  }
+  .rf-sheet:last-child {
+    break-after: auto;
+  }
+  .rf-page {
+    transform: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

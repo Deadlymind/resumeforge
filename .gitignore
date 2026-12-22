@@ -44,3 +44,10 @@ next-env.d.ts
 /e2e/.report
 /e2e/.results
 /e2e/.shots
+
+# typefaces that scripts/fonts.mjs makes
+/public/fonts/*.woff2
+/public/fonts/source-sans-3-*
+/public/fonts/source-serif-4v-*
+/public/fonts/licenses/source-sans-3-OFL.txt
+/public/fonts/licenses/source-serif-4v-OFL.txt

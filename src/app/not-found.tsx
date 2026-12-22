@@ -1,36 +1,32 @@
-import { LanguageMenu } from "./language";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { LogoMark } from "@/components/site/logo";
+import { Footer } from "@/shell/Footer";
+import { Header } from "@/shell/Header";
+import "./article.css";
 
-export const metadata = {
-  title: { absolute: "Page not found · ResumeForge" },
+export const metadata: Metadata = {
+  title: "Page not found",
   robots: { index: false },
 };
+
 export default function NotFound() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-5 px-4 py-24 text-center">
-      <LogoMark className="size-10" />
-      <div>
-        <p className="text-sm font-medium text-brand">404</p>
-        <h1 className="mt-1 font-display text-3xl font-medium tracking-tight">
-          This page could not be found
-        </h1>
-        <p className="mt-2 text-muted-foreground">
-          The link may be broken, or the page may have moved.
-        </p>
-      </div>
-      <div className="flex gap-3">
-        <Button asChild variant="outline">
-          <Link href="/">Home</Link>
-        </Button>
-        <Button asChild>
-          <Link href="/editor/">Open the editor</Link>
-        </Button>
-      </div>
-      <div className="ld-missing">
-        <LanguageMenu />
-      </div>
-    </main>
+    <>
+      <Header />
+      <main id="content" className="wrap article nothing">
+        <div>
+          <h1>This page could not be found</h1>
+          <p className="lead">The link may be broken, or the page may have moved.</p>
+          <div className="article-actions">
+            <Link href="/editor/" className="btn btn-main">
+              Open the editor
+            </Link>
+            <Link href="/">Home</Link>
+          </div>
+        </div>
+        <div className="nothing-sheet" aria-hidden="true" />
+      </main>
+      <Footer />
+    </>
   );
 }

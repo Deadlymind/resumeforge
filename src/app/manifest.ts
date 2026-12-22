@@ -1,17 +1,13 @@
-import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/site";
+import { appManifest } from "@/kit/manifest";
+import { SITE } from "@/lib/site";
 
 export const dynamic = "force-static";
 
-export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: `${siteConfig.name} — ${siteConfig.tagline}`,
-    short_name: siteConfig.name,
-    description: siteConfig.description,
-    start_url: "/editor/",
-    display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#d9531e",
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
-  };
+export default function manifest() {
+  return appManifest("resumeforge", {
+    description: SITE.description,
+    themeColor: "#f6f6f4",
+    backgroundColor: "#f6f6f4",
+    shortcuts: [{ name: "New resume", url: "/editor/?new=1" }],
+  });
 }
