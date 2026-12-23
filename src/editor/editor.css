@@ -999,7 +999,7 @@ button.note-text:hover {
 .faces label {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(min-content, 1fr) auto;
   align-items: baseline;
   gap: 2px 14px;
   padding: 9px 12px;
@@ -1019,6 +1019,7 @@ button.note-text:hover {
   outline-offset: 2px;
 }
 .faces-name {
+  overflow-wrap: normal;
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.25;
