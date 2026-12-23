@@ -176,3 +176,13 @@
     visibility: visible !important;
   }
 }
+
+/* Long words in the headings of the cards stay whole on the smallest phones. */
+@media (max-width: 345px) {
+  html[lang="ru"] h2.text-2xl {
+    font-size: 1.38rem;
+  }
+  html[lang="de"] h3 {
+    font-size: 15.5px;
+  }
+}
