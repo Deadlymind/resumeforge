@@ -103,6 +103,8 @@ function write(): void {
     } catch {
       window.localStorage.setItem(KEY, short());
     }
+    const theirs = get(CLASSIC_KEY);
+    if (theirs) window.localStorage.setItem(CLASSIC_KEY, `${theirs} `);
     synced = stampsOf(state.resumes);
     status = "saved";
   } catch {
@@ -266,7 +268,7 @@ export const store = {
   clear(): void {
     if (timer) clearTimeout(timer);
     timer = null;
-    for (const key of [KEY, CLASSIC_KEY, BROKEN_KEY]) window.localStorage.removeItem(key);
+    for (const key of [KEY, BROKEN_KEY]) window.localStorage.removeItem(key);
     state = { resumes: [], activeId: null };
     lines = new Map();
     synced = {};

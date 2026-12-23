@@ -180,7 +180,7 @@
     width: var(--wide-page);
     box-shadow: none;
     /* The spot stays in the middle, and the page never leaves its window. */
-    translate: clamp(100cqw - var(--wide-page), 50cqw - var(--x) * var(--wide-page), 0px)
+    --not-translate: clamp(100cqw - var(--wide-page), 50cqw - var(--x) * var(--wide-page), 0px)
       clamp(var(--window) - var(--wide-page) * 1.4142, var(--window) * 0.42 - var(--y) * var(--wide-page) * 1.4142, 0px);
   }
   /* "Press play", says the text, so the button follows it, and the page moves right below. */
