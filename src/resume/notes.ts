@@ -5,7 +5,7 @@ import { languageOf, type Place, tokens } from "./advert";
 import { figuresIn } from "./look";
 import { ops } from "./ops";
 import { type Block, blocksOf, type Outline, textOf, wordsIn } from "./outline";
-import { hrefFor, LONG_BULLET, parseDate, parseLines } from "./text";
+import { hrefFor, isNow, LONG_BULLET, parseDate, parseLines } from "./text";
 import type { Item, Resume, Section } from "./types";
 
 export interface Note {
@@ -53,7 +53,7 @@ function entryNotes(section: Section, item: Item, blocks: readonly Block[], engl
 
   if (DATED.has(section.kind) && !item.start.trim() && !item.end.trim()) out.push({ id: `dates/${item.id}`, block: near.key, source, text: t("No dates here. Readers look for them.") });
   for (const date of [item.start, item.current ? "" : item.end]) {
-    if (date.trim() && !parseDate(date)) out.push({ id: `date/${item.id}/${date}`, block: near.key, source, text: t("“{date}” is printed as you typed it. A month and a year can be formatted, such as 03/2021.", { date: date.trim() }) });
+    if (date.trim() && !parseDate(date) && !isNow(date)) out.push({ id: `date/${item.id}/${date}`, block: near.key, source, text: t("“{date}” is printed as you typed it. A month and a year can be formatted, such as 03/2021.", { date: date.trim() }) });
   }
   for (const bullet of bullets) {
     const text = textOf(bullet);
@@ -106,6 +106,12 @@ export function notesOf(resume: Resume, outline: Outline): Note[] {
 
   const all = blocks.map(textOf).join("\n");
   const english = (languageOf(all) || locale()) === "en";
+  // Months and headings follow the page. Somebody who applies abroad writes in English on a page in another language.
+  if (english && locale() !== "en" && !resume.settings.english) {
+    const renamed = new Set(resume.sections.filter((section) => section.title.trim() && !section.builtIn?.includes("title")).map((section) => section.id));
+    const near = blocks.find((block) => (block.role === "heading" || block.label ? !renamed.has(block.source.section ?? "") : block.parts.some((part) => part.id === "dates" && /\p{L}/u.test(part.text))));
+    if (near) out.push({ id: "english", block: near.key, source: near.source, text: t("Your text is in English, the dates and headings are not."), action: { label: t("Put them in English"), recipe: ops.settings({ english: true }) } });
+  }
   for (const section of resume.sections) {
     if (section.hidden) continue;
     const mine = blocks.filter((block) => block.source.section === section.id);

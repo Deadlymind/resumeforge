@@ -1,7 +1,7 @@
 import { locale, t } from "../i18n";
 import { DATE_FORMATS, DEFAULT_SETTINGS, KIND_META, LIMITS, NO_JOB, TEMPLATES, newId, newItem, newLetter, newSection } from "./defaults";
 import { FONT_PAIRS } from "./fonts";
-import { displayUrl, formatRange, joinList, parseLines, splitList, stripInline } from "./text";
+import { displayUrl, formatRange, joinList, parseLines, splitList, spoken, stripInline } from "./text";
 import type { Basics, Item, Job, Letter, Resume, Section, SectionKind, Settings } from "./types";
 
 export const FILE_MARKER = "resumeforge";
@@ -88,6 +88,7 @@ function cleanSettings(v: unknown): Settings {
     showPhoto: bool(o.showPhoto, d.showPhoto),
     photoShape: pick(o.photoShape, ["circle", "rounded", "square"] as const, d.photoShape),
     pageNumbers: bool(o.pageNumbers, d.pageNumbers),
+    english: bool(o.english, d.english),
   };
 }
 
@@ -262,7 +263,9 @@ export function letterText(resume: Resume): string {
 }
 
 /** A plain-text version for pasting into application forms. */
-export function toPlainText(resume: Resume): string {
+export const toPlainText = (resume: Resume): string => spoken(resume.settings, () => plainLines(resume));
+
+function plainLines(resume: Resume): string {
   const { basics, settings } = resume;
   const out: string[] = [];
   if (basics.name) out.push(basics.name.toLocaleUpperCase(locale()));

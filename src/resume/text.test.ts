@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setDictionary } from "../i18n";
-import { formatDate, formatRange, hrefFor, joinList, leaning, normalizeBullets, parseDate, parseInline, parseLines, splitList, textStats } from "./text";
+import { formatDate, formatRange, hrefFor, isNow, joinList, leaning, normalizeBullets, parseDate, parseInline, parseLines, splitList, spoken, textStats } from "./text";
 
 afterEach(() => setDictionary("en", {}));
 
 describe("dates", () => {
   it("reads the ways people write a month", () => {
-    for (const text of ["2024-03", "03/2024", "3.2024", "Mar 2024", "march 2024", "March, 2024", "2024/3"]) expect(parseDate(text)).toEqual({ year: 2024, month: 3 });
+    for (const text of ["2024-03", "03/2024", "3.2024", "Mar 2024", "march 2024", "March, 2024", "2024/3", "2024-03-15", "15.3.2024"]) expect(parseDate(text)).toEqual({ year: 2024, month: 3 });
     expect(parseDate("Sept 2019")).toEqual({ year: 2019, month: 9 });
     expect(parseDate("2024")).toEqual({ year: 2024, month: 0 });
     // Not a month, and not a year of anybody who is looking for a job.
@@ -22,10 +22,20 @@ describe("dates", () => {
     expect(formatRange({ start: "2019-03", end: "2019-08", current: false }, "YYYY")).toBe("2019");
     expect(formatRange({ start: "", end: "2019-08", current: false }, "YYYY")).toBe("2019");
   });
-  it("reads months in the language of the page", () => {
-    setDictionary("de", {});
+  it("reads months in the language of the page, also for dates in English", () => {
+    setDictionary("de", { Present: "Heute" });
     expect(parseDate("März 2024")).toEqual({ year: 2024, month: 3 });
     expect(parseDate("Mar 2024")).toEqual({ year: 2024, month: 3 });
+    const item = { start: "März 2019", end: "heute", current: false };
+    expect(formatRange(item, "MMM YYYY")).toBe("März 2019 – Heute");
+    expect(spoken({ english: true }, () => formatRange(item, "MMM YYYY"))).toBe("Mar 2019 – Present");
+  });
+  it("takes a word for now as it is", () => {
+    for (const word of ["now", "Present", " today ", "to date"]) expect(isNow(word)).toBe(true);
+    expect(isNow("Summer 2020")).toBe(false);
+    expect(formatDate("now", "MM/YYYY")).toBe("now");
+    setDictionary("de", { Present: "Heute" });
+    expect(isNow("heute")).toBe(true);
   });
 });
 

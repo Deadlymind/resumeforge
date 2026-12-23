@@ -32,7 +32,7 @@ export const FAQ: readonly { id: string; q: string; a: string }[] = [
   {
     id: "pages",
     q: "How are page breaks decided?",
-    a: "The paper in the editor has the page breaks of the PDF, in A4 or US Letter. A heading is never left alone at the bottom of a page, a job title always stays with its first line, and no line is ever cut through. Only a paragraph of six lines or more may go on over the page.",
+    a: "The paper in the editor has the page breaks of the PDF, in A4 or US Letter. A heading is never left alone at the bottom of a page, a job title always stays with its first line, the last point of a job never stands alone at the top of one, and no line is ever cut through. Only a paragraph of six lines or more may go on over the page.",
   },
   {
     id: "versions",

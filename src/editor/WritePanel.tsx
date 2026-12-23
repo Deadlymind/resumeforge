@@ -142,7 +142,9 @@ function Basics() {
 /** Everything that stands on the paper, in its order. */
 export function WritePanel() {
   const { resume, update, open, setOpen, goTo } = useBench();
-  const toggle = (id: string) => setOpen((now) => ({ ...now, section: now.section === id ? null : id }));
+  const toggle = (id: string, only?: string) =>
+    // Where there is one entry, it opens with its section, until somebody closes it.
+    setOpen((now) => ({ section: now.section === id ? null : id, items: only && !(id in now.items) ? { ...now.items, [id]: only } : now.items }));
 
   const add = (kind: SectionKind) => {
     const entry = newItem({ id: newId() });
@@ -161,7 +163,7 @@ export function WritePanel() {
       </div>
       <SortableList ids={resume.sections.map((section) => section.id)} onMove={(from, to) => update(ops.moveSection(from, to))}>
         {resume.sections.map((section, i) => (
-          <SectionCard key={section.id} section={section} index={i} onToggle={() => toggle(section.id)} />
+          <SectionCard key={section.id} section={section} index={i} onToggle={() => toggle(section.id, section.items.length === 1 ? section.items[0]?.id : undefined)} />
         ))}
       </SortableList>
       <Menu

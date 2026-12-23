@@ -26,18 +26,20 @@
   }
   .sc-text {
     position: absolute;
-    bottom: 52px;
+    bottom: 36px;
     inset-inline-start: 56px;
     display: grid;
     align-content: end;
     width: 500px;
-    height: 420px;
-    font-size: 57px;
-    line-height: 1.06;
+    height: 436px;
+    padding-block-end: 16px;
+    font-size: 54px;
+    line-height: 1.08;
     letter-spacing: -0.022em;
   }
   .sc-text:is(:lang(en), :lang(es), :lang(fr), :lang(it), :lang(pt), :lang(id), :lang(vi)) {
-    font-size: 68px;
+    font-size: 66px;
+    line-height: 1.06;
   }
   .sc-text:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
     font-size: 58px;
@@ -45,7 +47,7 @@
     letter-spacing: 0;
   }
   .sc-text:is(:lang(ja), :lang(ko), :lang(zh)) {
-    font-size: 60px;
+    font-size: 53px;
     line-height: 1.24;
     letter-spacing: 0;
   }
@@ -55,14 +57,17 @@
     inset-block: 50px -40px;
     inset-inline-end: 0;
     width: 588px;
+    overflow: hidden;
+    background: #ffffff;
+    color: #1e1c1d;
+  }
+  .sc-page {
+    height: 100%;
     padding: 46px 0 0 50px;
     direction: ltr;
     text-align: left;
-    background: #ffffff;
-    color: #1e1c1d;
     font: 400 20px/1.46 "RF Source Sans", sans-serif;
     letter-spacing: 0;
-    white-space: nowrap;
   }
   .sc-sheet::after {
     content: "";
@@ -77,6 +82,7 @@
   .sc-sheet p {
     margin: 0;
     font: inherit;
+    white-space: nowrap;
   }
   .sc-sheet h4 {
     font: 600 62px/1.08 "RF Source Serif", serif;
@@ -115,7 +121,7 @@
 <div class="sc">
   <div class="sc-name"><img src="/icon.svg" alt="" /><span>{{name}}</span></div>
   <div class="sc-text" data-fit>{{text}}</div>
-  <div class="sc-sheet">
+  <div class="sc-sheet"><div class="sc-page">
     <h4><mark>Odile Fenwick</mark></h4>
     <p><mark>Lost Property Manager</mark></p>
     <h5>Summary</h5>
@@ -127,5 +133,5 @@
     <p><i>•</i><mark>Raised the return</mark> rate from <mark>18% to 63%</mark> by photographing every item</p>
     <p><i>•</i>Built a register that finds an umbrella by colour, handle and</p>
     <p><i>•</i>Cut the queue at the counter from 40 minutes to 6 with return</p>
-  </div>
+  </div></div>
 </div>

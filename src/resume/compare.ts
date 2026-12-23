@@ -102,6 +102,7 @@ const SETTINGS: { key: keyof Settings; name: string; show: (settings: Settings) 
   { key: "margin", name: "Page margins", show: (s) => t("{size} mm", { size: number(s.margin) }) },
   { key: "spacing", name: "Section spacing", show: (s) => number(s.spacing) },
   { key: "pageSize", name: "Paper size", show: (s) => (s.pageSize === "a4" ? "A4" : t("US Letter")) },
+  { key: "english", name: "Dates and headings in English", show: (s) => (locale() === "en" || s.english ? t("Yes") : t("No")) },
 ];
 
 /** Settings that differ, with their names and values in words. */
@@ -110,7 +111,7 @@ export const settingsDiff = (first: Settings, second: Settings): Comparison["des
 export function compare(first: Resume, second: Resume): Comparison {
   const [before, after] = [presentResume(first), presentResume(second)];
   // The same design for both: only the words are compared here.
-  const plain = (resume: Resume): Resume => ({ ...resume, settings: { ...resume.settings, template: "classic", dateFormat: before.settings.dateFormat } });
+  const plain = (resume: Resume): Resume => ({ ...resume, settings: { ...resume.settings, template: "classic", dateFormat: before.settings.dateFormat, english: before.settings.english } });
   const [a, b] = [plain(before), plain(after)];
   const [x, y] = [outlineOf(a), outlineOf(b)];
   const sections: SectionDiff[] = [{ title: t("Personal details"), lines: lineDiff(linesOf(a, x), linesOf(b, y)) }];

@@ -4,17 +4,34 @@ type Values = Record<string, string | number>;
 export type Dictionary = Record<string, string>;
 let words: Dictionary = Object.create(null);
 let language = "en";
+/** The language of the page and its words. The two above are English while something runs in English. */
+let page = { language, words };
 let rules: Intl.PluralRules | undefined;
 export function locale(): string {
   return language;
 }
+export const pageLocale = (): string => page.language;
+/** What a text is called on the page, also while something runs in English. */
+export const pageWord = (key: string): string => page.words[key] ?? key;
 export function rtl(): boolean {
   return language === "ar" || language === "ur";
 }
 export function setDictionary(lang: string, dictionary: Dictionary) {
   language = lang;
   words = Object.assign(Object.create(null), dictionary);
+  page = { language, words };
   rules = undefined;
+}
+const none: Dictionary = Object.create(null);
+/** Runs something in English, whatever the language of the page is. */
+export function inEnglish<T>(run: () => T): T {
+  const before = { language, words, rules };
+  [language, words, rules] = ["en", none, undefined];
+  try {
+    return run();
+  } finally {
+    ({ language, words, rules } = before);
+  }
 }
 export function normalizeKey(s: string): string {
   return s.replace(/\s+/g, " ").trim();

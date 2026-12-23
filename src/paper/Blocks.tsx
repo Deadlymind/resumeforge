@@ -1,7 +1,7 @@
 import { createContext, Fragment, type ReactNode, useContext } from "react";
 import type { Design } from "@/resume/designs";
 import type { Block, Part } from "@/resume/outline";
-import { type Inline, joinList, leaning } from "@/resume/text";
+import { type Inline, leaning } from "@/resume/text";
 import type { PhotoShape } from "@/resume/types";
 import { type Mark, MarksContext, markKey } from "./marks";
 
@@ -11,8 +11,8 @@ import { type Mark, MarksContext, markKey } from "./marks";
  */
 export const LinksContext = createContext(false);
 
-/** Which way the lines of the page run. */
-export const DirectionContext = createContext<"ltr" | "rtl">("ltr");
+/** What all words on a sheet share: which way its lines run, and what stands between two words in a row. */
+export const PaperContext = createContext<{ dir: "ltr" | "rtl"; comma: string }>({ dir: "ltr", comma: ", " });
 
 /** Long addresses wrap before an "@" or a dot and after a slash. <wbr> adds no character, so a copied address is whole. */
 function Address({ text }: { text: string }) {
@@ -38,9 +38,9 @@ function lastWords(text: string): number {
 
 /** The words of a part. A sentence in Arabic runs from right to left on an English page as well, and the other way round. */
 function Words(words: { block: string; part: Part }) {
-  const page = useContext(DirectionContext);
+  const { dir } = useContext(PaperContext);
   const own = words.part.address ? null : leaning(words.part.text);
-  return own && own !== page ? (
+  return own && own !== dir ? (
     <span dir={own}>
       <Runs {...words} />
     </span>
@@ -166,6 +166,7 @@ function Header({ block, design, shape }: { block: Block; design: Design; shape:
 }
 
 function Entry({ block, design, narrow }: { block: Block; design: Design; narrow: boolean }) {
+  const { comma } = useContext(PaperContext);
   const [title, subtitle, location, dates, url] = ["title", "subtitle", "location", "dates", "url"].map((id) => partOf(block, id));
   const link = url && (
     <div className="rf-quiet">
@@ -196,7 +197,6 @@ function Entry({ block, design, narrow }: { block: Block; design: Design; narrow
     );
   }
   if (design.entry === "inline") {
-    const comma = joinList(["", ""]);
     return (
       <div className="rf-entry">
         <div className="rf-row">

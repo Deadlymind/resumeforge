@@ -2,6 +2,7 @@
 import { t } from "@/i18n";
 import { fileName, save } from "@/kit";
 import { exportAll, exportResumeJson, letterText, toPlainText } from "@/resume/io";
+import { spoken } from "@/resume/text";
 import type { Resume } from "@/resume/types";
 import { voiceOf } from "@/resume/voice";
 
@@ -11,12 +12,12 @@ const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 const TEXT = "text/plain;charset=utf-8";
 const JSON_FILE = "application/json";
 
-const called = (sheaves: readonly Sheaf[]): string => (sheaves.length > 1 ? t("Job application") : sheaves[0] === "letter" ? t("Cover letter") : t("Resume"));
+const called = ({ settings }: Resume, sheaves: readonly Sheaf[]): string => spoken(settings, () => (sheaves.length > 1 ? t("Job application") : sheaves[0] === "letter" ? t("Cover letter") : t("Resume")));
 
 /** "Odile Fenwick Resume.pdf". The company stays out of it: a version for one job may be sent to another. */
-export const nameOf = (resume: Resume, ending: string, ...sheaves: Sheaf[]): string => fileName([resume.basics.name.trim(), called(sheaves)].filter(Boolean).join(" "), ending, "resume");
+export const nameOf = (resume: Resume, ending: string, ...sheaves: Sheaf[]): string => fileName([resume.basics.name.trim(), called(resume, sheaves)].filter(Boolean).join(" "), ending, "resume");
 
-const about = (resume: Resume, ...sheaves: Sheaf[]) => ({ title: [resume.basics.name.trim(), called(sheaves)].filter(Boolean).join(", "), subject: resume.basics.headline.trim(), language: voiceOf(resume).language });
+const about = (resume: Resume, ...sheaves: Sheaf[]) => ({ title: [resume.basics.name.trim(), called(resume, sheaves)].filter(Boolean).join(", "), subject: resume.basics.headline.trim(), language: voiceOf(resume).language });
 
 export async function pdfOf(resume: Resume, ...sheaves: Sheaf[]): Promise<Blob> {
   const { makePdf } = await import("@/pdf/export");

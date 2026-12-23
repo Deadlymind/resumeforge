@@ -1,6 +1,6 @@
 import { locale, t } from "../i18n";
 import { SAMPLE_DAY } from "./sample";
-import { joinList, longDate } from "./text";
+import { joinList, longDate, spoken } from "./text";
 import type { Job, Letter, Resume } from "./types";
 
 // Only the app creates these markers. A name supplied by a user, even "Sample
@@ -50,11 +50,12 @@ const presentJob = (job: Job): Job => ({
 
 /** Project canonical seed values into the editor. The store keeps all edits
  * verbatim and never writes a locale change back to a draft. */
-export function presentResume(resume: Resume): Resume {
+export const presentResume = (resume: Resume): Resume => ({ ...spoken(resume.settings, () => inWords(resume)), name: documentName(resume) });
+
+function inWords(resume: Resume): Resume {
   const b = resume.basics;
   return {
     ...resume,
-    name: documentName(resume),
     basics: {
       ...b,
       headline: b.builtIn?.includes("headline") ? t(b.headline) : b.headline,

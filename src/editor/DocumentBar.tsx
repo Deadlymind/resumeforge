@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ClipboardCopy, Columns2, Copy, Download, Ellipsis, FileDown, FilePlus2, Files, FileText, FileType, FileUp, Mail, PencilLine, Printer, Redo2, Trash2, Undo2, UserRound } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, ClipboardCopy, Columns2, Copy, Download, Ellipsis, FileDown, FilePlus2, Files, FileText, FileType, FileUp, LoaderCircle, Mail, PencilLine, Printer, Redo2, Trash2, Undo2, UserRound } from "lucide-react";
 import { t } from "@/i18n";
 import { SendMenu } from "@/kit";
 import { Menu, MenuItem } from "@/parts/Menu";
@@ -21,7 +21,12 @@ interface BarProps {
   onOpenFile: () => void;
 }
 
-const SAID = { saved: "Saved on this device", saving: "Saving…", error: "Not saved: browser storage is full" } as const;
+/** On a phone there is room for the sign only. The words are still there for everybody who has the page read aloud. */
+const SAID = {
+  saved: { icon: Check, text: "Saved on this device" },
+  saving: { icon: LoaderCircle, text: "Saving…" },
+  error: { icon: CircleAlert, text: "Not saved: browser storage is full" },
+} as const;
 
 /** Everything about the resume as a whole that is in the list, with the way to the other ones. */
 function ResumeMenu({ example, actions, onAsk, onOpenFile }: BarProps) {
@@ -119,12 +124,18 @@ export function DocumentBar(props: BarProps) {
   const { example, actions } = props;
   const { resume } = useBench();
   const status = useSaveStatus();
+  const { icon: Sign, text } = SAID[status];
   const { canUndo, canRedo } = useSteps(resume.id);
   return (
     <div className="bar">
       <ResumeMenu {...props} />
       <p className="bar-status" role="status" data-status={example ? undefined : status}>
-        {example ? "" : SAID[status]}
+        {!example && (
+          <>
+            <Sign size={18} strokeWidth={2.1} aria-hidden="true" />
+            <span>{text}</span>
+          </>
+        )}
       </p>
       <div className="bar-steps">
         <button type="button" className="icon-button" aria-label="Undo" title="Undo" disabled={!canUndo} onClick={() => store.undo(resume.id)}>

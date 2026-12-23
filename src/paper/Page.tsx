@@ -5,7 +5,8 @@ import { facesFor, type FontFamily } from "@/resume/fonts";
 import { type Block, pageNumber } from "@/resume/outline";
 import type { Resume } from "@/resume/types";
 import { voiceOf } from "@/resume/voice";
-import { BlockView, DirectionContext } from "./Blocks";
+import { joinList, spoken } from "@/resume/text";
+import { BlockView, PaperContext } from "./Blocks";
 import type { Slice } from "./paginate";
 import "./paper.css";
 
@@ -32,6 +33,9 @@ export function paperStyle(resume: Resume, geometry: Geometry): CSSProperties {
     fontSize: units(geometry.em),
   } as CSSProperties;
 }
+
+/** What stands between two words in a row, in the language of the resume. */
+export const commaOf = (resume: Resume): string => spoken(resume.settings, () => joinList(["", ""]));
 
 export interface Placed {
   block: Block;
@@ -67,7 +71,7 @@ export function Page({ resume, geometry, band, columns, current, order, number =
   const main = geometry.columns.find((column) => column.key === "main") as Column;
   const place = (key: string) => (order ? ({ "--b": order.get(key) } as CSSProperties) : undefined);
   return (
-    <DirectionContext value={dir}>
+    <PaperContext value={{ dir, comma: commaOf(resume) }}>
       <div
         className={`rf-root rf-page rf-${resume.settings.template}`}
         translate="no"
@@ -115,11 +119,11 @@ export function Page({ resume, geometry, band, columns, current, order, number =
         {count > 1 && resume.settings.pageNumbers && (
           <div className="rf-foot" data-tag="Artifact" style={{ insetInlineStart: units(main.start), width: units(main.width), height: units(geometry.bottom) }}>
             <span>{number > 1 ? resume.basics.name.trim() : ""}</span>
-            <span>{pageNumber(number, count)}</span>
+            <span>{pageNumber(resume, number, count)}</span>
           </div>
         )}
         {children}
       </div>
-    </DirectionContext>
+    </PaperContext>
   );
 }

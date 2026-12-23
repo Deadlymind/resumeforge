@@ -6,7 +6,8 @@ import { t } from "@/i18n";
 import { Menu, MenuItem } from "@/parts/Menu";
 import { KIND_META, newId, newItem } from "@/resume/defaults";
 import { ops } from "@/resume/ops";
-import { formatRange, joinList, splitList } from "@/resume/text";
+import { isBlank } from "@/resume/outline";
+import { formatRange, joinList, splitList, spoken } from "@/resume/text";
 import type { Item, Section } from "@/resume/types";
 import { useBench } from "./bench";
 import { DateField, pointsHint, summaryHint, Switch, TextArea, TextField } from "./fields";
@@ -25,7 +26,7 @@ function useName(section: Section, item: Item): { title: string; detail: string 
     return item.title.trim() ? { title: item.title.trim(), detail: joinList(list) } : { title: joinList(list.slice(0, 3)) || t("New skill group"), detail: "" };
   }
   const [title, employer] = [item.title.trim(), item.subtitle.trim()];
-  const dates = formatRange(item, resume.settings.dateFormat);
+  const dates = spoken(resume.settings, () => formatRange(item, resume.settings.dateFormat));
   return { title: title || employer || t(`New ${KIND_META[section.kind].noun}`), detail: joinList([title && employer, dates].filter(Boolean)) };
 }
 
@@ -33,7 +34,6 @@ function EntryFields({ section, item }: { section: Section; item: Item }) {
   const { resume, update } = useBench();
   const now = useId();
   const { fields } = KIND_META[section.kind];
-  const format = resume.settings.dateFormat;
   const set = (patch: Partial<Item>) => update(ops.patchItem(section.id, item.id, patch), `${item.id}.${Object.keys(patch)[0]}`);
   return (
     <>
@@ -41,15 +41,15 @@ function EntryFields({ section, item }: { section: Section; item: Item }) {
       {fields.subtitle && <TextField field={`${item.id}.subtitle`} label={fields.subtitle.label} value={item.subtitle} placeholder={fields.subtitle.placeholder} wide onChange={(subtitle) => set({ subtitle })} />}
       {fields.dates === "range" && (
         <>
-          <DateField field={`${item.id}.start`} label="Start" value={item.start} format={format} onChange={(start) => set({ start })} />
-          <DateField field={`${item.id}.end`} label="End" value={item.end} format={format} now={item.current} onChange={(end) => set({ end })} />
+          <DateField field={`${item.id}.start`} label="Start" value={item.start} settings={resume.settings} onChange={(start) => set({ start })} />
+          <DateField field={`${item.id}.end`} label="End" value={item.end} settings={resume.settings} now={item.current} onChange={(end) => set({ end })} />
           <label className="check is-wide" htmlFor={now}>
             <input id={now} type="checkbox" checked={item.current} onChange={(event) => set({ current: event.target.checked })} />
             <span>{section.kind === "experience" ? "I currently work here" : "Ongoing"}</span>
           </label>
         </>
       )}
-      {fields.dates === "single" && <DateField field={`${item.id}.start`} label="Date" value={item.end} format={format} onChange={(end) => set({ end })} />}
+      {fields.dates === "single" && <DateField field={`${item.id}.start`} label="Date" value={item.end} settings={resume.settings} onChange={(end) => set({ end })} />}
       {fields.location && <TextField field={`${item.id}.location`} label={fields.location.label} value={item.location} placeholder={fields.location.placeholder} wide={!fields.url} onChange={(location) => set({ location })} />}
       {fields.url && <TextField field={`${item.id}.url`} label={fields.url.label} type="url" value={item.url} placeholder={fields.url.placeholder} wide={!fields.location && fields.dates !== "single"} onChange={(url) => set({ url })} />}
       {fields.text && (
@@ -136,7 +136,7 @@ export function SectionCard({ section, index, onToggle }: { section: Section; in
   const undoable = useUndoToast();
   const meta = KIND_META[section.kind];
   const title = section.title.trim() || t(meta.label);
-  const shown = section.items.filter((item) => !item.hidden).length;
+  const shown = section.items.filter((item) => !item.hidden && !isBlank(item)).length;
   const [only] = section.items;
 
   const add = () => {
@@ -154,7 +154,7 @@ export function SectionCard({ section, index, onToggle }: { section: Section; in
           lead={handle}
           title={title}
           dimmed={section.hidden}
-          detail={section.hidden ? "Hidden" : meta.single ? undefined : <span translate="no">{shown}</span>}
+          detail={section.hidden ? "Hidden" : meta.single || !shown ? undefined : <span translate="no">{shown}</span>}
           tools={
             <Menu label={t("More actions for {title}", { title })} className="icon-button" button={MORE}>
               <MenuItem icon={section.hidden ? Eye : EyeOff} onSelect={() => update(ops.patchSection(section.id, { hidden: !section.hidden }))}>

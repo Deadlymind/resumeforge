@@ -6,8 +6,8 @@ import type { Block, Outline } from "@/resume/outline";
 import type { Resume } from "@/resume/types";
 import { voiceOf } from "@/resume/voice";
 import { useLocale } from "@/use-locale";
-import { BlockView, DirectionContext, LinksContext } from "./Blocks";
-import { Page, paperStyle, type Placed } from "./Page";
+import { BlockView, LinksContext, PaperContext } from "./Blocks";
+import { commaOf, Page, paperStyle, type Placed } from "./Page";
 import { type Measured, paginate, type Slice } from "./paginate";
 
 /** Which block stands on which page. */
@@ -83,7 +83,7 @@ export function Measure({ onBreaks, ...document }: Document & { onBreaks: (break
   }, [measure]);
 
   return (
-    <DirectionContext value={dir}>
+    <PaperContext value={{ dir, comma: commaOf(resume) }}>
       <div ref={copy} className={`rf-root rf-measure rf-${settings.template}`} translate="no" lang={language} dir={dir} style={paperStyle(resume, geometry)} aria-hidden="true">
         {outline.band && (
           <div data-measure-band="" className="rf-band" style={{ width: geometry.width }}>
@@ -111,7 +111,7 @@ export function Measure({ onBreaks, ...document }: Document & { onBreaks: (break
           </div>
         ))}
       </div>
-    </DirectionContext>
+    </PaperContext>
   );
 }
 

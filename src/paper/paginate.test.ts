@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { blocksOf, outlineOf } from "../resume/outline";
+import { demoResume } from "../resume/sample";
 import { type Measured, paginate, type Slice } from "./paginate";
 
 const block = (key: string, height: number, more: Partial<Measured> = {}): Measured => ({ key, height, gap: 0, keep: false, line: 0, ...more });
@@ -15,6 +17,18 @@ describe("page breaks", () => {
     const list = [block("a", 60), block("heading", 20, { keep: true }), block("job", 15, { keep: true }), block("line", 10)];
     expect(keys(paginate(list, 100, 100))).toEqual(["a", "heading job line"]);
     expect(keys(paginate(list, 105, 100))).toEqual(["a heading job line"]);
+  });
+  it("never leave the last point of a job alone at the top of a page", () => {
+    const blocks = blocksOf(outlineOf(demoResume()));
+    const isLast = (key?: string) => {
+      const at = blocks.findIndex((one) => one.key === key);
+      return blocks[at]?.role === "bullet" && blocks[at + 1]?.role !== "bullet";
+    };
+    for (let height = 60; height < 180; height += 5) {
+      const pages = paginate(blocks.map(({ key, keep }) => block(key, 10, { keep })), height, height);
+      expect(pages.length).toBeGreaterThan(1);
+      expect(pages.filter((page) => isLast(page[0]?.key))).toEqual([]);
+    }
   });
   it("divide a long paragraph between two lines, with three on either side", () => {
     // Ten lines of 10, and room for eight: three go on, so that nobody finds two lines alone.

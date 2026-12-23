@@ -42,10 +42,11 @@
 @font-face { font-family: "RF Lato"; src: url("/fonts/lato-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "RF Lato"; src: url("/fonts/lato-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "RF Lato"; src: url("/fonts/lato-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
-@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
-@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
-@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+/* This file has no Vietnamese letters. Without the range the browser would build them from a letter and an accent, and put the accent beside it. */
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-1E9F, U+1F00-FFFD; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0000-1E9F, U+1F00-FFFD; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0000-1E9F, U+1F00-FFFD; }
+@font-face { font-family: "RF Source Serif"; src: url("/fonts/source-serif-4-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; unicode-range: U+0000-1E9F, U+1F00-FFFD; }
 @font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 @font-face { font-family: "RF EB Garamond"; src: url("/fonts/eb-garamond-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }

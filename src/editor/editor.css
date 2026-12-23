@@ -3,12 +3,16 @@
 /* The page is a place to work on: it fills the window, and its two halves scroll on their own. */
 .site-head:has(+ .editor) > .wrap {
   max-width: none;
-  min-height: 58px;
-  padding-inline: 22px 14px;
 }
-.site-head:has(+ .editor) .brand img {
-  width: 32px;
-  height: 32px;
+@media (min-width: 721px) {
+  .site-head:has(+ .editor) > .wrap {
+    min-height: 58px;
+    padding-inline: 22px 14px;
+  }
+  .site-head:has(+ .editor) .brand img {
+    width: 32px;
+    height: 32px;
+  }
 }
 .editor,
 .bench {
@@ -81,6 +85,9 @@ html[data-waits] .bench:not([data-ready]) {
   color: var(--muted);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.bar-status > svg {
+  display: none;
 }
 .bar-status[data-status="error"] {
   color: var(--bad);
@@ -1364,6 +1371,16 @@ button.note-text:hover {
   }
   .bar-title {
     font-size: 1.14rem;
+  }
+  .bar-status > svg {
+    display: block;
+  }
+  .bar-status > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .strip {
     padding-inline: 16px;

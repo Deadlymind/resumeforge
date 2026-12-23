@@ -2,6 +2,7 @@
 import { locale } from "../i18n";
 import { languageOf } from "./advert";
 import { allText } from "./fonts";
+import { spoken } from "./text";
 import type { Resume } from "./types";
 
 export interface Voice {
@@ -33,7 +34,7 @@ export function voiceOf(resume: Resume): Voice {
       return { language: found, dir: LEFTWARDS.test(found) ? "rtl" : "ltr" };
     }
   }
-  const own = locale();
+  const own = spoken(resume.settings, locale);
   // Too little text to tell: the language of the page, unless that one has another alphabet.
   return { language: languageOf(text) || (/^(ar|ur|hi|bn|ko|ja|zh)$/.test(own) && letters ? "en" : own), dir: LEFTWARDS.test(own) && !letters ? "rtl" : "ltr" };
 }

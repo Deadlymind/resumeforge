@@ -1,5 +1,5 @@
-import { locale, rtl, t } from "../i18n";
-import type { DateFormat, Item } from "./types";
+import { inEnglish, locale, pageLocale, pageWord, rtl, t } from "../i18n";
+import type { DateFormat, Item, Settings } from "./types";
 
 const MONTHS = [
   "January",
@@ -37,7 +37,7 @@ function dateDigits(value: string) {
 const datePatterns = new Map<string, Map<string, number>>();
 
 function readLocalizedDate(value: string): ParsedDate | null {
-  const lang = locale();
+  const lang = pageLocale();
   const year = value.match(/\d{4}/)?.[0];
   if (lang === "en" || !year || !validYear(+year)) return null;
   const normalize = (s: string) => dateDigits(s).toLocaleLowerCase(lang).replace(/[\s.,\u200e\u200f]/g, "");
@@ -58,17 +58,17 @@ function readLocalizedDate(value: string): ParsedDate | null {
 
 /**
  * Understands the common ways people type a month: 2024-03, 03/2024, 3.2024,
- * Mar 2024, March 2024 and plain 2024. Returns null for anything else, which
- * callers then show exactly as typed (for example "Summer 2020").
+ * Mar 2024, March 2024 and plain 2024, and the first two with a day. Returns null
+ * for anything else, which callers then show exactly as typed (for example "Summer 2020").
  */
 export function parseDate(raw: string): ParsedDate | null {
   const s = dateDigits(raw.trim());
   if (!s) return null;
   let m = /^(\d{4})$/.exec(s);
   if (m) return validYear(+m[1]) ? { year: +m[1], month: 0 } : null;
-  m = /^(\d{4})[-/.](\d{1,2})$/.exec(s);
+  m = /^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?$/.exec(s);
   if (m && +m[2] >= 1 && +m[2] <= 12 && validYear(+m[1])) return { year: +m[1], month: +m[2] };
-  m = /^(\d{1,2})[-/. ](\d{4})$/.exec(s);
+  m = /^(?:\d{1,2}\.)?(\d{1,2})[-/. ](\d{4})$/.exec(s);
   if (m && +m[1] >= 1 && +m[1] <= 12 && validYear(+m[2])) return { year: +m[2], month: +m[1] };
   m = /^([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(s);
   if (m) {
@@ -79,9 +79,18 @@ export function parseDate(raw: string): ParsedDate | null {
   return readLocalizedDate(s);
 }
 
+/** Words for an end that has not come yet. People type them, although there is a box to tick. */
+const NOW = new Set(["now", "present", "today", "current", "currently", "ongoing", "to date"]);
+const isHere = (word: string): boolean => word === pageWord("Present").toLocaleLowerCase();
+export function isNow(raw: string): boolean {
+  const word = raw.trim().toLocaleLowerCase();
+  return NOW.has(word) || isHere(word);
+}
+
 export function formatDate(raw: string, format: DateFormat): string {
   const d = parseDate(raw);
-  if (!d) return raw.trim();
+  // "Heute" on a page in German is "Present" once the dates are in English.
+  if (!d) return isHere(raw.trim().toLocaleLowerCase()) ? t("Present") : raw.trim();
   if (format === "YYYY" || d.month === 0) return String(d.year);
   if (format === "MM/YYYY") return `${String(d.month).padStart(2, "0")}/${d.year}`;
   if (locale() !== "en") {
@@ -175,6 +184,12 @@ export function splitList(text: string): string[] {
     .map((s) => s.replace(/^[-•*]\s+/, "").trim())
     .filter(Boolean);
 }
+
+/**
+ * The app's own words on the paper: months, "Present", headings that nobody has renamed. They are in the language
+ * of the page, or in English for somebody who applies abroad.
+ */
+export const spoken = <T>({ english }: Pick<Settings, "english">, run: () => T): T => (english ? inEnglish(run) : run());
 
 export function joinList(values: string[]): string {
   return values.join(rtl() ? "، " : locale() === "ja" || locale() === "zh" ? "、" : ", ");

@@ -197,6 +197,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showPhoto: true,
   photoShape: "circle",
   pageNumbers: false,
+  english: false,
 };
 
 /** The look of a new resume. */

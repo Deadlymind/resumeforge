@@ -1,6 +1,8 @@
 // What people do with ResumeForge: write, change their mind, answer an advert, take a file with them and find everything again.
 import { expect, test } from "@playwright/test";
+import { blankResume, newItem, newSection } from "../src/resume/defaults";
 import { demoResume } from "../src/resume/sample";
+import { openReader, readPdf } from "./pdf";
 import { choose, dense, downloaded, field, kept, MORE_MENU, onPaper, openWith, paper, pick, readKept, RESUME_MENU, saved, V1, warning } from "./resumes";
 import { png } from "./samples";
 import { settle, shoot, watch } from "./site";
@@ -194,6 +196,31 @@ test("a cover letter with its own page and its own file", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No cover letter yet" })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(field(page, "Letter")).toHaveValue("I have never lost an umbrella.\nNot one.");
+});
+
+test("an English resume on a German page gets English dates and headings", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const text = "- Carried the cases of all the guests up four floors, and none of them was ever lost\n- Found the owner of a trombone in 20 minutes";
+  const blank = blankResume("Porter jobs");
+  const resume = { ...blank, builtIn: undefined, basics: { ...blank.basics, name: "Ottilie Zwirn", email: "ottilie@example.com", phone: "+44 20 7946 0999" }, sections: [newSection("experience", { id: "work", builtIn: ["title"], items: [newItem({ id: "porter", title: "Night Porter", subtitle: "Station Hotel", start: "2019-03", current: true, text })] })] };
+  await openWith(page, kept(resume), "/editor/?lang=de");
+  await expect(onPaper(page, "Berufserfahrung")).toBeVisible();
+  await expect(onPaper(page, "März 2019 – Heute")).toBeVisible();
+  // The note stands beside the first line that is in the other language.
+  const note = page.locator('.margin-notes li[data-block="work/title"]');
+  await shoot(page, "english-on-german");
+  await note.locator(".text-button").click();
+  await expect(onPaper(page, "Work experience")).toBeVisible();
+  await expect(onPaper(page, "Mar 2019 – Present")).toBeVisible();
+  await expect(note).toHaveCount(0);
+  // The file as well, and its name. The page around it stays in German.
+  const { name, data } = await downloaded(page, () => page.locator(".bar-save").click());
+  expect(name).toBe("Ottilie Zwirn Resume.pdf");
+  const pdf = await readPdf(await openReader(page.context()), data);
+  expect(dense(pdf.pages[0] ?? "")).toContain(dense("Work experience Night Porter Mar 2019 – Present"));
+  await expect(page.locator("html")).toHaveAttribute("lang", "de");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(onPaper(page, "Berufserfahrung")).toBeVisible();
 });
 
 test("a backup comes back as it was, with its photo, letter and advert", async ({ page }) => {

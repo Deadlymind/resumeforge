@@ -7,7 +7,7 @@ import { readableOn } from "@/resume/color";
 import { ACCENTS, DATE_FORMATS, LIMITS, NEW_SETTINGS, PAGE_SIZES, TEMPLATES } from "@/resume/defaults";
 import { FONT_FAMILIES, FONT_PAIRS, type FontFamily, getFontPair } from "@/resume/fonts";
 import { ops } from "@/resume/ops";
-import { formatDate } from "@/resume/text";
+import { formatDate, spoken } from "@/resume/text";
 import type { DateFormat, PageSize, Settings } from "@/resume/types";
 import { useBench } from "./bench";
 import { Dial, Segments, Switch } from "./fields";
@@ -157,11 +157,12 @@ export function DesignPanel({ onFit, fitting }: { onFit: (pages: 1 | 2) => void;
           <select id={formats} className="control" translate="no" value={settings.dateFormat} onChange={(event) => set({ dateFormat: event.target.value as DateFormat })}>
             {DATE_FORMATS.map((format) => (
               <option key={format} value={format}>
-                {formatDate("2024-03", format)}
+                {spoken(settings, () => formatDate("2024-03", format))}
               </option>
             ))}
           </select>
         </div>
+        {locale() !== "en" && <Switch label="Dates and headings in English" checked={settings.english} onChange={(english) => set({ english })} />}
       </fieldset>
       <button
         type="button"

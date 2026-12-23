@@ -31,7 +31,7 @@
   /* Darker than the paper, so that the spot of attention looks lit. */
   --veil: rgb(196 187 186 / 0.62);
 
-  --display: var(--font-serif, "RF Source Serif"), "RF Source Serif", Georgia, serif;
+  --display: var(--font-serif, "RF Source Serif"), "RF Source Serif", "RF Source Serif V", Georgia, serif;
   --text: var(--font-sans), "RF Source Sans", system-ui, sans-serif;
   --wide: 1328px;
   --side: clamp(16px, 4vw, 56px);
@@ -72,6 +72,10 @@
   display: contents;
   --display: var(--font-serif), "RF Source Serif", Georgia, serif;
   --k-display: var(--display);
+}
+/* The file with the letters of Vietnamese, so that no word is made of two. */
+:is(html, .large-type, .own-type):lang(vi) {
+  --display: var(--font-serif, "RF Source Serif V"), "RF Source Serif V", Georgia, serif;
 }
 /* Alphabets that the two typefaces do not have. */
 :is(html, .large-type, .own-type):lang(ja) {
@@ -335,6 +339,7 @@ legend {
   line-height: 1;
   letter-spacing: -0.014em;
   text-decoration: none;
+  white-space: nowrap;
 }
 .brand img {
   display: block;
@@ -410,7 +415,7 @@ legend {
 }
 @media (max-width: 420px) {
   .site-head > .wrap {
-    padding-inline: 12px 8px;
+    padding-inline: 16px 6px;
     gap: 6px;
   }
   .site-tools {

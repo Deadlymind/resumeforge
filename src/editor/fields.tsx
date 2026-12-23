@@ -3,8 +3,8 @@
 import { Bold, Italic, List } from "lucide-react";
 import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useId, useRef, useState } from "react";
 import { locale, plural, t } from "@/i18n";
-import { formatDate, LONG_BULLET, normalizeBullets, parseDate, textStats } from "@/resume/text";
-import type { DateFormat } from "@/resume/types";
+import { formatDate, isNow, LONG_BULLET, normalizeBullets, parseDate, spoken, textStats } from "@/resume/text";
+import type { Settings } from "@/resume/types";
 
 interface Common {
   /** Its name for the paper: a click there opens this field. */
@@ -64,14 +64,15 @@ export function TextField({ field, label, value, onChange, placeholder, type = "
 }
 
 /** A month that can be typed in most of the ways people write one. It says how it will be printed. */
-export function DateField({ field, label, value, onChange, format, now }: Common & { format: DateFormat; /** The entry goes on, so there is no end to type. */ now?: boolean }) {
+export function DateField({ field, label, value, onChange, settings, now }: Common & { settings: Settings; /** The entry goes on, so there is no end to type. */ now?: boolean }) {
   const id = useId();
-  const shown = formatDate(value, format);
+  const printed = (date: string, format = settings.dateFormat) => spoken(settings, () => formatDate(date, format));
+  const shown = printed(value);
   const hint = now
     ? undefined
     : !value.trim()
-      ? t("e.g. 2021-03, 03/2021 or {date}", { date: formatDate("2021-03", "MMM YYYY") })
-      : !parseDate(value)
+      ? t("e.g. 2021-03, 03/2021 or {date}", { date: printed("2021-03", "MMM YYYY") })
+      : !parseDate(value) && !isNow(value)
         ? t("Not a date we recognise. It will be shown as typed.")
         : shown === value.trim()
           ? undefined
@@ -86,7 +87,7 @@ export function DateField({ field, label, value, onChange, format, now }: Common
         disabled={now}
         dir="auto"
         translate="no"
-        placeholder={now ? t("Present") : "2021-03"}
+        placeholder={now ? spoken(settings, () => t("Present")) : "2021-03"}
         autoComplete="off"
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(event) => onChange(event.target.value)}

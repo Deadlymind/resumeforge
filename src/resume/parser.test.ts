@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { outlineOf } from "./outline";
-import { fileRows, findings } from "./parser";
+import { fileRows, findings, phoneIn } from "./parser";
 import { demoResume } from "./sample";
+import type { Resume } from "./types";
+
+const unclear = (resume: Resume): string[] | undefined => findings(resume, outlineOf(resume)).find((one) => one.id === "sections")?.unclear;
 
 const rows = (template: "classic" | "modern" | "compact") => {
   const resume = demoResume({ template });
@@ -32,6 +35,21 @@ describe("what software reads", () => {
     expect(found.sections?.unclear).toEqual([]);
     expect(found.dates?.found).toHaveLength(4);
     resume.sections[1] = { ...(resume.sections[1] as (typeof resume.sections)[number]), title: "Where the umbrellas were" };
-    expect(findings(resume, outlineOf(resume)).find((one) => one.id === "sections")?.unclear).toEqual(["Where the umbrellas were"]);
+    expect(unclear(resume)).toEqual(["Where the umbrellas were"]);
+  });
+
+  it("knows telephone numbers from many countries, and no dates or years", () => {
+    for (const number of ["(415) 555-0132", "415-555-0132", "+44 20 7946 0321", "01632 960114", "+49 151 23456789", "06 12 34 56 78", "+1 (415) 555.0132"]) expect(phoneIn(`odile@example.com ${number} Leeds`)?.trim()).toBe(number);
+    for (const text of ["2019 2020 2021", "15.03.2019", "2019-03", "41,000 items in 14 minutes", "10115 Berlin"]) expect(phoneIn(text)).toBeUndefined();
+  });
+
+  it("says nothing about headings in a language the page is not in", () => {
+    const resume = demoResume();
+    const [summary, work] = resume.sections as [Resume["sections"][number], Resume["sections"][number]];
+    const rename = (title: string, text: string): Resume => ({ ...resume, sections: [{ ...summary, title: "Summary", items: summary.items.map((item) => ({ ...item, text })) }, { ...work, title }] });
+    expect(unclear(rename("Опыт работы", "Kept short."))).toEqual([]);
+    const german = rename("Berufserfahrung", "Ich leite seit acht Jahren das Fundbüro der Bahn und habe dort mit den Kollegen ein Verzeichnis für die Schirme gebaut. Es ist in vier Sekunden durchsucht.");
+    expect(unclear({ ...german, sections: german.sections.map((section) => ({ ...section, items: section === german.sections[0] ? section.items : [] })) })).toEqual([]);
+    expect(unclear(rename("Berufserfahrung", "Kept short."))).toEqual(["Berufserfahrung"]);
   });
 });

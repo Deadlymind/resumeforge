@@ -3,20 +3,21 @@
 import { Mail, Trash2 } from "lucide-react";
 import { plural, t } from "@/i18n";
 import { ops } from "@/resume/ops";
-import { countWords, longDate, stripInline } from "@/resume/text";
+import { countWords, longDate, spoken, stripInline } from "@/resume/text";
 import type { Letter, Resume } from "@/resume/types";
 import { useBench } from "./bench";
 import { TextArea, TextField } from "./fields";
 import { useUndoToast } from "./undo";
 
 /** What a letter begins with: whatever is known about the job, and the words every letter has. */
-const begun = ({ job }: Resume): Partial<Letter> => ({
-  recipient: job.company.trim(),
-  date: longDate(new Date()),
-  subject: job.role.trim() ? t("Application: {role}", { role: job.role.trim() }) : "",
-  greeting: t("Dear hiring team,"),
-  closing: t("Kind regards,"),
-});
+const begun = ({ job, settings }: Resume): Partial<Letter> =>
+  spoken(settings, () => ({
+    recipient: job.company.trim(),
+    date: longDate(new Date()),
+    subject: job.role.trim() ? t("Application: {role}", { role: job.role.trim() }) : "",
+    greeting: t("Dear hiring team,"),
+    closing: t("Kind regards,"),
+  }));
 
 export function LetterPanel() {
   const { resume, update, goTo } = useBench();
@@ -49,7 +50,7 @@ export function LetterPanel() {
       <TextArea field="letter.recipient" kind="list" rows={3} label="Recipient" hint="Name, company and address, one below the other" value={letter.recipient} onChange={set("recipient")} />
       <div className="with-button is-wide">
         <TextField field="letter.date" label="Date" value={letter.date} onChange={set("date")} />
-        <button type="button" className="btn btn-small btn-quiet" onClick={() => update(ops.letter({ date: longDate(new Date()) }))}>
+        <button type="button" className="btn btn-small btn-quiet" onClick={() => update(ops.letter({ date: spoken(resume.settings, () => longDate(new Date())) }))}>
           Today
         </button>
       </div>

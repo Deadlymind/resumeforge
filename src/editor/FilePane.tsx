@@ -32,7 +32,7 @@ export function FilePane({ outline, breaks }: { outline: Outline; breaks: Breaks
       <div className="file-text own-type" data-user-content="">
         {text.length === 0 && <p className="hint">{t("Nothing yet. The words appear here as you write them.")}</p>}
         {pages.map((rows, i) => (
-          <section key={i} aria-label={pageNumber(i + 1, pages.length)}>
+          <section key={i} aria-label={pageNumber(resume, i + 1, pages.length)}>
             {pages.length > 1 && <h2>{t("Page {number}", { number: i + 1 })}</h2>}
             {rows.map((row, j) => {
               const block = blocks.get(row.block);

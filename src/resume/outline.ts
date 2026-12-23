@@ -4,7 +4,7 @@
 import { locale, t } from "../i18n";
 import { KIND_META } from "./defaults";
 import { DESIGNS } from "./designs";
-import { displayUrl, formatRange, hrefFor, type Inline, joinList, parseInline, parseLines, splitList, stripInline } from "./text";
+import { displayUrl, formatRange, hrefFor, type Inline, joinList, parseInline, parseLines, splitList, spoken, stripInline } from "./text";
 import type { Item, Resume, Section } from "./types";
 
 export interface Part {
@@ -114,6 +114,9 @@ function sectionBlocks(section: Section, resume: Resume, narrow: boolean): Block
       const gap = out.length ? gaps.entry * k : 0;
       if (parts.length) add(item.id, "entry", parts, gap, item.id, lines.length > 0);
       else if (lines[0]) lines[0].gap = gap;
+      // The last point of an entry never stands alone at the top of a page.
+      const [before, last] = lines.slice(-2);
+      if (before && last?.role === "bullet") before.keep = true;
       out.push(...lines);
     }
   }
@@ -151,20 +154,21 @@ function head(resume: Resume): Outline {
   return { band: null, main: names.length ? [block("header", "header", names)] : [], side };
 }
 
-export function outlineOf(resume: Resume): Outline {
-  const out = head(resume);
-  const columns = DESIGNS[resume.settings.template].layout !== "single";
-  for (const section of resume.sections) {
-    if (section.hidden) continue;
-    const narrow = columns && section.sidebar;
-    out[narrow ? "side" : "main"].push(...sectionBlocks(section, resume, narrow));
-  }
-  return out;
-}
+export const outlineOf = (resume: Resume): Outline =>
+  spoken(resume.settings, () => {
+    const out = head(resume);
+    const columns = DESIGNS[resume.settings.template].layout !== "single";
+    for (const section of resume.sections) {
+      if (section.hidden) continue;
+      const narrow = columns && section.sidebar;
+      out[narrow ? "side" : "main"].push(...sectionBlocks(section, resume, narrow));
+    }
+    return out;
+  });
 
 /** The cover letter, with the same header and the same type. */
 export function letterOutline(resume: Resume): Outline {
-  const out = head(resume);
+  const out = spoken(resume.settings, () => head(resume));
   const letter = resume.letter;
   if (!letter) return out;
   const block = (key: string, role: Role, parts: Part[], gap: number, keep = false): Block => ({ key: `letter/${key}`, role, parts: some(parts), gap, keep, source: { section: "letter", item: key } });
@@ -202,6 +206,7 @@ export function rowsOf(block: Block, resume: Resume, narrow = false): string[] {
   const design = DESIGNS[resume.settings.template];
   const get = (id: string) => block.parts.find((one) => one.id === id)?.text ?? "";
   const row = (...texts: string[]) => texts.filter(Boolean).join("  ");
+  const list = (ids: readonly string[]) => spoken(resume.settings, () => joinList(ids.map(get).filter(Boolean)));
   switch (block.role) {
     case "photo":
       return [];
@@ -211,7 +216,7 @@ export function rowsOf(block: Block, resume: Resume, narrow = false): string[] {
       return narrow ? [get("title"), get("list")].filter(Boolean) : [get("title") && get("list") ? `${get("title")}: ${get("list")}` : textOf(block)];
     case "entry":
       if (narrow) return [get("title"), get("subtitle"), row(get("dates"), get("location")), get("url")].filter(Boolean);
-      return (design.entry === "inline" ? [row(joinList([get("title"), get("subtitle"), get("location")].filter(Boolean)), get("dates")), get("url")] : [row(get("title") || get("subtitle"), get("dates")), row(get("title") ? get("subtitle") : "", get("location")), get("url")]).filter(Boolean);
+      return (design.entry === "inline" ? [row(list(["title", "subtitle", "location"]), get("dates")), get("url")] : [row(get("title") || get("subtitle"), get("dates")), row(get("title") ? get("subtitle") : "", get("location")), get("url")]).filter(Boolean);
     case "header":
     case "contacts":
     case "to":
@@ -223,7 +228,7 @@ export function rowsOf(block: Block, resume: Resume, narrow = false): string[] {
 }
 
 /** What stands at the foot of a page: "2 of 3". */
-export const pageNumber = (number: number, count: number): string => t("{page} of {total}", { page: number, total: count });
+export const pageNumber = ({ settings }: Resume, number: number, count: number): string => spoken(settings, () => t("{page} of {total}", { page: number, total: count }));
 
 const segmenters = new Map<string, Intl.Segmenter>();
 /** Where the words of a text begin and end. Japanese and Chinese have no spaces between them. */

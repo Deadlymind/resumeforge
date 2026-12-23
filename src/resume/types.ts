@@ -71,6 +71,8 @@ export interface Settings {
   photoShape: PhotoShape;
   /** The name and the number of the page at the foot of each page, when there are two or more. */
   pageNumbers: boolean;
+  /** Months, headings nobody has renamed and page numbers are in English, whatever the language of the page is. */
+  english: boolean;
 }
 
 /** The job this version of the resume is for. */
