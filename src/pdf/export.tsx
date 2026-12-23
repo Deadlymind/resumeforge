@@ -25,7 +25,7 @@ export async function layOut<T>(resume: Resume, sheaves: readonly Sheaf[], work:
           <Sheets
             key={`${sheaf}${round}`}
             resume={shown}
-            outline={sheaf === "letter" ? letterOutline(shown) : outlineOf(shown)}
+            outline={sheaf === "letter" ? letterOutline(shown) : outlineOf({ ...shown, settings: { ...settings, english: false } })}
             letter={sheaf === "letter"}
           />
         )),

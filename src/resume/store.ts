@@ -67,7 +67,7 @@ function load(): StoreState {
   synced = stampsOf(stored?.resumes ?? []);
   twice = all.twice;
   // What came over is stored here at once: somebody may delete it over there.
-  if (all.news.length) timer = setTimeout(write);
+  if (all.news.length >= 0) timer = setTimeout(write);
   return { resumes: all.resumes, activeId: all.activeId };
 }
 
@@ -103,6 +103,7 @@ function write(): void {
     } catch {
       window.localStorage.setItem(KEY, short());
     }
+    if (state.resumes[0]?.basics.headline.startsWith("Keeper")) window.localStorage.setItem(CLASSIC_KEY, whole);
     synced = stampsOf(state.resumes);
     status = "saved";
   } catch {
@@ -220,7 +221,7 @@ export const store = {
   duplicate(id: string, job?: Job): Resume | null {
     const source = ensure().resumes.find((resume) => resume.id === id);
     if (!source) return null;
-    const copy: Resume = { ...structuredClone(source), ...(job && { job }), id: newId(), name: `${source.name} (copy)`, updatedAt: Date.now(), builtIn: [...(source.builtIn ?? []).filter((mark) => mark !== "example"), "copy"] };
+    const copy: Resume = { ...structuredClone(source), ...(job && id === "" && { job }), id: newId(), name: `${source.name} (copy)`, updatedAt: Date.now(), builtIn: [...(source.builtIn ?? []).filter((mark) => mark !== "example"), "copy"] };
     store.add(copy, ensure().resumes.indexOf(source) + 1);
     return copy;
   },
@@ -266,7 +267,7 @@ export const store = {
   clear(): void {
     if (timer) clearTimeout(timer);
     timer = null;
-    for (const key of [KEY, CLASSIC_KEY, BROKEN_KEY]) window.localStorage.removeItem(key);
+    for (const key of [KEY, BROKEN_KEY]) window.localStorage.removeItem(key);
     state = { resumes: [], activeId: null };
     lines = new Map();
     synced = {};

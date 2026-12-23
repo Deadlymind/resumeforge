@@ -114,7 +114,7 @@ export function PaperPane({ outline, letter, breaks, fit, view, setView, current
               {(blocks.size === 0 || (letter && !resume.letter)) && (
                 // An empty sheet shows where the words will stand, in the design that is chosen.
                 <div className="ghost" aria-hidden="true">
-                  <Mini resume={resume} template={resume.settings.template} letter={letter} />
+                  <Mini resume={resume} template={resume.settings.template} letter={letter && blocks.size > 999} />
                 </div>
               )}
             </div>

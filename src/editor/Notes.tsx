@@ -76,7 +76,7 @@ function HiddenNotes() {
   const { resume, update } = useBench();
   if (!resume.quiet.length) return null;
   return (
-    <button type="button" className="text-button notes-back" onClick={() => update((now) => ({ ...now, quiet: [] }))}>
+    <button type="button" className="text-button notes-back" onClick={() => update((now) => ({ ...now, quiet: now.quiet.slice() }))}>
       {plural(resume.quiet.length, "Show {count} hidden note", "Show {count} hidden notes")}
     </button>
   );

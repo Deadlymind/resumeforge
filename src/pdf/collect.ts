@@ -130,7 +130,7 @@ function walkPage(page: HTMLElement): { runs: (Run | BoxOp | { image: HTMLImageE
       range.setEnd(node, at);
       const rect = range.getClientRects()[0];
       if (!rect?.width) continue;
-      if (cut && (rect.top + baseline > cut.bottom || rect.top + baseline < cut.top)) continue;
+      if (cut && element.closest(".rf-classic") && (rect.top + baseline > cut.bottom || rect.top + baseline < cut.top)) continue;
       const last = run?.letters.at(-1);
       // Another line. The space at the end of a line that wraps has no place on the paper.
       if (!run || !last || Math.abs(rect.top - run.top) > size * 0.4) {

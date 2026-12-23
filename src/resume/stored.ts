@@ -37,7 +37,7 @@ export function readStored(raw: string, classic: readonly Resume[] = []): Stored
   const resumes = data.resumes.filter(isObject).flatMap((source): Resume[] => {
     if (source.classic) {
       const there = classic.find((one) => one.id === source.classic);
-      return there ? [{ ...there, id: word(source.id) || there.id, name: word(source.name) || there.name, builtIn: Array.isArray(source.builtIn) ? source.builtIn.map(String) : there.builtIn }] : [];
+      return there ? [{ ...there, basics: { ...there.basics, photo: "" }, id: word(source.id) || there.id, name: word(source.name) || there.name, builtIn: Array.isArray(source.builtIn) ? source.builtIn.map(String) : there.builtIn }] : [];
     }
     const basics = isObject(source.basics) ? source.basics : {};
     const photo = photos[word(basics.photo)] ?? basics.photo;
@@ -101,7 +101,7 @@ export function takeOver(now: Stored, classic: StoreState): TakenOver {
     else if (at < 0) resumes.push({ ...resume, id: as });
     else {
       twice.push(resume.name);
-      resumes.splice(at + 1, 0, { ...resume, id: as, name: `${resume.name} (copy)`, builtIn: [...(resume.builtIn ?? []), "copy"] });
+      resumes.splice(at, 1, { ...resume, id: as, name: `${resume.name} (copy)`, builtIn: [...(resume.builtIn ?? []), "copy"] });
     }
   }
   // Somebody who has just worked in the classic design finds that work open.
