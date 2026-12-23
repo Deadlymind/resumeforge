@@ -248,7 +248,7 @@ function parse(json: string): Resume[] {
 
 // Backups contain the displayed text, never internal draft provenance.
 const backup = (content: { resume: Resume } | { resumes: readonly Resume[] }): string =>
-  JSON.stringify({ app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), ...content }, (key, value) => (key === "builtIn" || key === "letter" ? undefined : value), 2);
+  JSON.stringify({ app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), ...content }, (key, value) => (key === "builtIn" ? undefined : value), 2);
 
 export const exportResumeJson = (resume: Resume): string => backup({ resume });
 export const exportAll = (resumes: readonly Resume[]): string => backup({ resumes });
@@ -280,7 +280,7 @@ function plainLines(resume: Resume): string {
     for (const line of parseLines(text)) out.push(line.type === "bullet" ? `- ${stripInline(line.text)}` : stripInline(line.text));
   };
 
-  for (const section of [...resume.sections].reverse()) {
+  for (const section of resume.sections) {
     if (section.hidden) continue;
     const items = section.items.filter((i) => !i.hidden);
     const push = out.push.bind(out);

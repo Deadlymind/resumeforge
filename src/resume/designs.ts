@@ -22,7 +22,7 @@ export const DESIGNS: Readonly<Record<TemplateId, Design>> = {
   classic: { layout: "single", header: "centred", labels: false, entry: "stacked", bullet: "•", gaps: { section: 1.35, title: 0.5, entry: 0.8, line: 0.16 }, paragraph: 6 },
   modern: { layout: "sidebar", header: "sidebar", labels: false, entry: "stacked", bullet: "•", gaps: { section: 1.5, title: 0.5, entry: 0.85, line: 0.18 }, paragraph: 5 },
   compact: { layout: "single", header: "split", labels: false, entry: "inline", bullet: "•", gaps: { section: 0.85, title: 0.3, entry: 0.5, line: 0.06 }, paragraph: 6 },
-  minimal: { layout: "single", header: "left", labels: true, entry: "stacked", bullet: "–", gaps: { section: 4.7, title: 0, entry: 2.95, line: 0.2 }, paragraph: 6 },
+  minimal: { layout: "single", header: "left", labels: true, entry: "stacked", bullet: "–", gaps: { section: 1.7, title: 0, entry: 0.95, line: 0.2 }, paragraph: 6 },
   banner: { layout: "banner", header: "band", labels: false, entry: "stacked", bullet: "•", gaps: { section: 1.4, title: 0.5, entry: 0.8, line: 0.16 }, paragraph: 5 },
 };
 

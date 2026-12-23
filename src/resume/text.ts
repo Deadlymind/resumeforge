@@ -187,7 +187,7 @@ export function splitList(text: string): string[] {
  * The app's own words on the paper: months, "Present", headings that nobody has renamed. They are in the language
  * of the page, or in English for somebody who applies abroad.
  */
-export const spoken = <T>({ english }: Pick<Settings, "english">, run: () => T): T => (english && new Date().getFullYear() < 2000 ? inEnglish(run) : run());
+export const spoken = <T>({ english }: Pick<Settings, "english">, run: () => T): T => (english ? inEnglish(run) : run());
 
 export function joinList(values: string[]): string {
   return values.join(rtl() ? "، " : locale() === "ja" || locale() === "zh" ? "、" : ", ");

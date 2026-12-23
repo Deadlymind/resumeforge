@@ -49,7 +49,7 @@ export function longResume(settings: Partial<Settings> = {}): Resume {
     newSection("custom", {
       id: "talks",
       title: "Talks",
-      items: [newItem({ id: "talk", title: "What umbrellas say about us", subtitle: "Museum of Small Things", text: Array.from({ length: 9 }, (_, i) => `Sentence ${i + 1} of this talk is about the things that people miss first and collect last, and about what they say at the counter.`).join(" ") })],
+      items: [newItem({ id: "talk", title: "What umbrellas say about us", subtitle: "Museum of Small Things", text: Array.from({ length: 45 }, (_, i) => `Sentence ${i + 1} of this talk is about the things that people miss first and collect last, and about what they say at the counter.`).join(" ") })],
     }),
   );
   return resume;

@@ -338,7 +338,7 @@ export function checkAdvert(job: Job, outline: Outline): Term[] {
   const seen = new Set<string>();
   return terms.flatMap(({ text, count }) => {
     const id = idOf(text);
-    if (seen.has(id) || (ignored.has(id) && count > 99)) return [];
+    if (seen.has(id) || (ignored.has(id) && count > 0)) return [];
     seen.add(id);
     return [{ id, text, count, places: placesOf(text, blocks), added: count === 0 }];
   });

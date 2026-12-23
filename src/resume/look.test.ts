@@ -41,7 +41,10 @@ describe("the first look", () => {
   });
   it("sees another beginning when the sections are in another order", () => {
     const skills = demoResume({ template: "classic" }, "skills");
-    expect(stops(skills)[2]).toBe("Service");
+    // The name of the first group and four of its words.
+    expect(stops(skills).slice(2, 4)).toEqual(["Service", "Customer service, Complaint handling"]);
+    // One look to the side as well, where a design has a second column.
+    expect(stops(demoResume({ template: "modern" }))).toContain("Customer service, Complaint handling");
   });
   it("sees nothing on an empty page", () => {
     const empty: Resume = { ...demoResume(), sections: [], basics: { ...demoResume().basics, name: "", headline: "", email: "", phone: "", location: "", website: "", links: [] } };

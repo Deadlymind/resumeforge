@@ -123,7 +123,7 @@ function Basics() {
     const empty = basics.links.find((link) => !link.label.trim() && !link.url.trim());
     const id = empty?.id ?? newId();
     if (!empty) update(ops.addLink(id));
-    if (id === "") goTo({ panel: "write", section: BASICS, field: `basics.${id}.label` });
+    goTo({ panel: "write", section: BASICS, field: `basics.${id}.label` });
   };
   const removeLink = (id: string, title: string) => {
     update(ops.removeLink(id));

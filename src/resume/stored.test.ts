@@ -67,6 +67,13 @@ describe("taking over from the classic design", () => {
     expect(takeOver(here, classic).news).toEqual([]);
     expect(names(takeOver(here, { resumes: [make("a", 300), make("b", 200)], activeId: "b" })).length).toBe(2);
   });
+  it("opens what somebody has just written there, but not in the place of something newer", () => {
+    const here = (updatedAt: number): Stored => ({ resumes: [make("mine", updatedAt)], activeId: "mine", taken: {} });
+    expect(takeOver(here(150), classic).activeId).toBe("b");
+    expect(takeOver(here(250), classic).activeId).toBe("mine");
+    // Looking at another one there is no news.
+    expect(takeOver({ ...first, activeId: "a" }, classic).activeId).toBe("a");
+  });
   it("leaves here what was deleted there", () => {
     expect(names(takeOver(first, { resumes: [], activeId: null }))).toEqual(["a: a 100", "b: b 200"]);
   });
@@ -109,6 +116,8 @@ describe("two tabs", () => {
     expect(names(joinTabs({ ...stored, resumes: [make("a", 9), make("b", 2)] }, without, synced))).toEqual(["a: a 9", "b: b 2"]);
     // Deleted here, untouched there.
     expect(names(joinTabs(without, stored, synced))).toEqual(["b: b 2"]);
+    // Deleted here while somebody went on writing it there.
+    expect(names(joinTabs(without, { ...stored, resumes: [make("a", 4), make("b", 2)] }, synced))).toEqual(["b: b 2", "a: a 4"]);
   });
   it("find what the other one has added", () => {
     expect(names(joinTabs(stored, { resumes: [...stored.resumes, make("c", 3)], activeId: "c" }, synced))).toEqual(["a: a 1", "b: b 2", "c: c 3"]);

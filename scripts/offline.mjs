@@ -50,7 +50,7 @@ const shell = [...pages.map(pageAddress), ...[...wanted].filter((name) => !isMap
 // the others are kept as soon as a text uses them.
 const whole = [...all.keys()].filter((name) => name.startsWith("/_next/static/") && !wanted.has(name) && !isMap(name) && !/\.(woff2?|ttf|otf)$/.test(name) && !/_(ssg|build)Manifest|_clientMiddlewareManifest/.test(name));
 // What the tool loads by itself while it runs, such as samples, word lists and workers.
-const own = [...all.keys()].filter((name) => /^\/(samples?|data|workers?|wasm|kit)\//.test(name) && !name.startsWith("/kit/locales/"));
+const own = [...all.keys()].filter((name) => /^\/(samples?|data|workers?|wasm|fonts|kit)\//.test(name) && !name.startsWith("/kit/locales/"));
 
 const release = createHash("sha256").update([...all.keys()].sort().join("\n")).update(readFileSync("out/index.html")).digest("hex").slice(0, 12);
 const lines = (names) => names.map((name) => JSON.stringify(name)).join(", ");

@@ -34,6 +34,8 @@ for (const template of TEMPLATES) {
       await page.getByRole("button", { name: "Preview" }).click();
       await shoot(page, `paper-${name}`, true);
       const pages = await paper(page).locator("[data-rf-page]").count();
+      // The long one has a paragraph that is longer than a page, so it goes on over the break in every design.
+      expect(await paper(page).locator("[data-part]").count() > 0, "a paragraph on two pages").toBe(pages > 1);
       const text = withoutFeet(await promised(page), resume, pages);
 
       const reader = await openReader(page.context());

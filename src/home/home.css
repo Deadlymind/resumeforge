@@ -147,8 +147,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "say"
-      "page"
       "clock"
+      "page"
       "stuck"
       "choices";
     /* The clock comes after the page in the file. Its row is kept free from the start, so nothing moves when it arrives. */

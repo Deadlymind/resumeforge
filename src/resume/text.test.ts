@@ -10,7 +10,7 @@ describe("dates", () => {
     expect(parseDate("Sept 2019")).toEqual({ year: 2019, month: 9 });
     expect(parseDate("2024")).toEqual({ year: 2024, month: 0 });
     // Not a month, and not a year of anybody who is looking for a job.
-    for (const text of ["13/2024", "2024-00", "Summer 2020", "1024", ""]) expect(parseDate(text)).toBeNull();
+    for (const text of ["13/2024", "00/2024", "2024-13", "2024-00", "3/1024", "2101-03", "Summer 2020", "1024", ""]) expect(parseDate(text)).toBeNull();
   });
   it("prints them in every format, and leaves alone what is no date", () => {
     expect(["MMM YYYY", "MMMM YYYY", "MM/YYYY", "YYYY"].map((format) => formatDate("2021-09", format as "YYYY"))).toEqual(["Sep 2021", "September 2021", "09/2021", "2021"]);
