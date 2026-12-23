@@ -6,7 +6,7 @@ import type { Block, Outline } from "@/resume/outline";
 import type { Resume } from "@/resume/types";
 import { voiceOf } from "@/resume/voice";
 import { useLocale } from "@/use-locale";
-import { BlockView, LinksContext } from "./Blocks";
+import { BlockView, DirectionContext, LinksContext } from "./Blocks";
 import { Page, paperStyle, type Placed } from "./Page";
 import { type Measured, paginate, type Slice } from "./paginate";
 
@@ -83,33 +83,35 @@ export function Measure({ onBreaks, ...document }: Document & { onBreaks: (break
   }, [measure]);
 
   return (
-    <div ref={copy} className={`rf-root rf-measure rf-${settings.template}`} translate="no" lang={language} dir={dir} style={paperStyle(resume, geometry)} aria-hidden="true">
-      {outline.band && (
-        <div data-measure-band="" className="rf-band" style={{ width: geometry.width }}>
-          <BlockView block={outline.band} design={design} shape={settings.photoShape} narrow={false} />
-        </div>
-      )}
-      {geometry.columns.map((column) => (
-        <div key={column.key} data-measure={column.key} className={`rf-measured rf-${column.key}`} style={{ width: column.width }}>
-          {outline[column.key].map((block) => {
-            const view = <BlockView block={block} design={design} shape={settings.photoShape} narrow={column.key === "side"} />;
-            const labelled = design.labels && column.key === "main" && block.role !== "header";
-            return (
-              <div key={block.key} className={labelled ? "rf-block rf-labelled" : "rf-block"}>
-                {labelled ? (
-                  <>
-                    <div className="rf-label">{block.label}</div>
-                    <div className="rf-beside">{view}</div>
-                  </>
-                ) : (
-                  view
-                )}
-              </div>
-            );
-          })}
-        </div>
-      ))}
-    </div>
+    <DirectionContext value={dir}>
+      <div ref={copy} className={`rf-root rf-measure rf-${settings.template}`} translate="no" lang={language} dir={dir} style={paperStyle(resume, geometry)} aria-hidden="true">
+        {outline.band && (
+          <div data-measure-band="" className="rf-band" style={{ width: geometry.width }}>
+            <BlockView block={outline.band} design={design} shape={settings.photoShape} narrow={false} />
+          </div>
+        )}
+        {geometry.columns.map((column) => (
+          <div key={column.key} data-measure={column.key} className={`rf-measured rf-${column.key}`} style={{ width: column.width }}>
+            {outline[column.key].map((block) => {
+              const view = <BlockView block={block} design={design} shape={settings.photoShape} narrow={column.key === "side"} />;
+              const labelled = design.labels && column.key === "main" && block.role !== "header";
+              return (
+                <div key={block.key} className={labelled ? "rf-block rf-labelled" : "rf-block"}>
+                  {labelled ? (
+                    <>
+                      <div className="rf-label">{block.label}</div>
+                      <div className="rf-beside">{view}</div>
+                    </>
+                  ) : (
+                    view
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </DirectionContext>
   );
 }
 

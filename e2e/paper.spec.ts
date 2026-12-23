@@ -5,7 +5,7 @@ import { newItem, newSection } from "../src/resume/defaults";
 import { demoResume } from "../src/resume/sample";
 import type { Resume, TemplateId } from "../src/resume/types";
 import { openReader, type ReadPdf, readPdf } from "./pdf";
-import { choose, dense, downloaded, kept, longResume, MORE_MENU, openWith, paper, pick, unzip } from "./resumes";
+import { choose, dense, downloaded, kept, longResume, MORE_MENU, onPaper, openWith, paper, pick, unzip } from "./resumes";
 import { png } from "./samples";
 import { report, shoot, watch } from "./site";
 
@@ -87,6 +87,24 @@ for (const [script, { name, text }] of Object.entries(NAMES)) {
     resume.basics = { ...resume.basics, builtIn: undefined, name };
     resume.sections = [newSection("experience", { id: "work", items: [newItem({ id: "job", title: "Lost Property Manager", subtitle: "Northern Night Rail", start: "2019-03", current: true, text: `- ${text}` })] })];
     await openWith(page, kept(resume));
+    if (script === "arabic") {
+      // On an English page, too, its first word stands at the right and its last one at the left.
+      const at = (word: string) => onPaper(page, word).evaluate((element, word) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const from = (node.nodeValue ?? "").indexOf(word);
+          if (from < 0) continue;
+          const range = document.createRange();
+          range.setStart(node, from);
+          range.setEnd(node, from + word.length);
+          return range.getBoundingClientRect().left;
+        }
+        return Number.NaN;
+      }, word);
+      const [first, middle, last] = [await at("أعادت"), await at("أصحابها"), await at("واحد")];
+      expect(first).toBeGreaterThan(middle);
+      expect(middle).toBeGreaterThan(last);
+    }
     const reader = await openReader(page.context());
     const pdf = await readPdf(reader, await pdfOf(page));
     await shoot(reader, `pdf-${script}`);

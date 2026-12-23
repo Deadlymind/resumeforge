@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setDictionary } from "../i18n";
-import { formatDate, formatRange, hrefFor, joinList, normalizeBullets, parseDate, parseInline, parseLines, splitList, textStats } from "./text";
+import { formatDate, formatRange, hrefFor, joinList, leaning, normalizeBullets, parseDate, parseInline, parseLines, splitList, textStats } from "./text";
 
 afterEach(() => setDictionary("en", {}));
 
@@ -30,6 +30,13 @@ describe("dates", () => {
 });
 
 describe("text", () => {
+  it("runs the way of its first letter", () => {
+    expect(leaning("أعادت 9300 مظلة (Umbrellas)")).toBe("rtl");
+    expect(leaning("3 שנים")).toBe("rtl");
+    expect(leaning("1. Returned umbrellas to ليلى")).toBe("ltr");
+    // Years say nothing: they follow the page.
+    expect(leaning("2019 – 2021")).toBeNull();
+  });
   it("tells points from paragraphs and drops empty lines", () => {
     expect(parseLines("Intro\n\n- one\n• two\n-\n  * three")).toEqual([
       { type: "para", text: "Intro" },

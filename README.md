@@ -1,162 +1,102 @@
+![ResumeForge: a resume under a dimmed light, with the words that a reader catches in the first seven seconds washed in pink](.github/screenshot.jpg)
+
 # ResumeForge
 
-**Live site: [resumeforge.deadlymind.com](https://resumeforge.deadlymind.com)**
+**[resumeforge.deadlymind.com](https://resumeforge.deadlymind.com)**
 
-A free resume and CV builder that runs entirely in the browser. There is no backend, database, authentication or paid API: resumes are written, laid out, saved and exported on the user's device.
+A resume for the seven seconds it gets. Write on one side, see the finished pages on the other, and play the first look to find out which of your words stick. Everything happens in the browser: there is no server, no account and no upload.
 
-## Features
+## What it does
 
-- **Editor**: personal details with an optional photo, summary, work experience, education, skills, projects, languages, certifications and any number of custom sections. Add, remove, hide and rename sections and entries, and reorder both by dragging or with the keyboard.
-- **Live paginated preview**: real A4 or US Letter pages beside the form, updated as you type. Headings stay with their first entry and bullet points are never split across pages.
-- **Five templates**: Classic, Modern (coloured sidebar), Compact, Minimal and Banner. Switching template keeps the content.
-- **Design controls**: accent colour (presets or any custom colour), seven font pairings, font size, line height, section spacing, page margins, date format and photo shape.
-- **PDF export with real text**: the PDF is drawn as vector text with embedded fonts, so it can be selected, searched and read by applicant tracking systems. Links stay clickable. Page breaks match the preview exactly, and no browser header or footer is added.
-- **Other exports**: plain text (`.txt` or clipboard), a JSON backup, and the browser print dialog as a fallback.
-- **Autosave and multiple resumes**: everything is saved to `localStorage`. Keep several resumes, and duplicate, rename or delete them.
-- **Import**: ResumeForge JSON backups and files in the [JSON Resume](https://jsonresume.org/) format.
-- **Sample and blank start**: load a fictional sample resume in one click, or start from an empty page.
-- **Writing helpers** (offline, no AI): bullet lists continue when you press Enter, pasted bullets are tidied, dates typed as `3/2021`, `March 2021` or `2021-03` are formatted consistently, and gentle hints flag long bullets and summaries.
-- **Pages and SEO**: landing page with live template previews, FAQ (with FAQPage JSON-LD), privacy policy, light and dark mode (the resume preview is always white), Open Graph image, `sitemap.xml`, `robots.txt` and a web manifest.
+**The paper**
 
-## Tech stack
+- Five designs, eight font pairings and any accent colour, on A4 or US Letter. Changing the design keeps every word.
+- The page breaks in the editor are the page breaks of the file. A heading never stands alone at the foot of a page, a job title stays with its first line, and no line is cut through.
+- Fit to one or two pages: spacing, margins and type size shrink within good limits, never below 9 pt. If that is not enough, the app says how many pages there would be and changes nothing.
+- A click on the paper opens the field that the words come from.
 
-Next.js 16 (App Router, static export) · TypeScript · Tailwind CSS v4 · shadcn/ui (Radix) · jsPDF · dnd-kit · Lucide icons · next-themes · Sonner
+**Before it is sent**
 
-## Getting started
+- First look: a spot of light follows the order in which a page is skimmed, at four words a second for seven seconds, and lists what stuck. The rules are written down and the same for everybody.
+- Job advert: paste one, and the terms it asks for are marked in the resume, with the ones that are missing beside it. It runs on the device and explains itself.
+- Notes stand in the margin next to the line they are about: a weak first word, a point that is too long, points without a figure, missing dates, an email address that looks incomplete.
+- What software reads: the text of the PDF in its real order, and what a parser makes of it.
 
-Requirements: Node.js 20.9 or newer.
+**Files**
 
-```bash
-npm install
-npm run dev
-```
+- PDF with real text, tags for headings and lists, working links and embedded typefaces. Alphabets that the typefaces do not have are drawn with those of the device, with the text behind them.
+- A cover letter in the same design, as a file of its own or in front of the resume.
+- Word file with real headings, lists and tab stops, plain text, print, and a JSON backup. It imports its own backups and files in the open [JSON Resume](https://jsonresume.org/) format.
 
-Open http://localhost:3000. Try http://localhost:3000/editor/?sample=1 to load the sample resume, or http://localhost:3000/editor/?template=modern to start from a template.
+**Many versions**
 
-### Scripts
+- Duplicate a resume for another job, note the company and the role, and compare two versions word by word.
+- Undo and redo for every resume. Deleted ones can be brought back for a moment.
+- Two tabs do not write over each other. When the storage of the browser is full, the app says so and offers a backup.
+- 20 languages, light and dark, keyboard shortcuts (press `?`), and it works offline once it has been opened.
 
-| Script              | What it does                                                         |
-| ------------------- | -------------------------------------------------------------------- |
-| `npm run dev`       | Starts the development server                                        |
-| `npm run build`     | Builds the static site into `out/`, then runs the export fix below   |
-| `npm start`         | Serves `out/` locally (runs `npx serve`)                             |
-| `npm run lint`      | Runs ESLint                                                          |
-| `npm run typecheck` | Generates route types and runs `tsc --noEmit`                        |
-| `npm run check`     | Runs lint, type check and build together                             |
+## Two designs
 
-## Configuration
+Two designs of this app live at the same address: the classic one, which visitors see first, and this new one. The button in the header changes between them, and a cookie remembers the choice. The branch `new-design` holds the finished state of the new design, [`main`](https://github.com/Deadlymind/resumeforge/tree/main) the classic one. `.github/workflows/publish.yml` on `main` builds both and publishes them together, and `src/design/` explains how the change works.
 
-| Variable               | Purpose                                                                                                   |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SITE_URL` | Your production URL, for example `https://resumeforge.example.com`. Used for canonical URLs, Open Graph, the sitemap and robots.txt. Defaults to `http://localhost:3000`. **Set it at build time.** |
-
-```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build
-```
-
-On Windows PowerShell:
-
-```powershell
-$env:NEXT_PUBLIC_SITE_URL="https://your-domain.com"; npm run build
-```
-
-## Deployment
-
-`next.config.ts` sets `output: "export"`, so `npm run build` produces a fully static site in `out/` that any static host can serve. The site uses trailing slashes (`/editor/` maps to `/editor/index.html`), so no rewrites are needed.
-
-`scripts/fix-export.mjs` runs automatically after every build (as the npm `postbuild` script). When the build runs on Windows, Next.js writes the per-route prefetch files into nested folders (`editor/__next.editor/__PAGE__.txt`) instead of the dotted file name the browser requests (`editor/__next.editor.__PAGE__.txt`), which causes 404s and can break client-side navigation. The script renames them. On macOS and Linux it finds nothing to do. If you call `next build` directly instead of `npm run build`, run `node scripts/fix-export.mjs` afterwards.
-
-### Vercel
-
-1. Import the repository in Vercel. The Next.js preset is detected automatically.
-2. Add the `NEXT_PUBLIC_SITE_URL` environment variable.
-3. Deploy. Vercel serves the static export.
-
-### Netlify
-
-- Build command: `npm run build`
-- Publish directory: `out`
-- Environment variable: `NEXT_PUBLIC_SITE_URL`
-
-### Cloudflare Pages
-
-- Framework preset: None
-- Build command: `npm run build`
-- Build output directory: `out`
-- Environment variables: `NEXT_PUBLIC_SITE_URL`, and `NODE_VERSION=20` if needed
-
-### GitHub Pages
-
-Deploy the `out/` folder, for example with the `actions/upload-pages-artifact` and `actions/deploy-pages` actions after running `npm ci && npm run build`. Add an empty `out/.nojekyll` file so the `_next` folder is served.
-
-The site expects to be served from the root of a domain (a custom domain or a `username.github.io` repository). To serve it from a project subpath such as `/resumeforge`, add `basePath: "/resumeforge"` to `next.config.ts`, include the subpath in `NEXT_PUBLIC_SITE_URL`, and update the absolute asset paths in `src/app/manifest.ts`, the font URLs in `src/components/resume/resume.css` and `src/lib/resume/defaults.ts`, and the sitemap link in `src/components/site/site-footer.tsx`.
-
-### Any other static host (S3, nginx, Apache, …)
-
-Upload the contents of `out/`. Serve `404.html` for unknown paths. For nginx:
-
-```nginx
-location / {
-  try_files $uri $uri/ $uri.html =404;
-}
-error_page 404 /404.html;
-```
-
-## Project structure
-
-```
-src/
-  app/
-    (marketing)/          Landing page, FAQ and privacy (shared header and footer)
-    editor/               The resume editor
-    layout.tsx            Root layout, metadata, theme and toasts
-    sitemap.ts, robots.ts, manifest.ts, icon.svg
-  components/
-    editor/               Workspace: content form, design panel, preview pane, drag and drop
-    resume/
-      blocks.tsx          Turns a resume into an ordered list of layout blocks per template
-      resume-pages.tsx    Measures the blocks and paginates them into fixed-size pages
-      templates.ts        Template geometry (columns, margins, sidebars)
-      resume.css          Template styles and the resume fonts
-    landing/              Live template thumbnails for the landing page
-    site/                 Header, footer, logo, theme toggle
-    ui/                   shadcn/ui components
-  lib/
-    resume/
-      types.ts            The resume data model
-      defaults.ts         Section kinds, templates, font pairings, colours, paper sizes
-      store.ts            Local store with debounced autosave to localStorage
-      ops.ts              Pure update functions for sections, entries and settings
-      text.ts             Date parsing and formatting, bullets, inline bold and italic
-      io.ts               JSON import and export, JSON Resume mapping, plain-text export
-      sample.ts           The fictional sample resume
-      photo.ts            Photo cropping and downscaling
-    pdf/export-pdf.ts     Vector PDF export (walks the preview pages and redraws them with jsPDF)
-scripts/fix-export.mjs    Post-build fix for prefetch file names in exports built on Windows
-public/
-  fonts/                  Resume fonts (TTF) and their licences
-  og.png                  Open Graph image
-```
-
-### How the preview and the PDF stay identical
-
-A template turns the resume into a flat list of blocks (a heading, an entry header, one bullet, …). A hidden copy is laid out at the exact column width and measured, and the blocks are then packed into pages, keeping headings with what follows. The pages you see are real DOM elements at the paper's size, scaled to fit the screen.
-
-The PDF export walks those same page elements: backgrounds and rules become rectangles, the photo becomes an image, and each line of text is drawn at the position the browser laid it out, using the same font files that the preview uses. Because nothing is rasterised, the text in the PDF is real text. To keep that possible, everything visible in a template is a real element with a solid colour (no pseudo-elements, gradients or list markers).
-
-## Fonts
-
-The resume fonts are bundled in `public/fonts/` so that the preview and the PDF use identical files and nothing is requested from a font service: Inter, DM Sans, Source Serif 4, EB Garamond, Lato and Playfair Display. All are licensed under the SIL Open Font License 1.1; the licence texts are in `public/fonts/licenses/`. Inter, DM Sans, Source Serif 4 and EB Garamond are subsetted to Latin, Latin Extended, Greek and Cyrillic to keep them small. Lato and Playfair Display are shipped unmodified.
+Each design keeps its resumes under a name of its own. This one reads those of the classic design (`resumeforge:v1`), copies what is new or was changed there into its own (`resumeforge:v2`) and never writes to the originals. If a resume was changed in both, both versions are kept.
 
 ## Privacy
 
-Nothing a user writes is sent anywhere. The app is static HTML, CSS and JavaScript. Resumes, including the photo, are stored in the browser's `localStorage` under the key `resumeforge:v1`, and exports are generated as local downloads. There are no accounts, cookies, analytics or third-party requests. Clearing the browser's site data deletes the resumes, so the JSON backup is the way to keep a copy or move to another device.
+A resume never leaves the device. Resumes, photos, letters and adverts are kept in the storage of this browser, together with the language and the theme. The one cookie there is remembers the design if you change it. The privacy page has a button that deletes everything that is saved, in both designs.
 
-## Limitations
+## How it is built
 
-- Resumes live in one browser on one device. There is no sync; use the JSON backup to move them.
-- The bundled fonts cover Latin, Greek and Cyrillic scripts. Characters outside them (for example Chinese, Japanese, Korean, Arabic or Hebrew) show in the preview with a system font but cannot be embedded in the PDF, and the app warns when that happens. Right-to-left layout is not supported.
-- The PDF contains real text in reading order but is not a tagged (PDF/UA) document.
-- A single block that is taller than a page, such as one extremely long paragraph, is not split and will overflow its page.
-- The print dialog fallback depends on the browser: turn off "Headers and footers" there if the browser adds them. The PDF download is not affected.
-- `localStorage` is limited to roughly 5 MB per site, so photos are downscaled before they are stored.
+Next.js 16 as a static export, React 19, TypeScript and plain CSS. There is no component library, no PDF library and no Word library.
+
+- **One layout for everything.** `outline.ts` turns a resume into blocks, the browser lays them out once, `paginate.ts` divides them into pages, and the preview, the printer and the PDF all take that result.
+- **The PDF** (`src/pdf`). `collect.ts` reads from the page where every letter stands, and `write.ts` puts the same letters at the same places in the file, with the parts of the typefaces that are used, a structure tree and links. Every word is in the file once, in the order of the resume.
+- **Typefaces.** `scripts/fonts.mjs` makes them before the site is built: the same outlines once as TrueType for the PDF and once as WOFF2 for the page, so a line is as long on the screen as in the file.
+- **The first look** (`look.ts`) is a list of plain rules over the blocks: the name, the headline, the first section, the newest job, and of each point its first words, what is bold and its first figure.
+- **The advert** (`advert.ts`) compares stems instead of words, so that "managing budgets" finds "budget management", and knows some 240 skills in 360 spellings.
+- **The Word file** (`src/docx`) is written directly: paragraphs with styles, tab stops and links, packed by a small ZIP writer.
+- **What is saved** (`stored.ts`, `store.ts`) is checked field by field when it is opened. What cannot be read is put aside as it is and offered as a file.
+
+```
+src/
+  app/        Pages: home, editor, FAQ, privacy
+  home/       The first look, five designs, what software reads, the advert
+  editor/     The workspace: form, design, letter, advert, paper, windows
+  look/       The clock and the spot of light
+  paper/      The pages: designs in CSS, blocks, page breaks
+  pdf/        From the page to a PDF file, and the typefaces inside it
+  docx/       The Word file
+  resume/     The engine, without React: types, notes, look, advert, import,
+              comparing, fitting, storage
+  parts/      Windows and menus
+  shell/      Header, footer, theme
+  design/     The change between the two designs
+  kit/        Parts shared by all Loadout apps
+e2e/          Browser tests. They read the PDFs with pdf.js and the Word file
+              as XML, and start from resumes that the classic design has saved
+```
+
+## Development
+
+Node.js 22.18 or newer.
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm run lint
+npm run typecheck
+npm test           # unit tests of the engine
+npm run build      # static site in out/
+npm run e2e        # browser tests against out/
+```
+
+`/editor/?sample=1` opens the example, `?new=1` an empty resume and `?template=modern` one in that design. Set `NEXT_PUBLIC_SITE_URL` when you build for another address. `out/` can be served by any static host from the root of a domain.
+
+## Limits
+
+- The first look follows rules, not eyes. It tests the order of a page and promises nothing about a reader.
+- The check against an advert compares terms and does not understand sentences.
+- Arabic, Urdu, Hindi, Bengali, Chinese, Japanese and Korean words are pictures in the PDF, with their text behind them. They are sharp in print, and can be searched and copied.
+- The storage of a browser holds about five million letters. A resume takes some thousands of them, and a photo about as much as ten resumes. Resumes with the same photo keep it once.
+
+Typefaces in `public/fonts` are under the SIL Open Font License; their licences lie next to them.

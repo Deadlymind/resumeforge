@@ -30,7 +30,7 @@ html[data-waits] .bench:not([data-ready]) {
 .bench-parts {
   flex: 1;
   display: grid;
-  grid-template-columns: clamp(356px, 29vw, 448px) minmax(0, 1fr);
+  grid-template-columns: clamp(380px, 30vw, 448px) minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -145,6 +145,8 @@ html[data-waits] .bench:not([data-ready]) {
 /* The form ------------------------------------------------------------- */
 
 .form {
+  /* The column of the handles, left of everything that can be typed. */
+  --grips: 26px;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -194,13 +196,16 @@ html[data-waits] .bench:not([data-ready]) {
 .tabs button:focus-visible {
   outline-offset: -4px;
 }
+.form-body,
+.desk-scroll {
+  scrollbar-color: var(--field) transparent;
+}
 .form-body {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: scroll;
   overscroll-behavior: contain;
   padding-inline: 16px;
-  scrollbar-gutter: stable;
 }
 
 /* Headings like those on a resume: a serif, and a rule from one side to the other. */
@@ -215,7 +220,7 @@ html[data-waits] .bench:not([data-ready]) {
 }
 /* In line with the other parts, which have a handle in front. */
 .write > [data-place] > .fold > .fold-head:not(:has(> .grip)) {
-  padding-inline-start: 26px;
+  padding-inline-start: var(--grips);
 }
 .fold-button {
   flex: 1;
@@ -271,7 +276,7 @@ html[data-waits] .bench:not([data-ready]) {
 }
 .fold-body {
   padding-block: 4px 26px;
-  padding-inline: 26px 4px;
+  padding-inline: var(--grips) 4px;
 }
 .only,
 .entries,
@@ -308,7 +313,7 @@ html[data-waits] .bench:not([data-ready]) {
 
 /* The entries of a section: closed ones are two short lines. */
 .entries {
-  margin-inline-start: -26px;
+  margin-inline-start: calc(-1 * var(--grips));
 }
 .entry {
   border-block-end: 1px solid var(--line);
@@ -355,12 +360,12 @@ html[data-waits] .bench:not([data-ready]) {
   text-decoration-color: currentcolor;
 }
 .entries > .add {
-  margin-inline-start: 26px;
+  margin-inline-start: var(--grips);
   margin-block-start: 6px;
 }
 .add-section {
   margin-block: 14px 26px;
-  margin-inline-start: 26px;
+  margin-inline-start: var(--grips);
 }
 
 /* Fields of the form ---------------------------------------------------- */
@@ -752,6 +757,13 @@ button.note-text:hover {
 .desk-scroll:not([data-beside]) .look-side {
   display: contents;
 }
+/* As with the notes: the paper says how wide the desk is, and these stay in sight. */
+.desk-scroll:not([data-beside]) .look-side > * {
+  contain: inline-size;
+  position: sticky;
+  inset-inline-start: 24px;
+  max-width: calc(100cqi - 48px);
+}
 .desk-scroll:not([data-beside]) .look {
   justify-items: stretch;
   grid-template-columns: minmax(0, auto);
@@ -869,8 +881,9 @@ button.note-text:hover {
 .templates > legend {
   grid-column: 1 / -1;
 }
+/* What the chosen one looks like, in the place of a sixth. */
 .templates > .hint {
-  grid-column: 1 / -1;
+  align-self: start;
 }
 .templates label {
   position: relative;
@@ -926,16 +939,15 @@ button.note-text:hover {
 }
 
 .colours-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 7px;
 }
 .colours-row label {
   position: relative;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  height: 36px;
   background: var(--chip);
   color: var(--on-chip);
   cursor: pointer;
@@ -1267,7 +1279,6 @@ button.note-text:hover {
   }
   .form-body {
     overflow: visible;
-    scrollbar-gutter: auto;
     max-width: 640px;
     width: 100%;
     margin-inline: auto;
@@ -1345,6 +1356,25 @@ button.note-text:hover {
 }
 /* "Предпросмотр" is a long word: on a phone it stands below its picture. */
 @media (max-width: 559px) {
+  .bar {
+    gap: 0;
+  }
+  .bar-name {
+    gap: 4px;
+  }
+  .bar-title {
+    font-size: 1.14rem;
+  }
+  .strip {
+    padding-inline: 16px;
+  }
+  /* The fields take the whole width, and only the names of the parts stand behind their handles. */
+  .form {
+    --grips: 0px;
+  }
+  .fold-body {
+    padding-inline-end: 0;
+  }
   .dock > [aria-pressed] {
     flex-direction: column;
     gap: 3px;
@@ -1377,6 +1407,8 @@ button.note-text:hover {
     padding-inline: 16px;
   }
   .desk-scroll:not([data-beside]) .look-side > * {
+    inset-inline-start: 16px;
+    max-width: calc(100cqi - 32px);
     margin-inline: 16px;
   }
   .desk-scroll:not([data-beside]) .clock {
@@ -1410,8 +1442,7 @@ button.note-text:hover {
     margin-block-start: -8px;
   }
   .colours-row label {
-    width: 44px;
-    height: 44px;
+    height: 46px;
   }
 }
 

@@ -16,6 +16,7 @@ export interface Row {
 /** The lines of the pages, in the order of the file. `pages` holds the keys of the blocks on each page. */
 export function fileRows(outline: Outline, resume: Resume, pages?: readonly (readonly string[])[]): Row[][] {
   const blocks = new Map(blocksOf(outline).map((block) => [block.key, block]));
+  const side = new Set(outline.side);
   const order = pages ?? [[...blocks.keys()]];
   const numbered = resume.settings.pageNumbers && order.length > 1;
   const foot = (i: number): Row[] => [i ? resume.basics.name.trim() : "", pageNumber(i + 1, order.length)].filter(Boolean).map((text) => ({ text, block: "", heading: false }));
@@ -24,7 +25,7 @@ export function fileRows(outline: Outline, resume: Resume, pages?: readonly (rea
       const block = blocks.get(key);
       // A paragraph that goes on over the page is listed where it begins.
       if (!block || !blocks.delete(key)) return [];
-      const rows = rowsOf(block, resume).map((text): Row => ({ text, block: key, heading: block.role === "heading" }));
+      const rows = rowsOf(block, resume, side.has(block)).map((text): Row => ({ text, block: key, heading: block.role === "heading" }));
       return block.label ? [{ text: block.label, block: key, heading: true }, ...rows] : rows;
     }),
     ...(numbered ? foot(i) : []),

@@ -137,6 +137,12 @@ export function normalizeBullets(text: string): string {
 
 export type Inline = { text: string; bold?: boolean; italic?: boolean };
 
+/** Which way a text runs. Its first letter tells, and digits and signs alone say nothing. */
+export function leaning(text: string): "ltr" | "rtl" | null {
+  const first = /\p{L}/u.exec(text)?.[0];
+  return first ? (/[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/.test(first) ? "rtl" : "ltr") : null;
+}
+
 /** Minimal inline formatting: **bold** and *italic*. */
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];

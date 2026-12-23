@@ -197,8 +197,8 @@ export const textOf = (block: Block): string =>
     .map((one) => one.text)
     .join(" ");
 
-/** The lines of a block the way they come out of the file, for the parser's view and for comparing. */
-export function rowsOf(block: Block, resume: Resume): string[] {
+/** The lines of a block the way they come out of the file, for the parser's view and for comparing. `narrow` is the column at the side. */
+export function rowsOf(block: Block, resume: Resume, narrow = false): string[] {
   const design = DESIGNS[resume.settings.template];
   const get = (id: string) => block.parts.find((one) => one.id === id)?.text ?? "";
   const row = (...texts: string[]) => texts.filter(Boolean).join("  ");
@@ -208,8 +208,9 @@ export function rowsOf(block: Block, resume: Resume): string[] {
     case "bullet":
       return [`${design.bullet} ${get("text")}`];
     case "skills":
-      return [get("title") && get("list") ? `${get("title")}: ${get("list")}` : textOf(block)];
+      return narrow ? [get("title"), get("list")].filter(Boolean) : [get("title") && get("list") ? `${get("title")}: ${get("list")}` : textOf(block)];
     case "entry":
+      if (narrow) return [get("title"), get("subtitle"), row(get("dates"), get("location")), get("url")].filter(Boolean);
       return (design.entry === "inline" ? [row(joinList([get("title"), get("subtitle"), get("location")].filter(Boolean)), get("dates")), get("url")] : [row(get("title") || get("subtitle"), get("dates")), row(get("title") ? get("subtitle") : "", get("location")), get("url")]).filter(Boolean);
     case "header":
     case "contacts":

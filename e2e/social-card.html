@@ -1,0 +1,131 @@
+<style>
+  .sc {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #7a1f3d;
+    color: #ffffff;
+    font-family: var(--display);
+    font-weight: 600;
+  }
+  .sc-name {
+    position: absolute;
+    inset-block-start: 50px;
+    inset-inline-start: 56px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 36px;
+    line-height: 1;
+    letter-spacing: -0.014em;
+  }
+  .sc-name img {
+    width: 62px;
+    height: 62px;
+    margin-inline-start: -7px;
+  }
+  .sc-text {
+    position: absolute;
+    bottom: 52px;
+    inset-inline-start: 56px;
+    display: grid;
+    align-content: end;
+    width: 500px;
+    height: 420px;
+    font-size: 57px;
+    line-height: 1.06;
+    letter-spacing: -0.022em;
+  }
+  .sc-text:is(:lang(en), :lang(es), :lang(fr), :lang(it), :lang(pt), :lang(id), :lang(vi)) {
+    font-size: 68px;
+  }
+  .sc-text:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
+    font-size: 58px;
+    line-height: 1.42;
+    letter-spacing: 0;
+  }
+  .sc-text:is(:lang(ja), :lang(ko), :lang(zh)) {
+    font-size: 60px;
+    line-height: 1.24;
+    letter-spacing: 0;
+  }
+  /* The upper part of a resume under a dimmed light, after about five of its seven seconds. */
+  .sc-sheet {
+    position: absolute;
+    inset-block: 50px -40px;
+    inset-inline-end: 0;
+    width: 588px;
+    padding: 46px 0 0 50px;
+    direction: ltr;
+    text-align: left;
+    background: #ffffff;
+    color: #1e1c1d;
+    font: 400 20px/1.46 "RF Source Sans", sans-serif;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .sc-sheet::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(190 180 180 / 0.66);
+    -webkit-mask: radial-gradient(ellipse 250px 118px at 330px 424px, transparent 34%, #000 100%);
+    mask: radial-gradient(ellipse 250px 118px at 330px 424px, transparent 34%, #000 100%);
+  }
+  .sc-sheet h4,
+  .sc-sheet h5,
+  .sc-sheet p {
+    margin: 0;
+    font: inherit;
+  }
+  .sc-sheet h4 {
+    font: 600 62px/1.08 "RF Source Serif", serif;
+    letter-spacing: -0.014em;
+  }
+  .sc-sheet h4 + p {
+    margin-top: 5px;
+    font-size: 27px;
+    line-height: 1.3;
+  }
+  .sc-sheet h5 {
+    margin: 26px 0 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #c9a2ae;
+    color: #7a1f3d;
+    font: 600 24px/1.2 "RF Source Serif", serif;
+  }
+  .sc-sheet mark {
+    position: relative;
+    z-index: 1;
+    margin-inline: -4px;
+    padding-inline: 4px;
+    background: #f3c6b8;
+    color: inherit;
+  }
+  .sc-sheet b {
+    font-weight: 600;
+  }
+  .sc-sheet i {
+    display: inline-block;
+    width: 20px;
+    color: #7a1f3d;
+    font-style: normal;
+  }
+</style>
+<div class="sc">
+  <div class="sc-name"><img src="/icon.svg" alt="" /><span>{{name}}</span></div>
+  <div class="sc-text" data-fit>{{text}}</div>
+  <div class="sc-sheet">
+    <h4><mark>Odile Fenwick</mark></h4>
+    <p><mark>Lost Property Manager</mark></p>
+    <h5>Summary</h5>
+    <p><mark>Eleven years of giving people back</mark> what they left on trains.</p>
+    <p>I run the lost property office of a night railway: 41,000 items</p>
+    <h5>Work experience</h5>
+    <p><b><mark>Lost Property Manager</mark></b></p>
+    <p><mark>Northern Night Rail</mark></p>
+    <p><i>•</i><mark>Raised the return</mark> rate from <mark>18% to 63%</mark> by photographing every item</p>
+    <p><i>•</i>Built a register that finds an umbrella by colour, handle and</p>
+    <p><i>•</i>Cut the queue at the counter from 40 minutes to 6 with return</p>
+  </div>
+</div>

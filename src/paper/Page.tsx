@@ -5,7 +5,7 @@ import { facesFor, type FontFamily } from "@/resume/fonts";
 import { type Block, pageNumber } from "@/resume/outline";
 import type { Resume } from "@/resume/types";
 import { voiceOf } from "@/resume/voice";
-import { BlockView } from "./Blocks";
+import { BlockView, DirectionContext } from "./Blocks";
 import type { Slice } from "./paginate";
 import "./paper.css";
 
@@ -67,57 +67,59 @@ export function Page({ resume, geometry, band, columns, current, order, number =
   const main = geometry.columns.find((column) => column.key === "main") as Column;
   const place = (key: string) => (order ? ({ "--b": order.get(key) } as CSSProperties) : undefined);
   return (
-    <div
-      className={`rf-root rf-page rf-${resume.settings.template}`}
-      translate="no"
-      lang={language}
-      dir={dir}
-      data-rf-page={number}
-      aria-hidden={picture}
-      style={{ ...paperStyle(resume, geometry), width: units(geometry.width), height: units(geometry.height), ...style }}
-    >
-      {geometry.tinted > 0 && <div className="rf-tint" style={{ width: units(geometry.tinted) }} />}
-      {band && (
-        <div className="rf-band" data-bk={band.key} data-current={isCurrent(band, current) || undefined} style={place(band.key)}>
-          <BlockView block={band} design={design} shape={shape} narrow={false} />
-        </div>
-      )}
-      <div className="rf-body" style={{ marginBlockStart: units(band ? geometry.bandGap : geometry.top) }}>
-        {geometry.columns.map((column) => (
-          <div key={column.key} className={`rf-column rf-${column.key}`} style={{ insetInlineStart: units(column.start), width: units(column.width) }}>
-            {columns[column.key].map(({ block, slice }, i) => {
-              const view = <BlockView block={block} design={design} shape={shape} narrow={column.key === "side"} />;
-              const labelled = design.labels && column.key === "main" && block.role !== "header";
-              return (
-                <div key={`${block.key}${slice?.from ?? 0}`} data-bk={block.key} data-current={isCurrent(block, current) || undefined} className={labelled ? "rf-block rf-labelled" : "rf-block"} style={{ marginBlockStart: i ? units(block.gap * em) : 0, ...place(block.key) }}>
-                  {labelled && (
-                    <div className="rf-label" data-tag={block.label ? "H2" : undefined}>
-                      {block.label && !slice?.from ? block.label : null}
-                    </div>
-                  )}
-                  {slice && !slice.whole ? (
-                    // Only some of its lines stand on this page.
-                    <div className={labelled ? "rf-part rf-beside" : "rf-part"} data-part="" style={{ height: units(slice.to - slice.from) }}>
-                      <div style={{ marginBlockStart: units(-slice.from) }}>{view}</div>
-                    </div>
-                  ) : labelled ? (
-                    <div className="rf-beside">{view}</div>
-                  ) : (
-                    view
-                  )}
-                </div>
-              );
-            })}
+    <DirectionContext value={dir}>
+      <div
+        className={`rf-root rf-page rf-${resume.settings.template}`}
+        translate="no"
+        lang={language}
+        dir={dir}
+        data-rf-page={number}
+        aria-hidden={picture}
+        style={{ ...paperStyle(resume, geometry), width: units(geometry.width), height: units(geometry.height), ...style }}
+      >
+        {geometry.tinted > 0 && <div className="rf-tint" style={{ width: units(geometry.tinted) }} />}
+        {band && (
+          <div className="rf-band" data-bk={band.key} data-current={isCurrent(band, current) || undefined} style={place(band.key)}>
+            <BlockView block={band} design={design} shape={shape} narrow={false} />
           </div>
-        ))}
-      </div>
-      {count > 1 && resume.settings.pageNumbers && (
-        <div className="rf-foot" data-tag="Artifact" style={{ insetInlineStart: units(main.start), width: units(main.width), height: units(geometry.bottom) }}>
-          <span>{number > 1 ? resume.basics.name.trim() : ""}</span>
-          <span>{pageNumber(number, count)}</span>
+        )}
+        <div className="rf-body" style={{ marginBlockStart: units(band ? geometry.bandGap : geometry.top) }}>
+          {geometry.columns.map((column) => (
+            <div key={column.key} className={`rf-column rf-${column.key}`} style={{ insetInlineStart: units(column.start), width: units(column.width) }}>
+              {columns[column.key].map(({ block, slice }, i) => {
+                const view = <BlockView block={block} design={design} shape={shape} narrow={column.key === "side"} />;
+                const labelled = design.labels && column.key === "main" && block.role !== "header";
+                return (
+                  <div key={`${block.key}${slice?.from ?? 0}`} data-bk={block.key} data-current={isCurrent(block, current) || undefined} className={labelled ? "rf-block rf-labelled" : "rf-block"} style={{ marginBlockStart: i ? units(block.gap * em) : 0, ...place(block.key) }}>
+                    {labelled && (
+                      <div className="rf-label" data-tag={block.label ? "H2" : undefined}>
+                        {block.label && !slice?.from ? block.label : null}
+                      </div>
+                    )}
+                    {slice && !slice.whole ? (
+                      // Only some of its lines stand on this page.
+                      <div className={labelled ? "rf-part rf-beside" : "rf-part"} data-part="" style={{ height: units(slice.to - slice.from) }}>
+                        <div style={{ marginBlockStart: units(-slice.from) }}>{view}</div>
+                      </div>
+                    ) : labelled ? (
+                      <div className="rf-beside">{view}</div>
+                    ) : (
+                      view
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
-      )}
-      {children}
-    </div>
+        {count > 1 && resume.settings.pageNumbers && (
+          <div className="rf-foot" data-tag="Artifact" style={{ insetInlineStart: units(main.start), width: units(main.width), height: units(geometry.bottom) }}>
+            <span>{number > 1 ? resume.basics.name.trim() : ""}</span>
+            <span>{pageNumber(number, count)}</span>
+          </div>
+        )}
+        {children}
+      </div>
+    </DirectionContext>
   );
 }

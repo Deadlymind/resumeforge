@@ -40,7 +40,7 @@ export function LookPane({ outline, breaks, zoom }: { outline: Outline; breaks: 
         <Clock playback={playback} look={look} />
         <h2>What stuck</h2>
         {look.words.length ? <Stuck look={look} /> : <p className="hint">Nothing yet. Write your name and your first job, and see what is read of them.</p>}
-        {have.length > 0 && <p className="hint">{plural(have.length, "{first} of the {count} advert term you have is read this early.", "{first} of the {count} advert terms you have are read this early.", { first: first.length })}</p>}
+        {have.length > 0 && <p className="hint">{plural(have.length, "{first} of the {count} advert term on this resume is among them.", "{first} of the {count} advert terms on this resume are among them.", { first: first.length })}</p>}
         <p className="hint">
           <Link href="/faq/#first-look">How this is worked out</Link>
         </p>

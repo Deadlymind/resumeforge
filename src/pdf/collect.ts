@@ -278,7 +278,7 @@ function textOps(run: Run, face: readonly Sfnt[], before: boolean, after: boolea
   return groups.map((group): TextOp => {
     const text = group.letters.map((one) => one.s).join("");
     // The file holds a line as the eye sees it, from left to right.
-    const seen = [...group.letters].sort((a, b) => a.left - b.left).flatMap(placed);
+    const seen = closed([...group.letters].sort((a, b) => a.left - b.left).flatMap(placed));
     const mixed = group.letters.some((one, i) => i > 0 && one.left < (group.letters[i - 1] as { left: number }).left - 0.01);
     return {
       t: "text",
@@ -306,6 +306,21 @@ function placed({ s, left, right }: Run["letters"][number]): Letter[] {
   const signs = Array.from(s);
   if (signs.length < 2 || !LEFTWARDS.test(s)) return [{ s, x, w }];
   return signs.reverse().map((sign, i) => ({ s: sign, x, w: i === signs.length - 1 ? w : 0 }));
+}
+
+/**
+ * A space in front of an accent belongs to the letter before it. Readers such as pdf.js pay no attention to where an
+ * accent stands: they would find a gap behind it, and put a second space between a letter and its accent.
+ */
+function closed(line: Letter[]): Letter[] {
+  line.forEach((space, i) => {
+    const [before, next] = [line[i - 1], line[i + 1]];
+    if (space.s !== " " || !before || before.w === undefined || next?.w !== 0) return;
+    const end = space.x + (space.w ?? 0);
+    before.w = end - before.x;
+    Object.assign(space, { x: end, w: 0 });
+  });
+  return line;
 }
 
 /** Turns laid out pages into what the PDF writer needs. `alt` describes the photo. */

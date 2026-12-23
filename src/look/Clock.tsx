@@ -58,7 +58,7 @@ export function Stuck({ look }: { look: Look }) {
       </ol>
       <p className="hint">
         {left > 0
-          ? plural(look.words.length, "{count} word of {total} is read.", "{count} words of {total} are read.", { total: look.total })
+          ? plural(look.words.length, "In seven seconds, {count} of {total} words is read.", "In seven seconds, {count} of {total} words are read.", { total: look.total })
           : t("Every word is read.")}
       </p>
     </>

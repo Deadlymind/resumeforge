@@ -1,7 +1,7 @@
 import { createContext, Fragment, type ReactNode, useContext } from "react";
 import type { Design } from "@/resume/designs";
 import type { Block, Part } from "@/resume/outline";
-import { type Inline, joinList } from "@/resume/text";
+import { type Inline, joinList, leaning } from "@/resume/text";
 import type { PhotoShape } from "@/resume/types";
 import { type Mark, MarksContext, markKey } from "./marks";
 
@@ -10,6 +10,9 @@ import { type Mark, MarksContext, markKey } from "./marks";
  * paper opens the field, and nobody wants to tab through six links to get past it.
  */
 export const LinksContext = createContext(false);
+
+/** Which way the lines of the page run. */
+export const DirectionContext = createContext<"ltr" | "rtl">("ltr");
 
 /** Long addresses wrap before an "@" or a dot and after a slash. <wbr> adds no character, so a copied address is whole. */
 function Address({ text }: { text: string }) {
@@ -33,8 +36,21 @@ function lastWords(text: string): number {
   return text.length;
 }
 
-/** The words of a part, with bold and italic ones and with whatever is marked on the paper. */
-function Words({ block, part }: { block: string; part: Part }) {
+/** The words of a part. A sentence in Arabic runs from right to left on an English page as well, and the other way round. */
+function Words(words: { block: string; part: Part }) {
+  const page = useContext(DirectionContext);
+  const own = words.part.address ? null : leaning(words.part.text);
+  return own && own !== page ? (
+    <span dir={own}>
+      <Runs {...words} />
+    </span>
+  ) : (
+    <Runs {...words} />
+  );
+}
+
+/** With bold and italic words, and with whatever is marked on the paper. */
+function Runs({ block, part }: { block: string; part: Part }) {
   const marks = useContext(MarksContext).get(markKey(block, part.id)) ?? [];
   if (part.address) return <Address text={part.text} />;
   const last = part.id === "text" ? lastWords(part.text) : part.text.length;

@@ -12,6 +12,8 @@ export const V2 = "resumeforge:v2";
 
 /** Puts texts into the storage of the browser from a page that is not the app, and then opens the app. */
 export async function openWith(page: Page, stored: Record<string, unknown>, route = "/editor/"): Promise<void> {
+  // A picture has no icon of its own, so the browser asks for one that does not exist.
+  await page.route("**/favicon.ico*", (route) => route.fulfill({ status: 204 }));
   await page.goto("/icon.svg");
   await page.evaluate((all) => {
     localStorage.clear();
