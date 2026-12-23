@@ -32,7 +32,7 @@ export function Strips({ example, onOpenFile }: { example: boolean; onOpenFile: 
             <button type="button" className="text-button" onClick={() => saveEverything(store.get().resumes)}>
               Save a backup
             </button>
-            <button type="button" className="text-button" onClick={store.unreadable}>
+            <button type="button" className="text-button" onClick={store.save}>
               Try again
             </button>
           </div>

@@ -126,7 +126,7 @@ function body(blocks: readonly Block[], resume: Resume, relations: Relations, pi
         ].join("");
       }
       case "heading":
-        return paragraph("Normal", block.parts.map((one) => words(one)).join(""), { before, keep: true });
+        return paragraph("Heading1", block.parts.map((one) => words(one)).join(""), { before, keep: true });
       case "entry": {
         const [title, subtitle, dates, location, url] = ["title", "subtitle", "dates", "location", "url"].map(get);
         const lead = title ?? subtitle;

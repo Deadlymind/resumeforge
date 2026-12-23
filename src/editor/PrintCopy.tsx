@@ -26,7 +26,7 @@ export function PrintCopy({ resume, outline, letter }: { resume: Resume; outline
   return createPortal(
     <div className="print-copy">
       {/* Without margins there is no room for the address and the date that browsers like to add. */}
-      <style>{`@page{size:${width}pt ${height}pt;margin:${resume.settings.template === "classic" ? "12mm" : "0"}}`}</style>
+      <style>{`@page{size:${width}pt ${height}pt;margin:0}`}</style>
       <Sheets resume={resume} outline={outline} letter={letter} />
     </div>,
     document.body,

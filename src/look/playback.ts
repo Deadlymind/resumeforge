@@ -86,7 +86,7 @@ export function usePlayback(root: RefObject<HTMLElement | null>, look: Look, res
       last = now;
       if (started.current) {
         time.current = Math.min(SECONDS, started.current.from + (now - started.current.at) / 1000);
-        if (time.current > SECONDS) {
+        if (time.current >= SECONDS) {
           started.current = null;
           setPlaying(false);
           setSeconds(SECONDS);

@@ -207,7 +207,7 @@ function Workspace({ raw, language, ready }: { raw: Resume; language: string; re
   useCommands([
     { id: "undo", title: "Undo", group: "Resume", keys: "mod+z", run: () => store.undo(raw.id), when: canUndo },
     { id: "redo", title: "Redo", group: "Resume", keys: ["mod+shift+z", "mod+y"], run: () => store.redo(raw.id), when: canRedo },
-    { id: "download", title: onLetter ? "Download letter PDF" : "Download PDF", group: "Resume", keys: "mod+shift+s", run: actions.pdf },
+    { id: "download", title: onLetter ? "Download letter PDF" : "Download PDF", group: "Resume", keys: "mod+s", run: actions.pdf },
     { id: "open", title: "Open a file", group: "Resume", keys: "mod+o", run: intake.pick },
     { id: "print", title: "Print…", group: "Resume", keys: "mod+p", run: actions.print },
     { id: "word", title: "Word file (.docx)", group: "Resume", run: actions.word },

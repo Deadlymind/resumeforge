@@ -248,7 +248,7 @@ function parse(json: string): Resume[] {
 
 // Backups contain the displayed text, never internal draft provenance.
 const backup = (content: { resume: Resume } | { resumes: readonly Resume[] }): string =>
-  JSON.stringify({ app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), ...content }, (key, value) => (key === "builtIn" || key === "photo" ? undefined : value), 2);
+  JSON.stringify({ app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), ...content }, (key, value) => (key === "builtIn" ? undefined : value), 2);
 
 export const exportResumeJson = (resume: Resume): string => backup({ resume });
 export const exportAll = (resumes: readonly Resume[]): string => backup({ resumes });

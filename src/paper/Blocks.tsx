@@ -40,7 +40,7 @@ function lastWords(text: string): number {
 function Words(words: { block: string; part: Part }) {
   const { dir } = useContext(PaperContext);
   const own = words.part.address ? null : leaning(words.part.text);
-  return own && own === dir ? (
+  return own && own !== dir ? (
     <span dir={own}>
       <Runs {...words} />
     </span>

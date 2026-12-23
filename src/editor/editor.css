@@ -171,9 +171,7 @@ html[data-waits] .bench:not([data-ready]) {
 }
 .tabs button {
   position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  flex: 1 0 auto;
   min-height: 48px;
   padding: 8px 10px;
   border: 0;
@@ -182,6 +180,7 @@ html[data-waits] .bench:not([data-ready]) {
   font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
 }
 .tabs button::after {
   content: "";

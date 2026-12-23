@@ -51,7 +51,15 @@ for (const template of TEMPLATES) {
       expect(pdf.links).toContain("mailto:odile.fenwick@example.com");
       expect(pdf.size.map(Math.round)).toEqual(resume.settings.pageSize === "a4" ? [595, 842] : [612, 792]);
 
-      // What the browser prints, with its own margins switched off by the page.
+      // What the browser prints. This way it never adds margins of its own, so the page has to say that it wants none.
+      const margins = await page.evaluate(() => {
+        window.dispatchEvent(new Event("beforeprint"));
+        const rules = [...document.styleSheets].flatMap((sheet) => [...sheet.cssRules]).filter((rule) => rule instanceof CSSPageRule);
+        const found = rules.map((rule) => rule.style.margin);
+        window.dispatchEvent(new Event("afterprint"));
+        return found;
+      });
+      expect(margins).toEqual(["0px"]);
       const printed = await page.pdf({ preferCSSPageSize: true, printBackground: true });
       const onPrinter = await readPdf(reader, printed);
       await shoot(reader, `print-${name}`, true);

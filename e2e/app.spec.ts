@@ -397,6 +397,7 @@ test("the first look plays on somebody's own page, also with the keyboard", asyn
   await page.waitForTimeout(1500);
   await shoot(page, "look");
   await expect(time).toHaveText("7.0", { timeout: 9000 });
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
 });
 
 test("the whole of it without a mouse", async ({ page }) => {
@@ -460,33 +461,32 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test("the first screen plays without scrolling, and the page follows the eye", async ({ page }) => {
-    await page.goto("/");
-    await settle(page);
-    /** Where the spot stands in the window, as shares of its width and height, and how many words have been read. */
+    /** Where the spot stands in the window, as shares of its width and height, how far the page has slid, and how many words have been read. */
     const spot = () =>
       page.evaluate(() => {
         const box = (css: string) => (document.querySelector(css) as HTMLElement).getBoundingClientRect();
         const [root, pane, sheet] = [document.querySelector(".hero") as HTMLElement, box(".hero-page"), box(".hero-sheet")];
         const at = (name: string) => Number(root.style.getPropertyValue(name));
-        return { x: (sheet.left + at("--x") * sheet.width - pane.left) / pane.width, y: (sheet.top + at("--y") * sheet.height - pane.top) / pane.height, read: at("--n") };
+        return { x: (sheet.left + at("--x") * sheet.width - pane.left) / pane.width, y: (sheet.top + at("--y") * sheet.height - pane.top) / pane.height, slid: pane.left - sheet.left, read: at("--n") };
       });
     for (const lang of ["en", "ar"]) {
-      if (lang !== "en") {
-        await page.evaluate((wanted) => window.dispatchEvent(new CustomEvent("loadout-select", { detail: wanted })), lang);
-        await expect(page.locator("html")).toHaveAttribute("lang", lang);
-        await calm(page);
-      }
-      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.goto(`/?lang=${lang}`);
+      await settle(page);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
       const play = page.locator(".hero .clock-play");
       await expect(play).toBeInViewport({ ratio: 1 });
       await play.tap();
       const words: number[] = [];
-      for (let i = 0; i < 4; i++) {
-        await page.waitForTimeout(700);
-        const { x, y, read } = await spot();
+      let farthest = 0;
+      for (let i = 0; i < 8; i++) {
+        await page.waitForTimeout(350);
+        const { x, y, slid, read } = await spot();
         expect([x > 0 && x < 1, y > 0 && y < 1], `${lang}: the spot stands at ${x.toFixed(2)} and ${y.toFixed(2)}`).toEqual([true, true]);
         words.push(read);
+        farthest = Math.max(farthest, slid);
       }
+      // The name stands in the middle of a page that is wider than the window.
+      expect(farthest, `${lang}: how far the page has slid`).toBeGreaterThan(40);
       // Four words in a second.
       expect((words.at(-1) as number) - (words[0] as number), `${lang}: words read in two seconds`).toBeGreaterThan(4);
       await play.tap();

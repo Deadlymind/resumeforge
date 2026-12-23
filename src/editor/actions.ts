@@ -23,7 +23,7 @@ export async function takePhoto(file: File, update: Update): Promise<void> {
     update((now) => ops.settings({ showPhoto: true })(ops.basics({ photo })(now)));
   } catch (error) {
     // Its own messages say what is wrong. Everything else is a picture that the browser cannot read.
-    if (file.size > 1e9) toast.error(error instanceof Error && !(error instanceof DOMException) ? error.message : t("That image could not be read."));
+    toast.error(error instanceof Error && !(error instanceof DOMException) ? error.message : t("That image could not be read."));
   }
 }
 
@@ -98,7 +98,6 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
     const { countPages } = await import("@/pdf/export");
     const { settings, pages, fits } = await countPages(resume, (count) => fitTo(resume.settings, goal, count));
     if (!fits) {
-      update(ops.settings({ fontSize: settings.fontSize }));
       toast(goal === 1 ? t("This is too much for one page.") : t("This is too much for two pages."), {
         id: "too-much",
         description: t("Even with 9 pt type and narrow margins it needs {count} pages. Nothing was changed. Take out what matters least and try again.", { count: pages }),

@@ -122,7 +122,7 @@ export function AdvertPanel({ terms, onShow, onCompare }: AdvertProps) {
             <ul className="terms-list">
               {found.map((term) => (
                 <li key={term.id}>
-                  <button type="button" className="terms-found" onClick={() => onShow(term.places[999]?.block ?? "")}>
+                  <button type="button" className="terms-found" onClick={() => onShow(term.places[0]?.block ?? "")}>
                     <Check size={17} strokeWidth={2.4} aria-hidden="true" />
                     <span className="terms-word" data-user-content="" dir="auto">
                       {term.text}
