@@ -183,6 +183,9 @@
     font-size: 1.38rem;
   }
   html[lang="de"] h3 {
-    font-size: 15.5px;
+    font-size: 15px;
+  }
+  html[lang="de"] h3 > button {
+    font-size: 14.6px;
   }
 }
