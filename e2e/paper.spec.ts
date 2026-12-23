@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { newItem, newSection } from "../src/resume/defaults";
 import { demoResume } from "../src/resume/sample";
 import type { Resume, TemplateId } from "../src/resume/types";
-import { openReader, type ReadPdf, readPdf } from "./pdf";
+import { openReader, readAloud, type ReadPdf, readPdf } from "./pdf";
 import { choose, dense, downloaded, kept, longResume, MORE_MENU, onPaper, openWith, paper, pick, unzip } from "./resumes";
 import { png } from "./samples";
 import { report, settle, shoot, watch } from "./site";
@@ -116,7 +116,8 @@ for (const [script, { name, text }] of Object.entries(NAMES)) {
       expect(middle).toBeGreaterThan(last);
     }
     const reader = await openReader(page.context());
-    const pdf = await readPdf(reader, await pdfOf(page));
+    const data = await pdfOf(page);
+    const pdf = await readPdf(reader, data);
     await shoot(reader, `pdf-${script}`);
     report(`pdf-${script}`, pdf);
     // Whole sentences, with the spaces between their words and no others. Chinese and Japanese have none where a line ends.
@@ -124,6 +125,8 @@ for (const [script, { name, text }] of Object.entries(NAMES)) {
     const found = plain(pdf.pages.join("\n").replaceAll("\n", /[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? "" : " "));
     expect(found).toContain(plain(name));
     expect(found).toContain(plain(text));
+    // Only a line that runs from right to left stands in another order than it is read. The last words of a point are a piece of their own.
+    expect(readAloud(data).map(plain).join(" ")).toBe(script === "arabic" ? plain(`${name} ${text}`) : "");
     expect(pdf.title).toContain(name);
     expect(pdf.missing).toEqual([]);
   });

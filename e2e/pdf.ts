@@ -1,6 +1,7 @@
 // Reads PDFs the way other people's programs do, in a page of its own.
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { inflateSync } from "node:zlib";
 import type { BrowserContext, Page } from "@playwright/test";
 
 const HOME = "http://reader.test/";
@@ -99,6 +100,14 @@ export async function openReader(context: BrowserContext): Promise<Page> {
   await page.setViewportSize({ width: 980, height: 1347 });
   return page;
 }
+
+/** The texts as they are read, which the file holds beside letters that stand in another order, such as Arabic ones. */
+export const readAloud = (file: Buffer): string[] =>
+  [...file.toString("latin1").matchAll(/\/Contents (\d+) 0 R/g)].flatMap(([, id]) => {
+    const start = file.indexOf("\nstream\n", file.indexOf(`\n${id} 0 obj`)) + 8;
+    const page = inflateSync(file.subarray(start, file.indexOf("\nendstream", start))).toString("latin1");
+    return [...page.matchAll(/\/ActualText <feff(\w+)>/g)].map(([, code = ""]) => Buffer.from(code, "hex").swap16().toString("utf16le"));
+  });
 
 /** Reads a PDF. Its pages stay on the screen for a picture. */
 export const readPdf = (reader: Page, bytes: Buffer) => reader.evaluate((data) => (window as unknown as { readPdf: (data: string) => Promise<ReadPdf> }).readPdf(data), bytes.toString("base64"));

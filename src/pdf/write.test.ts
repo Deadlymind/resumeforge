@@ -46,8 +46,8 @@ function open(bytes: Uint8Array) {
       list.split(" ").forEach((width, j) => widths.set((Number(first) + j).toString(16).padStart(4, "0"), Number(width)));
     fonts.set(`F${i + 1}`, { words, widths });
   });
-  const pages = objects.filter((object) => /\/Type \/Page /.test(object)).map((page) => {
-    const content = stream(get(/\/Contents (\d+)/.exec(page)?.[1]));
+  const drawings = objects.filter((object) => /\/Type \/Page /.test(object)).map((page) => stream(get(/\/Contents (\d+)/.exec(page)?.[1])));
+  const pages = drawings.map((content) => {
     return [...content.matchAll(/\/(F\d+) ([\d.]+) Tf\n1 0 0 1 ([-\d.]+) ([-\d.]+) Tm\n\[(.*)\] TJ/g)].map(([, name = "", size, x, y, moves = ""]) => {
       const font = fonts.get(name);
       let pen = Number(x);
@@ -63,7 +63,7 @@ function open(bytes: Uint8Array) {
       return { text: letters.map((one) => one.s).join(""), letters, y: Number(y) };
     });
   });
-  return { text, objects, pages };
+  return { text, objects, pages, drawings };
 }
 
 const sheet = (ops: Sheet["ops"]): Sheet => ({ width: 595.28, height: 841.89, ops });
@@ -94,11 +94,13 @@ describe("the PDF", () => {
     const letters = [{ s: "ر", x: 100, w: 4 }, { s: "ح", x: 104, w: 6 }, { s: "\u064e", x: 110, w: 0 }, { s: "ب", x: 110, w: 5 }];
     const drawn = { x: 96, y: 146, w: 40, h: 20, width: 4, height: 2, rgba: new Uint8Array(32).fill(120) };
     const op: TextOp = { t: "text", letters, end: 115, y: 160, size: 10, face: "inter-400", color: [0, 0, 0], part: 1, tag: "P", drawn, spoken: "بَحر" };
-    const { pages, text } = open(await writePdf([sheet([op, { ...op, letters: [{ s: "伞", x: 100, w: 10 }], spoken: undefined }])], faces, about));
+    const { pages, text, drawings } = open(await writePdf([sheet([op, { ...op, letters: [{ s: "伞", x: 100, w: 10 }], spoken: undefined }])], faces, about));
     const [first, second] = pages[0] ?? [];
     expect(first?.letters.map((one) => [one.s, one.x, one.w])).toEqual([["ر", 100, 4], ["ح", 104, 6], ["\u064e", 110, 0], ["ب", 110, 5]]);
     // No moves between them: a gap would be read as the end of a word.
     expect(second?.letters).toEqual([{ s: "伞", x: 100, w: 10 }]);
+    // The word as it is read, with its mark behind the first letter. The second line needs none.
+    expect(drawings[0]?.match(/\/ActualText <\w+>/g)).toEqual(["/ActualText <feff0628064e062d0631>"]);
     expect(text).toContain("/Subtype /Image /Width 4 /Height 2");
   });
 
