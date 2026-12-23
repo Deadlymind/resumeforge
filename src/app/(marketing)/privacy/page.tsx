@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DesignNote } from "@/design/DesignSwitch";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -37,7 +38,7 @@ const sections: { title: string; body: string[] }[] = [
   },
   {
     title: "Cookies and tracking",
-    body: ["ResumeForge sets no cookies and loads no third-party scripts, trackers or embedded content."],
+    body: ["ResumeForge loads no third-party scripts, trackers or embedded content."],
   },
   {
     title: "Hosting",
@@ -70,6 +71,7 @@ export default function PrivacyPage() {
                 {p}
               </p>
             ))}
+            {s.title === "Cookies and tracking" ? <DesignNote className="mt-3 leading-relaxed text-muted-foreground" /> : null}
           </section>
         ))}
       </div>

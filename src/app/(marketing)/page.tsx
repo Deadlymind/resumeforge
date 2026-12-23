@@ -228,7 +228,7 @@ export default function HomePage() {
               Your resume contains your contact details and work history. ResumeForge saves it in your browser and creates the PDF on your device without sending your details to a server.
             </p>
             <ul className="mt-5 space-y-2 text-sm">
-              {["No account or email address", "No analytics, cookies or trackers", "No upload, ever"].map((line) => (
+              {["No account or email address", "No analytics or trackers", "No upload, ever"].map((line) => (
                 <li key={line} className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-brand" /> {line}
                 </li>

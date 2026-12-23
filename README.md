@@ -4,6 +4,10 @@
 
 A free resume and CV builder that runs entirely in the browser. There is no backend, database, authentication or paid API: resumes are written, laid out, saved and exported on the user's device.
 
+## Two designs
+
+Two designs of this app live at the same address: the classic one, which visitors see first, and the new one. The button in the header changes between them, and a cookie remembers the choice. This branch holds the classic design; the new one is in the branch [`new-design`](https://github.com/Deadlymind/resumeforge/tree/new-design). `.github/workflows/publish.yml` builds both and publishes them together, and `src/design/` explains how the change works.
+
 ## Features
 
 - **Editor**: personal details with an optional photo, summary, work experience, education, skills, projects, languages, certifications and any number of custom sections. Add, remove, hide and rename sections and entries, and reorder both by dragging or with the keyboard.
@@ -150,7 +154,7 @@ The resume fonts are bundled in `public/fonts/` so that the preview and the PDF 
 
 ## Privacy
 
-Nothing a user writes is sent anywhere. The app is static HTML, CSS and JavaScript. Resumes, including the photo, are stored in the browser's `localStorage` under the key `resumeforge:v1`, and exports are generated as local downloads. There are no accounts, cookies, analytics or third-party requests. Clearing the browser's site data deletes the resumes, so the JSON backup is the way to keep a copy or move to another device.
+Nothing a user writes is sent anywhere. The app is static HTML, CSS and JavaScript. Resumes, including the photo, are stored in the browser's `localStorage` under the key `resumeforge:v1`, and exports are generated as local downloads. There are no accounts, analytics or third-party requests, and the only cookie remembers which of the two designs was chosen. Clearing the browser's site data deletes the resumes, so the JSON backup is the way to keep a copy or move to another device.
 
 ## Limitations
 
