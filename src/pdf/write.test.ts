@@ -31,7 +31,8 @@ function open(bytes: Uint8Array) {
   expect(objects.length).toBe(Number(/\/Size (\d+)/.exec(text)?.[1]) - 1);
   const get = (id: string | undefined) => objects[Number(id) - 1] ?? "";
   const stream = (object: string) => {
-    const [head = "", body = ""] = object.split(/\nstream\n(.*)/s);
+    const at = object.indexOf("\nstream\n");
+    const [head, body] = [object.slice(0, at), object.slice(at + 8)];
     const data = Buffer.from(body.slice(0, Number(/\/Length (\d+)/.exec(head)?.[1])), "latin1");
     return head.includes("FlateDecode") ? inflateSync(data).toString("latin1") : data.toString("latin1");
   };

@@ -21,11 +21,24 @@ function Address({ text }: { text: string }) {
   ));
 }
 
+/** Where the last few words of a paragraph begin. They stay together, so that no line at its end holds only "for it". */
+function lastWords(text: string): number {
+  let count = 0;
+  for (const { index } of [...text.matchAll(/\S+/g)].reverse()) {
+    const length = text.length - index;
+    count += 1;
+    if (length > 18 || !index) return text.length;
+    if (length >= 12 && count > 1) return index;
+  }
+  return text.length;
+}
+
 /** The words of a part, with bold and italic ones and with whatever is marked on the paper. */
 function Words({ block, part }: { block: string; part: Part }) {
   const marks = useContext(MarksContext).get(markKey(block, part.id)) ?? [];
   if (part.address) return <Address text={part.text} />;
-  if (!marks.length && !part.runs && part.id !== "list") return part.text;
+  const last = part.id === "text" ? lastWords(part.text) : part.text.length;
+  if (!marks.length && !part.runs && part.id !== "list" && last === part.text.length) return part.text;
   const runs: (Inline & { from: number; to: number })[] = [];
   for (const run of part.runs ?? [{ text: part.text }]) {
     const from = runs.at(-1)?.to ?? 0;
@@ -33,7 +46,7 @@ function Words({ block, part }: { block: string; part: Part }) {
   }
   // A skill of two words is not divided between two lines, as long as there is another place to divide the list.
   const items = part.id === "list" ? Array.from(part.text.matchAll(/[^,،、]+[,،、]?/g), (match) => ({ from: match.index + (/^\s*/.exec(match[0])?.[0].length ?? 0), to: match.index + match[0].length })) : [];
-  const edges = [...new Set([0, part.text.length, ...items.flatMap(({ from, to }) => [from, to]), ...runs.flatMap(({ from, to }) => [from, to]), ...marks.flatMap(({ from, to }) => [from, to])])].filter((edge) => edge <= part.text.length).sort((a, b) => a - b);
+  const edges = [...new Set([0, last, part.text.length, ...items.flatMap(({ from, to }) => [from, to]), ...runs.flatMap(({ from, to }) => [from, to]), ...marks.flatMap(({ from, to }) => [from, to])])].filter((edge) => edge <= part.text.length).sort((a, b) => a - b);
   const piece = (from: number) => {
     const to = edges[edges.indexOf(from) + 1] as number;
     const run = runs.find((one) => one.from <= from && one.to >= to);
@@ -44,6 +57,13 @@ function Words({ block, part }: { block: string; part: Part }) {
     return <Fragment key={from}>{node}</Fragment>;
   };
   const starts = edges.slice(0, -1);
+  if (last < part.text.length)
+    return (
+      <>
+        {starts.filter((start) => start < last).map(piece)}
+        <span className="rf-item">{starts.filter((start) => start >= last).map(piece)}</span>
+      </>
+    );
   if (!items.length) return starts.map(piece);
   return items.map(({ from, to }, i) => (
     <Fragment key={from}>

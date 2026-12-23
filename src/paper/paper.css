@@ -137,6 +137,16 @@
   margin-block-start: 0.65em;
   font-size: 0.95em;
 }
+/* Across the page the addresses fill their lines evenly, not all in the first one. */
+:is(.rf-classic, .rf-minimal, .rf-banner) .rf-header .rf-contacts {
+  display: block;
+  text-wrap: balance;
+}
+:is(.rf-classic, .rf-minimal, .rf-banner) .rf-header .rf-contacts > div {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline-end: 1.5em;
+}
 .rf-photo {
   display: block;
   flex: none;
@@ -279,15 +289,10 @@
   font-style: italic;
   color: var(--rf-muted);
 }
-/* The addresses fill their lines evenly, not all in the first one. */
-.rf-classic .rf-contacts {
-  display: block;
+.rf-classic .rf-header .rf-contacts {
   margin-block-start: 0.45em;
-  text-wrap: balance;
 }
-.rf-classic .rf-contacts > div {
-  display: inline-block;
-  max-width: 100%;
+.rf-classic .rf-header .rf-contacts > div {
   margin-inline: 0.8em;
 }
 .rf-double {
@@ -434,7 +439,9 @@
 .rf-banner .rf-band .rf-contacts {
   color: var(--rf-on-muted);
 }
+/* As far down as the smaller ones at the side, which have a line above them: both begin on one line. */
 .rf-banner .rf-main .rf-heading {
+  padding-block-start: 0.32em;
   font-size: 1.24em;
 }
 .rf-banner .rf-side .rf-heading {
