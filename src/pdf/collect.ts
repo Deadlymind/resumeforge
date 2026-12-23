@@ -61,18 +61,19 @@ function faceOf(family: FontFamily, weight: number, italic: boolean): string {
 
 const baselines = new Map<string, number>();
 /** How far below the top of a line of text its letters stand, as this browser does it. */
-function baselineOf(style: CSSStyleDeclaration): number {
+function baselineOf(style: CSSStyleDeclaration, page: HTMLElement): number {
   const key = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const known = baselines.get(key);
   if (known !== undefined) return known;
   const probe = document.createElement("div");
-  probe.style.cssText = `position:fixed;left:-9999px;top:0;visibility:hidden;white-space:nowrap;line-height:normal;font-synthesis:none;font:${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  probe.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;font:${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const text = document.createElement("span");
   text.textContent = "x";
   const mark = document.createElement("span");
   mark.style.cssText = "display:inline-block;width:0;height:0";
   probe.append(text, mark);
-  document.body.append(probe);
+  // Inside the page, because the way letters are drawn there also rounds their heights.
+  page.append(probe);
   const range = document.createRange();
   range.selectNodeContents(text);
   const found = mark.getBoundingClientRect().bottom - range.getBoundingClientRect().top;
@@ -112,13 +113,12 @@ function walkPage(page: HTMLElement): { runs: (Run | BoxOp | { image: HTMLImageE
   };
 
   const text = (node: Text, element: Element, style: CSSStyleDeclaration) => {
-    if (!node.data.trim()) return;
     const cut = element.closest("[data-part]")?.getBoundingClientRect();
     const size = Number.parseFloat(style.fontSize);
     const names = style.fontFamily.split(",").map((name) => name.trim().replace(/^["']|["']$/g, ""));
     const family = families.get(names[0] as string) ?? (FONT_FAMILIES["source-sans"] as FontFamily);
     const weight = Number.parseInt(style.fontWeight, 10) || 400;
-    const baseline = baselineOf(style);
+    const baseline = baselineOf(style, page);
     const link = element.closest("a")?.href;
     let run: Run | null = null;
     let at = 0;
@@ -199,7 +199,8 @@ const files = new Map<string, Promise<ArrayBuffer>>();
 function load(address: string): Promise<ArrayBuffer> {
   let file = files.get(address);
   if (!file) {
-    file = fetch(address).then((answer) => {
+    // Both designs of the app may have a file of this name. This one is asked for by its own.
+    file = fetch(`${address}?look=new`, { credentials: "omit" }).then((answer) => {
       if (!answer.ok) throw new Error(`${address}: ${answer.status}`);
       return answer.arrayBuffer();
     });
@@ -248,10 +249,20 @@ function drawn(run: Run, letters: Run["letters"], text: string): TextOp["drawn"]
   return { x: left - pad, y: run.baseline * PT - above, w: width / scale, h: height / scale, width, height, rgba: picture };
 }
 
-function textOps(run: Run, face: readonly Sfnt[]): TextOp[] {
+/** Whether two runs are pieces of one line that follow each other without a gap. */
+function touch(a: Run | BoxOp | { image: HTMLImageElement } | undefined, b: Run | BoxOp | { image: HTMLImageElement } | undefined): boolean {
+  if (!a || !b || !("letters" in a) || !("letters" in b)) return false;
+  if (a.part !== b.part || Math.abs(a.baseline - b.baseline) > 1) return false;
+  const [from, to] = [a, b].map(({ letters }) => ({ left: Math.min(...letters.map((one) => one.left)), right: Math.max(...letters.map((one) => one.right)) })) as [{ left: number; right: number }, { left: number; right: number }];
+  return Math.min(Math.abs(to.left - from.right), Math.abs(from.left - to.right)) < 0.6;
+}
+
+/** `before` and `after`: the line goes on there, so a space at that end divides two words. */
+function textOps(run: Run, face: readonly Sfnt[], before: boolean, after: boolean): TextOp[] {
   const letters = [...run.letters];
-  while (letters.at(-1)?.s === " ") letters.pop();
-  while (letters[0]?.s === " ") letters.shift();
+  while (!after && letters.at(-1)?.s === " ") letters.pop();
+  while (!before && letters[0]?.s === " ") letters.shift();
+  if (!before && !after && letters.every((one) => one.s === " ")) return [];
   // Words of one kind belong together with the spaces between them.
   const groups: { known: boolean; letters: Run["letters"] }[] = [];
   letters.forEach((letter, i) => {
@@ -304,8 +315,8 @@ export async function collect(pages: readonly HTMLElement[], alt: string): Promi
   for (const { runs, width, height } of walked) {
     const ops: Op[] = [];
     let highest = 0;
-    for (const run of runs) {
-      if ("letters" in run) ops.push(...textOps({ ...run, part: run.part + offset }, faces.get(run.face) ?? []));
+    for (const [i, run] of runs.entries()) {
+      if ("letters" in run) ops.push(...textOps({ ...run, part: run.part + offset }, faces.get(run.face) ?? [], touch(runs[i - 1], run), touch(run, runs[i + 1])));
       else if ("image" in run) {
         const picture = await jpegOf(run.image);
         if (picture) ops.push({ ...run.box, ...picture, t: "picture", alt, part: run.part + offset });

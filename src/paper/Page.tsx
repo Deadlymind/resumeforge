@@ -1,8 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import { paletteFor } from "@/resume/color";
-import { DESIGNS, type Geometry } from "@/resume/designs";
+import { type Column, DESIGNS, type Geometry } from "@/resume/designs";
 import { facesFor, type FontFamily } from "@/resume/fonts";
-import type { Block } from "@/resume/outline";
+import { type Block, pageNumber } from "@/resume/outline";
 import type { Resume } from "@/resume/types";
 import { voiceOf } from "@/resume/voice";
 import { BlockView } from "./Blocks";
@@ -48,6 +48,10 @@ interface PageProps {
   /** The place of each block in the file. It becomes `--b`, so that a page can fade block by block. */
   order?: ReadonlyMap<string, number>;
   number?: number;
+  /** All pages of the document. From two on each one says which it is. */
+  count?: number;
+  /** The page is part of a picture: nothing in it is read out. */
+  picture?: boolean;
   style?: CSSProperties;
   children?: ReactNode;
 }
@@ -55,11 +59,12 @@ interface PageProps {
 const isCurrent = (block: Block, current?: string): boolean => Boolean(current) && (block.source.item === current || (block.role === "heading" && block.source.section === current) || block.key === current);
 
 /** One sheet of paper with its blocks. It always has the size of the page; whoever shows it may scale it. */
-export function Page({ resume, geometry, band, columns, current, order, number = 1, style, children }: PageProps) {
+export function Page({ resume, geometry, band, columns, current, order, number = 1, count = 1, picture, style, children }: PageProps) {
   const design = DESIGNS[resume.settings.template];
   const shape = resume.settings.photoShape;
   const { em } = geometry;
   const { language, dir } = voiceOf(resume);
+  const main = geometry.columns.find((column) => column.key === "main") as Column;
   const place = (key: string) => (order ? ({ "--b": order.get(key) } as CSSProperties) : undefined);
   return (
     <div
@@ -68,6 +73,7 @@ export function Page({ resume, geometry, band, columns, current, order, number =
       lang={language}
       dir={dir}
       data-rf-page={number}
+      aria-hidden={picture}
       style={{ ...paperStyle(resume, geometry), width: units(geometry.width), height: units(geometry.height), ...style }}
     >
       {geometry.tinted > 0 && <div className="rf-tint" style={{ width: units(geometry.tinted) }} />}
@@ -105,6 +111,12 @@ export function Page({ resume, geometry, band, columns, current, order, number =
           </div>
         ))}
       </div>
+      {count > 1 && resume.settings.pageNumbers && (
+        <div className="rf-foot" data-tag="Artifact" style={{ insetInlineStart: units(main.start), width: units(main.width), height: units(geometry.bottom) }}>
+          <span>{number > 1 ? resume.basics.name.trim() : ""}</span>
+          <span>{pageNumber(number, count)}</span>
+        </div>
+      )}
       {children}
     </div>
   );

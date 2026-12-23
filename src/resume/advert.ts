@@ -225,11 +225,11 @@ export function termsOf(advert: string, most = 24): { text: string; count: numbe
         .find(({ one, at }) => at && (one !== one.toUpperCase() || one.length > 5 || line.text.slice(at.from, at.to) === one));
       if (!name?.at) continue;
       count++;
-      shown ||= name.one;
+      // As the advert writes it: that is what somebody searches the resumes for.
+      shown ||= line.text.slice(name.at.from, name.at.to);
       score = Math.max(score, (common ? 1.2 : 4) + (line.wanted ? 1 : 0));
       for (const token of line.tokens) if (token.from >= name.at.from && token.to <= name.at.to) covered.add(stem(token.text));
     }
-    // The name the advert uses: that is what somebody searches the resumes for.
     if (count) add(shown, score + Math.min(count, 4) * 0.4, count, idOf(names[0] as string));
   }
 

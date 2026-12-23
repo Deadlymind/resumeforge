@@ -1,10 +1,37 @@
 import { NEW_SETTINGS, NO_JOB, newId, newItem, newSection } from "./defaults";
-import type { Item, Resume, Section, SectionKind, Settings } from "./types";
+import type { Item, Job, Letter, Resume, Section, SectionKind, Settings } from "./types";
 
 /** Fields of the sample that are words, and so follow the language of the page. Names of people, places and employers stay. */
 const WORDS: Partial<Record<SectionKind, readonly (keyof Item)[]>> = {
   languages: ["title", "subtitle"],
   projects: ["title", "text"],
+};
+
+/** The advert the example answers. The first line is the job, the rest is a list below its heading. */
+export const ADVERT = ["Night shift lead for the lost property counter", "What you bring:", "Customer service", "Inventory databases", "Staff rotas", "Data protection", "Budget planning", "Forklift licence"] as const;
+
+const JOB: Job = {
+  ...NO_JOB,
+  builtIn: ["role", "advert"],
+  company: "Lantern Street Station",
+  role: ADVERT[0],
+  advert: ADVERT.map((line, i) => (i > 1 ? `- ${line}` : line)).join("\n"),
+};
+
+/** The day the letter of the example was written. */
+export const SAMPLE_DAY = new Date(2026, 4, 4);
+const LETTER: Letter = {
+  builtIn: ["date", "subject", "greeting", "text", "closing"],
+  recipient: "Lantern Street Station\nLost Property Counter\nLeeds",
+  date: "4 May 2026",
+  subject: ADVERT[0],
+  greeting: "Dear hiring team,",
+  text: [
+    "Your advert asks for somebody who stays friendly at three in the morning. I have done that for eleven years: in a theatre cloakroom, on the ferries, and now on a night railway.",
+    "The register I built finds an umbrella in four seconds, and six in ten things go home with the person who lost them. I would like to try the same at your counter.",
+    "I could start in June, and I will bring my own torch.",
+  ].join("\n"),
+  closing: "Kind regards,",
 };
 
 /** A filled-in resume of somebody who does not exist. */
@@ -29,7 +56,7 @@ export function sampleResume(settings: Partial<Settings> = {}): Resume {
       newSection("summary", {
         items: [
           newItem({
-            text: "Eleven years of giving people back what they left on trains. I run the lost property office of a night railway: 41,000 items a year, seven colleagues and one very full basement. I like clear labels, short queues and owners who recognise their own umbrella.",
+            text: "Eleven years of giving people back what they left on trains. I run the lost property office of a night railway: 41,000 items a year, seven colleagues and one very full basement.",
           }),
         ],
       }),
@@ -90,12 +117,13 @@ export function sampleResume(settings: Partial<Settings> = {}): Resume {
         items: [newItem({ title: "English", subtitle: "Native" }), newItem({ title: "French", subtitle: "Professional (C1)" }), newItem({ title: "Spanish", subtitle: "Conversational (B1)" })],
       }),
       newSection("certifications", {
-        items: [newItem({ title: "First Aid at Work", subtitle: "Ridings Training", end: "2024-03" }), newItem({ title: "Data Protection Officer", subtitle: "Ridings Training", end: "2021-10" })],
+        items: [newItem({ title: "First Aid at Work", subtitle: "Ridings Training", end: "2024-03" })],
       }),
     ],
     settings: { ...NEW_SETTINGS, ...settings },
-    job: NO_JOB,
-    letter: null,
+    job: JOB,
+    letter: LETTER,
+    quiet: [],
   };
   for (const section of sample.sections) for (const item of section.items) item.builtIn = [...(WORDS[section.kind] ?? ["title", "text"])];
   return sample;

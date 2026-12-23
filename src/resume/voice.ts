@@ -20,7 +20,8 @@ const SCRIPTS: readonly { letters: RegExp; language: (text: string) => string }[
 
 export function voiceOf(resume: Resume): Voice {
   // Titles that nobody has changed follow the page, so they say nothing about the writer.
-  const text = allText(resume).replace(/\S+[@/]\S+/g, "");
+  // Addresses are in Latin letters everywhere.
+  const text = allText(resume).replace(/\S+[@/.]\S+/g, "");
   const letters = text.match(/\p{L}/gu)?.length ?? 0;
   for (const { letters: script, language } of SCRIPTS) {
     // Names of employers stay in Latin letters, so a third of the text is enough.

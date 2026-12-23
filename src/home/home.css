@@ -287,40 +287,64 @@
 .reader {
   display: grid;
   grid-template-columns: minmax(0, 384px) minmax(0, 5fr) minmax(0, 4fr);
-  gap: 36px 52px;
+  grid-template-areas:
+    "say sheet text"
+    "turn sheet text"
+    "found sheet text";
+  grid-template-rows: auto auto 1fr;
+  gap: 26px 52px;
   align-items: start;
   padding-block: clamp(64px, 9vw, 136px);
+}
+.reader-say {
+  grid-area: say;
 }
 .reader-say > p {
   margin-top: 20px;
 }
-.reader-slide {
-  margin-block: 26px 22px;
+.reader-turn {
+  grid-area: turn;
+  display: grid;
+  gap: 18px;
+}
+.reader-sheet {
+  grid-area: sheet;
 }
 .reader-sheet [data-bk] {
   opacity: clamp(0.07, var(--b) - var(--at) + 1, 1);
   transition: opacity 0.18s ease-out;
 }
 .reader-text {
-  max-height: min(860px, 100vh);
-  margin: 0;
+  grid-area: text;
+  position: relative;
+  align-self: stretch;
+}
+/* Upside down for the browser: that way a longer text keeps its end in sight. */
+.reader-roll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.reader-roll > ol {
+  margin: 0 0 auto;
   padding: 0;
-  overflow: hidden;
   list-style: none;
-  font: 400 0.98rem/1.42 var(--text);
+  font: 400 1rem/1.42 var(--text);
 }
-.reader-text li {
+.reader-roll li {
   padding-block: 1px;
-  opacity: clamp(0, var(--at) - var(--b), 1);
   overflow-wrap: anywhere;
-  transition: opacity 0.18s ease-out;
 }
-.reader-text .is-heading {
+.reader-roll .is-heading {
   padding-top: 9px;
   font-weight: 600;
 }
 .found {
-  margin: 28px 0 0;
+  grid-area: found;
+  margin: 2px 0 0;
 }
 .found > div {
   display: grid;
@@ -341,18 +365,32 @@
 @media (max-width: 1220px) {
   .reader {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-  .reader-say {
-    grid-column: 1 / -1;
+    grid-template-areas:
+      "say say"
+      "turn turn"
+      "sheet text"
+      "found found";
+    grid-template-rows: none;
   }
 }
 @media (max-width: 620px) {
+  /* The slider stands between the page and the text, next to what it changes. */
   .reader {
     grid-template-columns: minmax(0, 1fr);
-    gap: 26px;
+    grid-template-areas:
+      "say"
+      "sheet"
+      "turn"
+      "text"
+      "found";
+    gap: 22px;
   }
   .reader-text {
-    max-height: none;
+    height: 300px;
+    border-block: 1px solid var(--line);
+  }
+  .reader-roll {
+    padding-block: 10px;
   }
 }
 

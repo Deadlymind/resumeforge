@@ -216,7 +216,7 @@ export function subset(font: Sfnt, used: Iterable<number>, keep: readonly string
     outlines.set(piece, at);
     at += (piece.length + 3) & ~3;
   }
-  const newHead = head.slice();
+  const newHead = new Uint8Array(head);
   view(newHead).setInt16(50, 1);
   const tables = new Map<string, Uint8Array>();
   for (const name of keep) {

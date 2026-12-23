@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { SITE } from "@/lib/site";
 
-export function Footer() {
+export function Footer({ className = "site-foot" }: { className?: string }) {
   return (
-    <footer className="site-foot">
+    <footer className={className}>
       <div className="wrap">
         <p>Your resume never leaves your device.</p>
         <nav aria-label="Footer">

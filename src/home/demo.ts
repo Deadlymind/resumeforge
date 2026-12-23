@@ -1,5 +1,6 @@
 import { t } from "@/i18n";
 import { type Geometry, geometryFor } from "@/resume/designs";
+import { type Marks, marksOf } from "@/paper/marks";
 import { type Look, lookAt } from "@/resume/look";
 import { type Outline, outlineOf } from "@/resume/outline";
 import { presentResume } from "@/resume/presentation";
@@ -14,6 +15,8 @@ export interface Demo {
   outline: Outline;
   geometry: Geometry;
   look: Look;
+  /** The words that are read, for the paper. */
+  seen: Marks;
 }
 const made = new Map<string, Demo>();
 
@@ -24,7 +27,8 @@ export function demo(language: string, template: TemplateId, first?: SectionKind
   if (!found) {
     const resume = presentResume(demoResume({ template, accent }, first));
     const outline = outlineOf(resume);
-    found = { resume, outline, geometry: geometryFor(resume, outline.side.length > 0), look: lookAt(outline, template) };
+    const look = lookAt(outline, template);
+    found = { resume, outline, geometry: geometryFor(resume, outline.side.length > 0), look, seen: marksOf(look.words, "seen") };
     made.set(key, found);
   }
   return found;

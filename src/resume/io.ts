@@ -36,9 +36,13 @@ function seedFields(o: Loose, local: boolean): string[] | undefined {
   return o.builtIn.slice(0, 40).filter((k): k is string => typeof k === "string");
 }
 
+/** What this browser stored keeps its ids, so that hidden notes stay hidden. What comes from a file gets new ones. */
+const keptId = (o: Loose, local: boolean): string => (local && typeof o.id === "string" && o.id.length <= 80 && o.id) || newId();
+
 function cleanItem(v: unknown, local: boolean): Item {
   const o = isObj(v) ? v : {};
   return newItem({
+    id: keptId(o, local),
     builtIn: seedFields(o, local),
     hidden: bool(o.hidden),
     title: str(o.title, 300),
@@ -57,6 +61,7 @@ function cleanSection(v: unknown, local: boolean): Section | null {
   const kind = (typeof v.kind === "string" && Object.prototype.hasOwnProperty.call(KIND_META, v.kind) ? v.kind : "custom") as SectionKind;
   const items = arr(v.items).map((item) => cleanItem(item, local));
   return newSection(kind, {
+    id: keptId(v, local),
     title: str(v.title, 120) || KIND_META[kind].label,
     builtIn: str(v.title) ? seedFields(v, local) : ["title"],
     hidden: bool(v.hidden),
@@ -82,13 +87,14 @@ function cleanSettings(v: unknown): Settings {
     dateFormat: pick(o.dateFormat, DATE_FORMATS, d.dateFormat),
     showPhoto: bool(o.showPhoto, d.showPhoto),
     photoShape: pick(o.photoShape, ["circle", "rounded", "square"] as const, d.photoShape),
+    pageNumbers: bool(o.pageNumbers, d.pageNumbers),
   };
 }
 
-function cleanJob(v: unknown): Job {
+function cleanJob(v: unknown, local: boolean): Job {
   if (!isObj(v)) return NO_JOB;
   const terms = (list: unknown) => arr(list).map((term) => str(term, 100)).filter(Boolean);
-  return { company: str(v.company, 200), role: str(v.role, 200), advert: str(v.advert, 40_000), ignored: terms(v.ignored), added: terms(v.added) };
+  return { builtIn: seedFields(v, local), company: str(v.company, 200), role: str(v.role, 200), advert: str(v.advert, 40_000), ignored: terms(v.ignored), added: terms(v.added) };
 }
 
 const cleanLetter = (v: Loose, local: boolean): Letter =>
@@ -108,7 +114,7 @@ export function cleanResume(v: unknown, fallbackName = "Imported resume", local 
     website: str(b.website, 300),
     links: arr(b.links, 20)
       .filter(isObj)
-      .map((l) => ({ id: newId(), label: str(l.label, 80), url: str(l.url, 500) })),
+      .map((l) => ({ id: keptId(l, local), label: str(l.label, 80), url: str(l.url, 500) })),
     photo: cleanPhoto(b.photo),
   };
   const sections = arr(o.sections, 60)
@@ -122,8 +128,10 @@ export function cleanResume(v: unknown, fallbackName = "Imported resume", local 
     basics,
     sections,
     settings: cleanSettings(o.settings),
-    job: cleanJob(o.job),
+    job: cleanJob(o.job, local),
     letter: isObj(o.letter) ? cleanLetter(o.letter, local) : null,
+    // They name entries by their ids, which are new in an imported resume.
+    quiet: local ? arr(o.quiet, 500).map((id) => str(id, 300)).filter(Boolean) : [],
   };
 }
 
@@ -237,14 +245,12 @@ function parse(json: string): Resume[] {
   throw new Error(t("That file is not a ResumeForge or JSON Resume file."));
 }
 
-export function exportResumeJson(resume: Resume): string {
-  return JSON.stringify(
-    { app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), resume },
-    // Backups contain the displayed text, never internal draft provenance.
-    (key, value) => key === "builtIn" ? undefined : value,
-    2,
-  );
-}
+// Backups contain the displayed text, never internal draft provenance.
+const backup = (content: { resume: Resume } | { resumes: readonly Resume[] }): string =>
+  JSON.stringify({ app: FILE_MARKER, version: FILE_VERSION, exportedAt: new Date().toISOString(), ...content }, (key, value) => (key === "builtIn" ? undefined : value), 2);
+
+export const exportResumeJson = (resume: Resume): string => backup({ resume });
+export const exportAll = (resumes: readonly Resume[]): string => backup({ resumes });
 
 /** The letter as plain text, for a mail or a form. */
 export function letterText(resume: Resume): string {

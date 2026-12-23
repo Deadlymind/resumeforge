@@ -196,10 +196,11 @@ export const DEFAULT_SETTINGS: Settings = {
   dateFormat: "MMM YYYY",
   showPhoto: true,
   photoShape: "circle",
+  pageNumbers: false,
 };
 
 /** The look of a new resume. */
-export const NEW_SETTINGS: Settings = { ...DEFAULT_SETTINGS, accent: "#7a1f3d", fontPair: "source" };
+export const NEW_SETTINGS: Settings = { ...DEFAULT_SETTINGS, accent: "#7a1f3d", fontPair: "source", lineHeight: 1.35, pageNumbers: true };
 
 export const NO_JOB: Job = { company: "", role: "", advert: "", ignored: [], added: [] };
 
@@ -251,5 +252,6 @@ export function blankResume(name = "Untitled resume"): Resume {
     settings: { ...NEW_SETTINGS },
     job: NO_JOB,
     letter: null,
+    quiet: [],
   };
 }

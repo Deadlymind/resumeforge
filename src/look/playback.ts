@@ -1,6 +1,6 @@
 "use client";
 
-import { type PointerEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type PointerEvent, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type Look, SECONDS, WORDS_PER_SECOND } from "@/resume/look";
 
 interface Point {
@@ -26,8 +26,6 @@ function pointsOn(page: HTMLElement): Point[] {
 const mix = (a: number, b: number, share: number) => a + (b - a) * share;
 
 export interface Playback {
-  /** For the element around the page and everything else that shows the time. */
-  root: React.RefObject<HTMLDivElement | null>;
   playing: boolean;
   /** The time after the last pause or jump. While it plays, the time only stands in the page itself. */
   seconds: number;
@@ -38,11 +36,11 @@ export interface Playback {
 }
 
 /**
- * Moves the spot of attention over a page. It writes the number of words read so far to `--n` and the
- * place of the spot to `--x` and `--y`; the stylesheet does the rest, so nothing is rendered again.
+ * Moves the spot of attention over a page. `root` is around the page and everything else that shows the
+ * time. The number of words read so far goes to `--n` and the place of the spot to `--x` and `--y`; the
+ * stylesheet does the rest, so nothing is rendered again.
  */
-export function usePlayback(look: Look, rest: number): Playback {
-  const root = useRef<HTMLDivElement>(null);
+export function usePlayback(root: RefObject<HTMLElement | null>, look: Look, rest: number): Playback {
   const [playing, setPlaying] = useState(false);
   const [seconds, setSeconds] = useState(rest);
   const time = useRef(rest);
@@ -76,7 +74,7 @@ export function usePlayback(look: Look, rest: number): Playback {
       slider.value = String(time.current);
       slider.style.setProperty("--part", `${(time.current / SECONDS) * 100}%`);
     }
-  }, []);
+  }, [root]);
 
   /** Runs while the time does, and until the spot has arrived. */
   const run = useCallback(() => {
@@ -115,7 +113,7 @@ export function usePlayback(look: Look, rest: number): Playback {
     points.current = pointsOn(page);
     if (!spot.current) spot.current = target();
     run();
-  }, [run, target]);
+  }, [root, run, target]);
 
   useLayoutEffect(measure, [measure, look]);
   useEffect(() => {
@@ -168,7 +166,6 @@ export function usePlayback(look: Look, rest: number): Playback {
   };
 
   return {
-    root,
     playing,
     seconds,
     toggle,

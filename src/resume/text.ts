@@ -93,6 +93,13 @@ export function formatDate(raw: string, format: DateFormat): string {
   return `${format === "MMM YYYY" ? name.slice(0, 3) : name} ${d.year}`;
 }
 
+/** A day the way a letter has it: "4 May 2026", or "May 4, 2026" for somebody in the United States. */
+export function longDate(day: Date): string {
+  const own = locale();
+  const region = own === "en" ? (/^en-/.test(globalThis.navigator?.language ?? "") ? navigator.language : "en-GB") : own;
+  return new Intl.DateTimeFormat(region, { calendar: "gregory", dateStyle: "long" }).format(day);
+}
+
 /** "Mar 2021 – Present", "2019 – 2022", or a single date. */
 export function formatRange(item: Pick<Item, "start" | "end" | "current">, format: DateFormat): string {
   const start = formatDate(item.start, format);

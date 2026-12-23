@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DesignNote } from "@/design/DesignSwitch";
 import { SITE } from "@/lib/site";
 import { Footer } from "@/shell/Footer";
 import { Header } from "@/shell/Header";
@@ -23,6 +24,7 @@ export default function PrivacyPage() {
             <dt>What this browser keeps</dt>
             <dd>
               <p>Your resumes with their photos, cover letters and job adverts, and the language and the light or dark colours you chose.</p>
+              <p>The classic design of ResumeForge keeps its own resumes in the same place. This design copies what is new there and leaves the originals as they are.</p>
               <p>They are in the storage of this browser on this device. Anyone who uses the same browser profile can open them, so do not leave them on a computer you share.</p>
             </dd>
           </div>
@@ -42,7 +44,8 @@ export default function PrivacyPage() {
           <div>
             <dt>Cookies and tracking</dt>
             <dd>
-              <p>ResumeForge sets no cookies and loads no third-party scripts, trackers or embedded content.</p>
+              <DesignNote />
+              <p>ResumeForge loads no third-party scripts, trackers or embedded content.</p>
             </dd>
           </div>
           <div id="clear">

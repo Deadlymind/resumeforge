@@ -18,8 +18,8 @@ export interface Note {
   text: string;
   /** The words it is about. */
   mark?: Place;
-  /** What the button does that comes with it. */
-  action?: { label: string; recipe: (resume: Resume) => Resume };
+  /** What the button does that comes with it: a change, or a design tight enough for so many pages. */
+  action?: { label: string; recipe: (resume: Resume) => Resume } | { label: string; fit: 1 | 2 };
 }
 
 /** Words that a point can start with and that are no verbs. */
@@ -27,7 +27,8 @@ const NO_VERB = new Set(
   "responsible responsibility responsibilities duties duty tasks task role roles in on at for with as from during while the a an my i we our various several many multiple daily weekly monthly general main key successful successfully excellent strong good great extensive experience experienced knowledge participation member part assistance daily overall also all accountable tasked".split(" "),
 );
 const NOUN = /(tion|sion|ment|ness|ance|ence|ity|ship|management)$/;
-const VERB = new Set("question position function transition auction commission document implement complement supplement experiment comment augment balance finance advance enhance influence reference evidence partner experience envision mention station caution ration petition condition partition provision vision".split(" ").filter((word) => word !== "experience"));
+/** Words with such an ending that are verbs as well. */
+const VERB = new Set("question position function transition auction commission document implement complement supplement experiment comment augment balance finance advance enhance influence reference evidence envision mention station caution ration petition condition partition provision".split(" "));
 
 /** The first word of a point when it is surely not a verb, or null. Only for English. */
 export function weakStart(text: string): { word: string; from: number; to: number } | null {
@@ -93,16 +94,18 @@ export function lineToTop(text: string, line: number): string {
 export function notesOf(resume: Resume, outline: Outline): Note[] {
   const blocks = blocksOf(outline);
   const out: Note[] = [];
-  const header = blocks.find((block) => block.role === "header" || block.role === "contacts")?.key ?? "";
+  const header = (blocks.find((block) => block.role === "header" || block.role === "contacts") ?? blocks[0])?.key ?? "";
   const contacts = blocks.find((block) => block.role === "contacts")?.key ?? header;
   const { name, email, phone } = resume.basics;
-  if (!name.trim()) out.push({ id: "name", block: header, source: {}, field: "name", text: t("Your name is missing.") });
-  if (!email.trim()) out.push({ id: "email", block: contacts, source: {}, field: "email", text: t("No email address yet, so nobody can answer you.") });
-  else if (!hrefFor(email, "email")) out.push({ id: "email", block: contacts, source: {}, field: "email", text: t("This email address looks incomplete.") });
-  if (!phone.trim()) out.push({ id: "phone", block: contacts, source: {}, field: "phone", text: t("No phone number. Many recruiters call first.") });
+  // Somebody who has just begun knows that the rest is still missing.
+  const begun = blocks.some((block) => block.source.section);
+  if (!name.trim() && begun) out.push({ id: "name", block: header, source: {}, field: "name", text: t("Your name is missing.") });
+  if (!email.trim() && begun) out.push({ id: "email", block: contacts, source: {}, field: "email", text: t("No email address yet, so nobody can answer you.") });
+  else if (email.trim() && !hrefFor(email, "email")) out.push({ id: "email", block: contacts, source: {}, field: "email", text: t("This email address looks incomplete.") });
+  if (!phone.trim() && begun) out.push({ id: "phone", block: contacts, source: {}, field: "phone", text: t("No phone number. Many recruiters call first.") });
 
   const all = blocks.map(textOf).join("\n");
-  const english = locale() === "en" ? languageOf(all) !== "" ? languageOf(all) === "en" : true : languageOf(all) === "en";
+  const english = (languageOf(all) || locale()) === "en";
   for (const section of resume.sections) {
     if (section.hidden) continue;
     const mine = blocks.filter((block) => block.source.section === section.id);
@@ -115,6 +118,22 @@ export function notesOf(resume: Resume, outline: Outline): Note[] {
     for (const item of section.items) if (!item.hidden) out.push(...entryNotes(section, item, mine, english));
   }
   return out;
+}
+
+/** A few lines alone on the last page, or more pages than people read. `share` says how much of the last page is used. */
+export function lengthNote(pages: number, share: number, first: Block | undefined): Note | null {
+  if (pages < 2 || !first) return null;
+  const few = share < 0.2;
+  if (!few && pages === 2) return null;
+  const goal = pages === 2 ? 1 : 2;
+  return {
+    id: `length/${pages}${few ? "/few" : ""}`,
+    block: first.key,
+    source: first.source,
+    text: few ? t("Only a few lines stand on this page.") : t("Most resumes read best at one or two pages."),
+    // From four pages to two is more than a tighter design can do.
+    action: pages > 3 ? undefined : { label: goal === 1 ? t("Fit to one page") : t("Fit to two pages"), fit: goal },
+  };
 }
 
 /** Sections that are switched on and hold nothing. They are not printed, and nothing on the paper says so. */

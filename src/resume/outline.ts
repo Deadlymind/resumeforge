@@ -221,6 +221,9 @@ export function rowsOf(block: Block, resume: Resume): string[] {
   }
 }
 
+/** What stands at the foot of a page: "2 of 3". */
+export const pageNumber = (number: number, count: number): string => t("{page} of {total}", { page: number, total: count });
+
 const segmenters = new Map<string, Intl.Segmenter>();
 /** Where the words of a text begin and end. Japanese and Chinese have no spaces between them. */
 export function wordsIn(text: string): { from: number; to: number }[] {

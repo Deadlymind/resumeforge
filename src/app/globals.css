@@ -26,7 +26,8 @@
   --sheet: #ffffff;
   --sheet-ink: #1e1c1d;
   --sheet-shadow: 0 1px 2px rgb(30 28 29 / 0.16), 0 14px 38px -12px rgb(30 28 29 / 0.24);
-  --veil: rgb(246 246 244 / 0.76);
+  /* Darker than the paper, so that the spot of attention looks lit. */
+  --veil: rgb(196 187 186 / 0.62);
 
   --display: var(--font-serif), "RF Source Serif", Georgia, serif;
   --text: var(--font-sans), "RF Source Sans", system-ui, sans-serif;
@@ -168,6 +169,15 @@ button:disabled {
 }
 svg {
   flex: none;
+}
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  padding: 0;
 }
 
 .visually-hidden {
@@ -350,18 +360,30 @@ svg {
   height: 40px;
   border-radius: 2px;
 }
-.site-tools .site-menu {
+.menu-button {
   display: none;
 }
+.menu.page-menu {
+  top: 58px;
+  inset-inline-end: 8px;
+}
+.page-menu > a[aria-current="page"] {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+[dir="rtl"] .page-menu > a[aria-current="page"] {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+/* On a phone the pages and the button for the other design are in a menu. */
 @media (max-width: 720px) {
   .site-head > .wrap {
     gap: 10px;
     min-height: 60px;
   }
-  .site-nav {
+  .site-nav,
+  .site-head .site-tools .ld-design {
     display: none;
   }
-  .site-tools .site-menu {
+  .site-tools .menu-button {
     display: inline-grid;
   }
 }
@@ -394,10 +416,15 @@ svg {
     height: 30px;
   }
 }
-@media (max-width: 350px) {
-  .brand {
-    font-size: 0;
-    gap: 0;
+/* The sign says it alone where the name has no room. */
+@media (max-width: 349px) {
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 .site-foot {
@@ -655,7 +682,7 @@ select.control {
   color: var(--ink);
   box-shadow: 0 14px 34px -6px rgb(20 12 15 / 0.32);
 }
-.menu > :is(button, a) {
+.menu :is(button, a) {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -670,17 +697,17 @@ select.control {
   text-align: start;
   text-decoration: none;
 }
-.menu > :is(button, a) svg {
+.menu :is(button, a) svg {
   color: var(--muted);
 }
-.menu > :is(button, a):is(:hover, :focus-visible):not(:disabled) {
+.menu :is(button, a):is(:hover, :focus-visible):not(:disabled) {
   background: var(--tint);
 }
-.menu > :is(button, a):focus-visible {
+.menu :is(button, a):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-.menu > :disabled {
+.menu :disabled {
   color: var(--muted);
 }
 .menu-text {
@@ -693,12 +720,12 @@ select.control {
   font-size: 0.92rem;
   color: var(--muted);
 }
-.menu > [aria-checked="true"],
+.menu [aria-checked="true"],
 .menu > [aria-current="page"] {
   font-weight: 600;
 }
-.menu > .danger,
-.menu > .danger svg {
+.menu > .danger:not(:disabled),
+.menu > .danger:not(:disabled) svg {
   color: var(--bad);
 }
 .menu > hr {
@@ -707,7 +734,7 @@ select.control {
   border-top: 1px solid var(--line);
 }
 @media (pointer: coarse) {
-  .menu > :is(button, a) {
+  .menu :is(button, a) {
     min-height: 46px;
   }
 }

@@ -8,7 +8,8 @@ import { forPdf, readSfnt, type Sfnt, subset, writeSfnt } from "./sfnt";
 
 export type Rgb = readonly [red: number, green: number, blue: number];
 /** What a line is, for screen readers and other software. */
-export type Tag = "H1" | "H2" | "H3" | "P" | "LI" | "Figure";
+/** "Artifact" is text that belongs to the page and not to the document, such as a page number. */
+export type Tag = "H1" | "H2" | "H3" | "P" | "LI" | "Figure" | "Artifact";
 
 /** One or more characters that belong together, and the place of their left edge. */
 export interface Letter {
@@ -356,8 +357,8 @@ export async function writePdf(sheets: readonly Sheet[], faces: Faces, about: Ab
       }
       if (!op.letters.length) continue;
 
-      const node = nodeFor(op.tag, op.part);
-      if (op.url) {
+      const node = op.tag === "Artifact" ? null : nodeFor(op.tag, op.part);
+      if (node && op.url) {
         // A link is a node of its own, with its words and the area that can be clicked.
         const own = book.reserve();
         const place = owners.push(`${own} 0 R`) - 1;
@@ -369,13 +370,13 @@ export async function writePdf(sheets: readonly Sheet[], faces: Faces, about: Ab
         const mark = marks.push(own) - 1;
         book.put(own, `<< /Type /StructElem /S /Link /P ${node.id} 0 R /Pg ${pageId} 0 R /K [<< /Type /MCR /Pg ${pageId} 0 R /MCID ${mark} >> << /Type /OBJR /Obj ${note} 0 R /Pg ${pageId} 0 R >>] >>`);
         node.kids.push(`${own} 0 R`);
-      } else {
+      } else if (node) {
         const mark = marks.push(node.id) - 1;
         node.kids.push(`<< /Type /MCR /Pg ${pageId} 0 R /MCID ${mark} >>`);
       }
       const mark = marks.length - 1;
       const spoken = op.spoken ? ` /ActualText ${literal(op.spoken)}` : "";
-      const out: string[] = [`/${op.url ? "Link" : op.tag === "LI" ? "LBody" : op.tag} << /MCID ${mark}${spoken} >> BDC`];
+      const out: string[] = [node ? `/${op.url ? "Link" : op.tag === "LI" ? "LBody" : op.tag} << /MCID ${mark}${spoken} >> BDC` : "/Artifact << /Type /Pagination >> BDC"];
 
       if (op.drawn) {
         const { width, height, rgba, x, y, w, h } = op.drawn;

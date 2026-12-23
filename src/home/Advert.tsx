@@ -12,8 +12,6 @@ import type { Resume } from "@/resume/types";
 import { useLocale } from "@/use-locale";
 import { demo } from "./demo";
 
-const LINES = ["Night shift lead for the lost property counter", "What you bring:", "Customer service", "Inventory databases", "Staff rotas", "Data protection", "Budget planning", "Forklift licence"] as const;
-
 const skillsOf = (resume: Resume) => resume.sections.find((section) => section.kind === "skills");
 
 /** The advert check at work on the sample: every line can be changed, and what is missing can be added. */
@@ -21,8 +19,7 @@ export function Advert() {
   const language = useLocale();
   const [own, setOwn] = useState<string | null>(null);
   const [added, setAdded] = useState<string[]>([]);
-  const example = LINES.map((line, i) => (i > 1 ? `- ${t(line)}` : t(line))).join("\n");
-  const advert = own ?? example;
+  const advert = own ?? demo(language, "classic").resume.job.advert;
   const { terms, where } = useMemo(() => {
     let { resume } = demo(language, "classic");
     const skills = skillsOf(resume);
@@ -39,7 +36,7 @@ export function Advert() {
     <section className="advert">
       <div className="wrap">
         <div className="advert-say">
-          <h2>Says who? Says the advert</h2>
+          <h2>Answer the advert in its own words</h2>
           <p>Paste a job advert and see which of its words your resume already has, where they stand, and which are missing. Add only what is true.</p>
         </div>
         <div className="advert-paper own-type">

@@ -2,12 +2,13 @@
 // things that such software looks for. The rules are the simple ones that all of them share.
 import { locale, t } from "../i18n";
 import { KIND_META, SECTION_KINDS } from "./defaults";
-import { type Block, blocksOf, type Outline, rowsOf } from "./outline";
+import { type Block, blocksOf, type Outline, pageNumber, rowsOf } from "./outline";
 import { parseDate } from "./text";
 import type { Resume } from "./types";
 
 export interface Row {
   text: string;
+  /** Empty for the line at the foot of a page. */
   block: string;
   heading: boolean;
 }
@@ -16,14 +17,18 @@ export interface Row {
 export function fileRows(outline: Outline, resume: Resume, pages?: readonly (readonly string[])[]): Row[][] {
   const blocks = new Map(blocksOf(outline).map((block) => [block.key, block]));
   const order = pages ?? [[...blocks.keys()]];
-  return order.map((keys) =>
-    [...new Set(keys)].flatMap((key) => {
+  const numbered = resume.settings.pageNumbers && order.length > 1;
+  const foot = (i: number): Row[] => [i ? resume.basics.name.trim() : "", pageNumber(i + 1, order.length)].filter(Boolean).map((text) => ({ text, block: "", heading: false }));
+  return order.map((keys, i) => [
+    ...keys.flatMap((key) => {
       const block = blocks.get(key);
-      if (!block) return [];
+      // A paragraph that goes on over the page is listed where it begins.
+      if (!block || !blocks.delete(key)) return [];
       const rows = rowsOf(block, resume).map((text): Row => ({ text, block: key, heading: block.role === "heading" }));
       return block.label ? [{ text: block.label, block: key, heading: true }, ...rows] : rows;
     }),
-  );
+    ...(numbered ? foot(i) : []),
+  ]);
 }
 
 /** Names of sections that every such program knows. */

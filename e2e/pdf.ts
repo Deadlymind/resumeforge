@@ -16,6 +16,8 @@ export interface ReadPdf {
   links: string[];
   /** Texts that run across each other or over the edge of the page. */
   clashes: string[];
+  /** Words that look as if they stood on one line, and stand a little above or below it. */
+  uneven: string[];
   /** Names of the structure elements, such as H1 and L. */
   tags: string[];
   /** Width and height in points. */
@@ -56,12 +58,16 @@ export async function openReader(context: BrowserContext): Promise<Page> {
           ...boxes.slice(i + 1).filter((two) => Math.min(one.right, two.right) - Math.max(one.left, two.left) > 1.5 && Math.min(one.top, two.top) - Math.max(one.foot, two.foot) > 1).map((two) => one.str + " over " + two.str),
         ]);
       };
+      const uneven = (items) => {
+        const texts = items.filter(({ str }) => str.trim()).map(({ str, transform }) => ({ str, y: transform[5] }));
+        return texts.flatMap((one, i) => texts.slice(i + 1, i + 6).filter((two) => { const off = Math.abs(one.y - two.y); return off > 0.12 && off < 3.5; }).map((two) => one.str + " / " + two.str + " " + (one.y - two.y).toFixed(2)));
+      };
       const names = (node) => [...(node?.role ? [node.role] : []), ...(node?.children ?? []).flatMap(names)];
       window.readPdf = async (data) => {
         document.body.replaceChildren();
         const file = await pdfjs.getDocument({ data: Uint8Array.from(atob(data), (c) => c.charCodeAt(0)) }).promise;
         const meta = await file.getMetadata();
-        const result = { pages: [], links: [], clashes: [], tags: [], missing: [], size: [0, 0], title: meta.info.Title ?? "", language: meta.info.Language ?? "" };
+        const result = { pages: [], links: [], clashes: [], uneven: [], tags: [], missing: [], size: [0, 0], title: meta.info.Title ?? "", language: meta.info.Language ?? "" };
         for (let n = 1; n <= file.numPages; n += 1) {
           const page = await file.getPage(n);
           const viewport = page.getViewport({ scale: 1.6 });
@@ -75,6 +81,7 @@ export async function openReader(context: BrowserContext): Promise<Page> {
           const { items, styles } = await page.getTextContent();
           result.pages.push(lines(items));
           result.clashes.push(...clashes(items, full.width));
+          result.uneven.push(...uneven(items));
           result.tags.push(...names(await page.getStructTree()));
           result.links.push(...(await page.getAnnotations()).flatMap((note) => note.url ?? note.unsafeUrl ?? []));
           for (const name of Object.keys(styles)) {

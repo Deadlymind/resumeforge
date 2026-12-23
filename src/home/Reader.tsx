@@ -22,7 +22,8 @@ export function Reader() {
   const found = useMemo(() => findings(resume, outline), [resume, outline]);
   const [share, setShare] = useState(0.55);
   const at = Math.round(share * order.size);
-  const lines = rows.filter((row) => (order.get(row.block) ?? 0) < at).length;
+  const read = rows.filter((row) => (order.get(row.block) ?? 0) < at);
+  const progress = plural(read.length, "{count} of {total} line read", "{count} of {total} lines read", { total: rows.length });
   const design = TEMPLATES.find((one) => one.id === template)?.name ?? "";
 
   return (
@@ -30,6 +31,11 @@ export function Reader() {
       <div className="reader-say">
         <h2>What software reads</h2>
         <p>Many employers let a program read first. It sees no columns and no colours, only text in the order in which it lies in the file. Draw the slider and the page turns into that text.</p>
+      </div>
+      <div className="reader-sheet" role="img" aria-label={pageLabel(resume, design)}>
+        <Page resume={resume} geometry={geometry} band={outline.band} columns={allOn(outline)} order={order} picture />
+      </div>
+      <div className="reader-turn">
         <div className="reader-slide">
           <input
             className="slide"
@@ -39,10 +45,10 @@ export function Reader() {
             value={at}
             style={{ "--part": `${share * 100}%` } as CSSProperties}
             aria-label="How much of the page has been read"
-            aria-valuetext={plural(lines, "{count} of {total} line read", "{count} of {total} lines read", { total: rows.length })}
+            aria-valuetext={progress}
             onChange={(event) => setShare(Number(event.target.value) / order.size)}
           />
-          <p className="hint">{plural(lines, "{count} of {total} line read", "{count} of {total} lines read", { total: rows.length })}</p>
+          <p className="hint">{progress}</p>
         </div>
         <fieldset className="choice">
           <legend>Design</legend>
@@ -53,25 +59,27 @@ export function Reader() {
             </label>
           ))}
         </fieldset>
-        <dl className="found">
-          {found.map((one) => (
-            <div key={one.id}>
-              <dt>{one.label}</dt>
-              <dd data-user-content="">{one.found.join(", ")}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
-      <div className="reader-sheet" role="img" aria-label={pageLabel(resume, design)}>
-        <Page resume={resume} geometry={geometry} band={outline.band} columns={allOn(outline)} order={order} />
+      {/* As tall as the page beside it. The newest line stays in sight, and everything above it can be scrolled to. */}
+      <div className="reader-text">
+        <div className="reader-roll" role="region" aria-label="The text that has been read" tabIndex={0}>
+          <ol className="own-type" data-user-content="">
+            {read.map((row, i) => (
+              <li key={i} className={row.heading ? "is-heading" : undefined}>
+                {row.text}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
-      <ol className="reader-text own-type" data-user-content="">
-        {rows.map((row, i) => (
-          <li key={i} className={row.heading ? "is-heading" : undefined} style={{ "--b": order.get(row.block) } as CSSProperties}>
-            {row.text}
-          </li>
+      <dl className="found">
+        {found.map((one) => (
+          <div key={one.id}>
+            <dt>{one.label}</dt>
+            <dd data-user-content="">{one.found.join(", ")}</dd>
+          </div>
         ))}
-      </ol>
+      </dl>
     </section>
   );
 }

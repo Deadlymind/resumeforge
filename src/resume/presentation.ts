@@ -1,6 +1,7 @@
 import { locale, t } from "../i18n";
-import { joinList } from "./text";
-import type { Letter, Resume } from "./types";
+import { SAMPLE_DAY } from "./sample";
+import { joinList, longDate } from "./text";
+import type { Job, Letter, Resume } from "./types";
 
 // Only the app creates these markers. A name supplied by a user, even "Sample
 // resume" or "Resume 2", is always literal.
@@ -28,11 +29,24 @@ function listed(line: string): string {
   return whole === line ? joinList(line.split(", ").map((one) => t(one))) : whole;
 }
 
+const lines = (text: string): string =>
+  text
+    .split("\n")
+    .map((line) => (line.startsWith("- ") ? `- ${t(line.slice(2))}` : t(line)))
+    .join("\n");
+
 const presentLetter = (letter: Letter): Letter => {
   const copy = { ...letter };
-  for (const field of ["subject", "greeting", "text", "closing"] as const) if (letter.builtIn?.includes(field)) copy[field] = letter[field].split("\n").map((line) => t(line)).join("\n");
+  for (const field of ["subject", "greeting", "text", "closing"] as const) if (letter.builtIn?.includes(field)) copy[field] = lines(letter[field]);
+  if (letter.builtIn?.includes("date") && locale() !== "en") copy.date = longDate(SAMPLE_DAY);
   return copy;
 };
+
+const presentJob = (job: Job): Job => ({
+  ...job,
+  role: job.builtIn?.includes("role") ? t(job.role) : job.role,
+  advert: job.builtIn?.includes("advert") ? lines(job.advert) : job.advert,
+});
 
 /** Project canonical seed values into the editor. The store keeps all edits
  * verbatim and never writes a locale change back to a draft. */
@@ -46,6 +60,7 @@ export function presentResume(resume: Resume): Resume {
       headline: b.builtIn?.includes("headline") ? t(b.headline) : b.headline,
       location: b.builtIn?.includes("location") ? t(b.location) : b.location,
     },
+    job: presentJob(resume.job),
     letter: resume.letter && presentLetter(resume.letter),
     sections: resume.sections.map((section) => ({
       ...section,

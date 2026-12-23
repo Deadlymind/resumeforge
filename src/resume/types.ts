@@ -69,10 +69,12 @@ export interface Settings {
   dateFormat: DateFormat;
   showPhoto: boolean;
   photoShape: PhotoShape;
+  /** The name and the number of the page at the foot of each page, when there are two or more. */
+  pageNumbers: boolean;
 }
 
 /** The job this version of the resume is for. */
-export interface Job {
+export interface Job extends Seeded {
   company: string;
   role: string;
   advert: string;
@@ -103,4 +105,6 @@ export interface Resume extends Seeded {
   settings: Settings;
   job: Job;
   letter: Letter | null;
+  /** Notes that the writer has read and does not want to see again. */
+  quiet: string[];
 }

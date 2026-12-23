@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useMemo, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { t } from "@/i18n";
 import { Clock, Stuck } from "@/look/Clock";
 import { usePlayback } from "@/look/playback";
-import { MarksContext, marksOf } from "@/paper/marks";
+import { MarksContext } from "@/paper/marks";
 import { Page } from "@/paper/Page";
 import { KIND_META, TEMPLATES } from "@/resume/defaults";
 import { WORDS_PER_SECOND } from "@/resume/look";
@@ -23,13 +23,13 @@ export function Hero() {
   const language = useLocale();
   const [template, setTemplate] = useState<TemplateId>("classic");
   const [first, setFirst] = useState<SectionKind>("summary");
-  const { resume, outline, geometry, look } = demo(language, template, first, "#7a1f3d");
-  const marks = useMemo(() => marksOf(look.words, "seen"), [look]);
-  const playback = usePlayback(look, REST);
+  const { resume, outline, geometry, look, seen } = demo(language, template, first, "#7a1f3d");
+  const root = useRef<HTMLDivElement>(null);
+  const playback = usePlayback(root, look, REST);
   const design = TEMPLATES.find((one) => one.id === template)?.name ?? "";
 
   return (
-    <div ref={playback.root} className="hero wrap" style={{ "--n": REST * WORDS_PER_SECOND, "--x": 0.16, "--y": 0.27 } as CSSProperties}>
+    <div ref={root} className="hero wrap" style={{ "--n": REST * WORDS_PER_SECOND, "--x": 0.16, "--y": 0.27 } as CSSProperties}>
       <div className="hero-say">
         <h1>You get seven seconds</h1>
         <p className="hero-lead">That is about 28 words of your resume. Press play to see which ones, then put the right words there.</p>
@@ -45,8 +45,8 @@ export function Hero() {
 
       <div className="hero-page look-page" {...playback.drag}>
         <div className="hero-sheet" role="img" aria-label={pageLabel(resume, design)}>
-          <MarksContext value={marks}>
-            <Page resume={resume} geometry={geometry} band={outline.band} columns={allOn(outline)}>
+          <MarksContext value={seen}>
+            <Page resume={resume} geometry={geometry} band={outline.band} columns={allOn(outline)} picture>
               <div className="look-veil" />
             </Page>
           </MarksContext>
@@ -58,7 +58,7 @@ export function Hero() {
         <h2 className="hero-stuck">What stuck</h2>
         <Stuck look={look} />
         <p className="hint">
-          <Link href="/faq/#seven-seconds">How this is worked out</Link>
+          <Link href="/faq/#first-look">How this is worked out</Link>
         </p>
       </div>
 

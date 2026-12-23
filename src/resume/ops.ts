@@ -26,7 +26,7 @@ export const ops = {
   basics: (patch: Partial<Basics>) => (r: Resume): Resume => ({ ...r, basics: edited(r.basics, patch) }),
   settings: (patch: Partial<Settings>) => (r: Resume): Resume => ({ ...r, settings: { ...r.settings, ...patch } }),
 
-  job: (patch: Partial<Job>) => (r: Resume): Resume => ({ ...r, job: { ...r.job, ...patch } }),
+  job: (patch: Partial<Job>) => (r: Resume): Resume => ({ ...r, job: edited(r.job, patch) }),
   letter: (patch: Partial<Letter>) => (r: Resume): Resume => ({ ...r, letter: edited(r.letter ?? newLetter(), patch) }),
   removeLetter: () => (r: Resume): Resume => ({ ...r, letter: null }),
 

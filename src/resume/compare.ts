@@ -1,5 +1,5 @@
 // The difference between two versions of a resume, word by word.
-import { t } from "../i18n";
+import { locale, t } from "../i18n";
 import { ACCENTS, KIND_META, TEMPLATES } from "./defaults";
 import { getFontPair } from "./fonts";
 import { blocksOf, letterOutline, type Outline, outlineOf, rowsOf } from "./outline";
@@ -91,16 +91,21 @@ const linesOf = (resume: Resume, outline: Outline, section?: string): string[] =
     .filter((block) => block.source.section === section && block.role !== "heading")
     .flatMap((block) => rowsOf(block, resume));
 
+const number = (value: number): string => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
+
 const SETTINGS: { key: keyof Settings; name: string; show: (settings: Settings) => string }[] = [
   { key: "template", name: "Template", show: (s) => t(TEMPLATES.find((one) => one.id === s.template)?.name ?? s.template) },
   { key: "accent", name: "Colour", show: (s) => t(ACCENTS.find((one) => one.value === s.accent)?.name ?? s.accent) },
   { key: "fontPair", name: "Font pairing", show: (s) => getFontPair(s.fontPair).label },
-  { key: "fontSize", name: "Font size", show: (s) => t("{size} pt", { size: s.fontSize }) },
-  { key: "lineHeight", name: "Line spacing", show: (s) => String(s.lineHeight) },
-  { key: "margin", name: "Page margins", show: (s) => t("{size} mm", { size: s.margin }) },
-  { key: "spacing", name: "Section spacing", show: (s) => String(s.spacing) },
+  { key: "fontSize", name: "Font size", show: (s) => t("{size} pt", { size: number(s.fontSize) }) },
+  { key: "lineHeight", name: "Line spacing", show: (s) => number(s.lineHeight) },
+  { key: "margin", name: "Page margins", show: (s) => t("{size} mm", { size: number(s.margin) }) },
+  { key: "spacing", name: "Section spacing", show: (s) => number(s.spacing) },
   { key: "pageSize", name: "Paper size", show: (s) => (s.pageSize === "a4" ? "A4" : t("US Letter")) },
 ];
+
+/** Settings that differ, with their names and values in words. */
+export const settingsDiff = (first: Settings, second: Settings): Comparison["design"] => SETTINGS.map(({ name, show }) => ({ name: t(name), before: show(first), after: show(second) })).filter(({ before, after }) => before !== after);
 
 export function compare(first: Resume, second: Resume): Comparison {
   const [before, after] = [presentResume(first), presentResume(second)];
@@ -127,7 +132,7 @@ export function compare(first: Resume, second: Resume): Comparison {
   }
   for (const id of left) sections.push({ title: titleOf(b, id), lines: lineDiff([], linesOf(b, y, id)) });
   if (a.letter || b.letter) sections.push({ title: t("Cover letter"), lines: lineDiff(a.letter ? linesOf(a, letterOutline(a), "letter") : [], b.letter ? linesOf(b, letterOutline(b), "letter") : []) });
-  const design = SETTINGS.filter(({ show }) => show(before.settings) !== show(after.settings)).map(({ name, show }) => ({ name: t(name), before: show(before.settings), after: show(after.settings) }));
+  const design = settingsDiff(before.settings, after.settings);
   const changed = sections.filter((section) => section.lines.some((line) => line.changed));
   return { sections: changed, design, same: !changed.length && !design.length };
 }

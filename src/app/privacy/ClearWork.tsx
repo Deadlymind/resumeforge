@@ -61,6 +61,7 @@ export function ClearWork() {
           }
         >
           <p>{plural(count, "{count} resume will be deleted from this browser, with its cover letter and photo.", "{count} resumes will be deleted from this browser, with their cover letters and photos.")}</p>
+          <p>That goes for both designs of ResumeForge.</p>
         </Dialog>
       )}
     </>

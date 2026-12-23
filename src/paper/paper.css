@@ -67,12 +67,19 @@
 .rf-sheet {
   position: relative;
   flex: none;
+  width: calc(var(--w) * var(--zoom, 1));
+  height: calc(var(--h) * var(--zoom, 1));
   direction: ltr;
 }
-.rf-measure {
+/* Laid out, and never seen. */
+.rf-measure,
+.rf-unseen {
   position: fixed;
-  inset-block-start: 0;
-  left: -100000px;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 }
@@ -189,6 +196,27 @@
   flex: 1;
   min-width: 0;
 }
+/* No line with a single short word at the end, where the browser can avoid it. */
+.rf-point,
+.rf-paragraph,
+.rf-list {
+  text-wrap: pretty;
+}
+.rf-item {
+  display: inline-block;
+  max-width: 100%;
+}
+.rf-foot {
+  position: absolute;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2em;
+  font-size: 0.88em;
+  line-height: 1.3;
+  color: var(--rf-muted);
+}
 .rf-languages {
   display: flex;
   flex-wrap: wrap;
@@ -253,9 +281,16 @@
   font-style: italic;
   color: var(--rf-muted);
 }
+/* The addresses fill their lines evenly, not all in the first one. */
 .rf-classic .rf-contacts {
-  justify-content: center;
+  display: block;
   margin-block-start: 0.45em;
+  text-wrap: balance;
+}
+.rf-classic .rf-contacts > div {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline: 0.8em;
 }
 .rf-double {
   margin-block-start: 0.6em;

@@ -1,9 +1,15 @@
-import { Fragment, type ReactNode, useContext } from "react";
+import { createContext, Fragment, type ReactNode, useContext } from "react";
 import type { Design } from "@/resume/designs";
 import type { Block, Part } from "@/resume/outline";
-import { joinList } from "@/resume/text";
+import { type Inline, joinList } from "@/resume/text";
 import type { PhotoShape } from "@/resume/types";
 import { type Mark, MarksContext, markKey } from "./marks";
+
+/**
+ * Whether addresses are links. They are in the PDF and on printed paper. On the screen a click on the
+ * paper opens the field, and nobody wants to tab through six links to get past it.
+ */
+export const LinksContext = createContext(false);
 
 /** Long addresses wrap before an "@" or a dot and after a slash. <wbr> adds no character, so a copied address is whole. */
 function Address({ text }: { text: string }) {
@@ -19,23 +25,32 @@ function Address({ text }: { text: string }) {
 function Words({ block, part }: { block: string; part: Part }) {
   const marks = useContext(MarksContext).get(markKey(block, part.id)) ?? [];
   if (part.address) return <Address text={part.text} />;
-  if (!marks.length && !part.runs) return part.text;
-  let at = 0;
-  const runs = (part.runs ?? [{ text: part.text }]).map((run) => {
-    const from = at;
-    at += run.text.length;
-    return { ...run, from, to: at };
-  });
-  const edges = [...new Set([0, part.text.length, ...runs.flatMap(({ from, to }) => [from, to]), ...marks.flatMap(({ from, to }) => [from, to])])].filter((edge) => edge <= part.text.length).sort((a, b) => a - b);
-  return edges.slice(0, -1).map((from, i) => {
-    const to = edges[i + 1] as number;
+  if (!marks.length && !part.runs && part.id !== "list") return part.text;
+  const runs: (Inline & { from: number; to: number })[] = [];
+  for (const run of part.runs ?? [{ text: part.text }]) {
+    const from = runs.at(-1)?.to ?? 0;
+    runs.push({ ...run, from, to: from + run.text.length });
+  }
+  // A skill of two words is not divided between two lines, as long as there is another place to divide the list.
+  const items = part.id === "list" ? Array.from(part.text.matchAll(/[^,،、]+[,،、]?/g), (match) => ({ from: match.index + (/^\s*/.exec(match[0])?.[0].length ?? 0), to: match.index + match[0].length })) : [];
+  const edges = [...new Set([0, part.text.length, ...items.flatMap(({ from, to }) => [from, to]), ...runs.flatMap(({ from, to }) => [from, to]), ...marks.flatMap(({ from, to }) => [from, to])])].filter((edge) => edge <= part.text.length).sort((a, b) => a - b);
+  const piece = (from: number) => {
+    const to = edges[edges.indexOf(from) + 1] as number;
     const run = runs.find((one) => one.from <= from && one.to >= to);
     let node: ReactNode = part.text.slice(from, to);
     for (const mark of marks) if (mark.from <= from && mark.to >= to) node = <Marked mark={mark}>{node}</Marked>;
     if (run?.italic) node = <em>{node}</em>;
     if (run?.bold) node = <strong>{node}</strong>;
     return <Fragment key={from}>{node}</Fragment>;
-  });
+  };
+  const starts = edges.slice(0, -1);
+  if (!items.length) return starts.map(piece);
+  return items.map(({ from, to }, i) => (
+    <Fragment key={from}>
+      {i > 0 && " "}
+      <span className="rf-item">{starts.filter((start) => start >= from && start < to).map(piece)}</span>
+    </Fragment>
+  ));
 }
 
 function Marked({ mark, children }: { mark: Mark; children: ReactNode }) {
@@ -48,12 +63,13 @@ function Marked({ mark, children }: { mark: Mark; children: ReactNode }) {
 }
 
 function Text({ block, part, className, before = "" }: { block: Block; part?: Part; className?: string; before?: string }) {
+  const links = useContext(LinksContext);
   if (!part) return null;
   const words = <Words block={block.key} part={part} />;
   return (
-    <span className={className} dir={part.address ? "ltr" : undefined}>
+    <span className={className} dir={part.address ? "ltr" : undefined} data-part-id={part.id}>
       {before}
-      {part.href ? <a href={part.href}>{words}</a> : words}
+      {links && part.href ? <a href={part.href}>{words}</a> : words}
     </span>
   );
 }
@@ -91,12 +107,12 @@ function Header({ block, design, shape }: { block: Block; design: Design; shape:
       <Photo block={block} shape={shape} />
       <div className="rf-names">
         {name && (
-          <div className="rf-name" data-tag="H1">
+          <div className="rf-name" data-tag="H1" data-part-id="name">
             <Words block={block.key} part={name} />
           </div>
         )}
         {headline && (
-          <div className="rf-headline">
+          <div className="rf-headline" data-part-id="headline">
             <Words block={block.key} part={headline} />
           </div>
         )}

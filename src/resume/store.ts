@@ -4,98 +4,25 @@ import { useSyncExternalStore } from "react";
 import { edited } from "../kit/edits";
 import { back, begin, change, forward, type Timeline } from "../kit/history";
 import { newId } from "./defaults";
-import { cleanResume } from "./io";
-import type { Resume } from "./types";
+import { joinTabs, joinTaken, NOTHING, packed, readStored, type Stamps, type Stored, type StoreState, type Taken, takeOver } from "./stored";
+import type { Job, Resume } from "./types";
 
-/** Where the first version of the app kept its resumes. It is read, and never written again. */
-export const OLD_KEY = "resumeforge:v1";
+/** Where the classic design keeps its resumes. They belong to it: this design reads them and never writes there. */
+export const CLASSIC_KEY = "resumeforge:v1";
 export const KEY = "resumeforge:v2";
 /** A copy of stored work that could not be read. It is kept, so that nothing is lost for good. */
 export const BROKEN_KEY = "resumeforge:unreadable";
 const SAVE_DELAY = 350;
 
-export interface StoreState {
-  resumes: Resume[];
-  activeId: string | null;
-}
-type Stamps = Record<string, number>;
-interface Stored extends StoreState {
-  /** The resumes taken over from the first version, and when each had last been changed there. */
-  taken: Stamps;
-}
-
 export type SaveStatus = "saved" | "saving" | "error";
 
-// ── Reading and joining, without a browser ─────────────────────────────────
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** What a stored text holds, or null when it cannot be read. */
-export function readStored(raw: string): Stored | null {
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (!isObject(data) || !Array.isArray(data.resumes)) return null;
-  const resumes = data.resumes.filter(isObject).map((source): Resume => {
-    const clean = cleanResume(source, "Untitled resume", true);
-    return {
-      ...clean,
-      id: typeof source.id === "string" && source.id ? source.id : clean.id,
-      name: typeof source.name === "string" && source.name ? source.name : clean.name,
-      updatedAt: typeof source.updatedAt === "number" ? source.updatedAt : clean.updatedAt,
-    };
-  });
-  const activeId = resumes.some((resume) => resume.id === data.activeId) ? (data.activeId as string) : (resumes[0]?.id ?? null);
-  const taken = isObject(data.taken) ? Object.fromEntries(Object.entries(data.taken).filter((entry): entry is [string, number] => typeof entry[1] === "number")) : {};
-  return { resumes, activeId, taken };
-}
-
-/**
- * Takes over what the first version of the app stored. Each resume comes over once: deleted here, it
- * stays deleted. If an old tab went on working on one, its version is added and replaces nothing.
- */
-export function takeOver(now: Stored, old: StoreState): Stored {
-  const resumes = [...now.resumes];
-  const taken = { ...now.taken };
-  for (const resume of old.resumes) {
-    const before = taken[resume.id];
-    if (before !== undefined && before >= resume.updatedAt) continue;
-    taken[resume.id] = resume.updatedAt;
-    const at = resumes.findIndex((one) => one.id === resume.id);
-    if (at < 0) resumes.push(before === undefined ? resume : { ...resume, id: newId() });
-    else if (resumes[at]?.updatedAt === before) resumes[at] = resume;
-    else resumes.push({ ...resume, id: newId(), name: `${resume.name} (copy)`, builtIn: [...(resume.builtIn ?? []), "copy"] });
-  }
-  const activeId = now.activeId ?? (resumes.some((one) => one.id === old.activeId) ? old.activeId : (resumes[0]?.id ?? null));
-  return { resumes, activeId, taken };
-}
-
-/** Joins the work of this tab with what another tab stored in the meantime. For each resume the newer version counts. */
-export function joinTabs(mine: StoreState, stored: StoreState, synced: Readonly<Stamps>): StoreState {
-  const theirs = new Map(stored.resumes.map((resume) => [resume.id, resume]));
-  const resumes = mine.resumes.flatMap((resume) => {
-    const other = theirs.get(resume.id);
-    theirs.delete(resume.id);
-    if (other) return [other.updatedAt > resume.updatedAt ? other : resume];
-    // It was there when this tab last looked, and nothing was done to it here: the other tab deleted it.
-    return synced[resume.id] === resume.updatedAt ? [] : [resume];
-  });
-  // What is left is new over there, unless this tab has just deleted it.
-  resumes.push(...[...theirs.values()].filter((other) => synced[other.id] === undefined || other.updatedAt > (synced[other.id] as number)));
-  return { resumes, activeId: resumes.some((resume) => resume.id === mine.activeId) ? mine.activeId : (resumes[0]?.id ?? null) };
-}
-
-// ── The store of this tab ──────────────────────────────────────────────────
-
 let state: StoreState | null = null;
-let taken: Stamps = {};
+let taken: Taken = {};
 /** When each resume had last been changed, as this tab last read or wrote it. */
 let synced: Stamps = {};
 let status: SaveStatus = "saved";
 let timer: ReturnType<typeof setTimeout> | null = null;
+let twice: string[] = [];
 let lines = new Map<string, Timeline<Resume>>();
 const listeners = new Set<() => void>();
 const publish = () => {
@@ -111,9 +38,21 @@ const get = (key: string): string | null => {
   }
 };
 
+let classicText: string | null = null;
+let classicWork: Stored = NOTHING;
+/** What the classic design has stored. It is only read again when it is another text. */
+function classic(): Stored {
+  const text = get(CLASSIC_KEY);
+  if (text !== classicText) {
+    classicText = text;
+    classicWork = (text !== null && readStored(text)) || NOTHING;
+  }
+  return classicWork;
+}
+
 function load(): StoreState {
   const raw = get(KEY);
-  const stored = raw === null ? null : readStored(raw);
+  const stored = raw === null ? null : readStored(raw, classic().resumes);
   if (raw && !stored) {
     try {
       window.localStorage.setItem(BROKEN_KEY, raw);
@@ -121,21 +60,24 @@ function load(): StoreState {
       // No room for a copy. It stays where it is until the next change.
     }
   }
-  const old = get(OLD_KEY);
-  const before = old === null ? null : readStored(old);
-  const all = takeOver(stored ?? { resumes: [], activeId: null, taken: {} }, before ?? { resumes: [], activeId: null });
+  const all = takeOver(stored ?? NOTHING, classic());
   taken = all.taken;
   synced = stampsOf(stored?.resumes ?? []);
+  twice = all.twice;
+  // What came over is stored here at once: somebody may delete it over there.
+  if (all.news.length) timer = setTimeout(write);
   return { resumes: all.resumes, activeId: all.activeId };
 }
 
 /** Takes over a state that came from outside. A resume that is another now has nothing to undo. */
 function adopt(next: StoreState): void {
   state = next;
-  lines = new Map(next.resumes.flatMap((resume) => {
-    const line = lines.get(resume.id);
-    return line ? [[resume.id, line.now === resume ? line : begin(resume)] as const] : [];
-  }));
+  lines = new Map(
+    next.resumes.flatMap((resume) => {
+      const line = lines.get(resume.id);
+      return line ? [[resume.id, line.now === resume ? line : begin(resume)] as const] : [];
+    }),
+  );
 }
 
 function write(): void {
@@ -144,17 +86,23 @@ function write(): void {
   if (!state) return;
   try {
     const raw = window.localStorage.getItem(KEY);
-    const stored = raw === null ? null : readStored(raw);
+    const stored = raw === null ? null : readStored(raw, classic().resumes);
     if (stored) {
       const joined = joinTabs(state, stored, synced);
       if (joined.resumes.length !== state.resumes.length || joined.resumes.some((resume, i) => resume !== state?.resumes[i])) adopt(joined);
-      taken = { ...stored.taken, ...taken };
+      taken = joinTaken(stored.taken, taken);
     }
-    window.localStorage.setItem(KEY, JSON.stringify({ ...state, taken }));
+    const all = { ...state, taken };
+    try {
+      window.localStorage.setItem(KEY, packed(all));
+    } catch {
+      // The storage is full. Without a second copy of what the classic design has there may be room.
+      window.localStorage.setItem(KEY, packed(all, classic().resumes));
+    }
     synced = stampsOf(state.resumes);
     status = "saved";
   } catch {
-    // The storage is full, most often because of large photos, or the browser keeps nothing at all.
+    // Still full, or the browser keeps nothing at all.
     status = "error";
   }
   publish();
@@ -165,6 +113,33 @@ export function flush(): void {
   if (timer) write();
 }
 
+/** Something was stored by another tab. */
+function hear(event: StorageEvent): void {
+  const now = state;
+  if (!now) return;
+  if (event.key === KEY || event.key === null) {
+    const raw = get(KEY);
+    const stored = raw === null ? NOTHING : readStored(raw, classic().resumes);
+    if (!stored) return;
+    // Somebody cleared the saved work in another tab: it does not come back from here.
+    if (raw === null && timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    adopt(raw === null ? NOTHING : joinTabs(now, stored, synced));
+    synced = stampsOf(stored.resumes);
+    taken = raw === null ? {} : joinTaken(taken, stored.taken);
+    publish();
+  } else if (event.key === CLASSIC_KEY) {
+    const all = takeOver({ ...now, taken }, classic());
+    if (!all.news.length) return;
+    taken = all.taken;
+    // What is open here stays open.
+    adopt({ resumes: all.resumes, activeId: now.activeId ?? all.activeId });
+    commit(state as StoreState);
+  }
+}
+
 function ensure(): StoreState {
   if (state) return state;
   state = load();
@@ -172,21 +147,7 @@ function ensure(): StoreState {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();
   });
-  window.addEventListener("storage", (event) => {
-    if (event.key !== KEY && event.key !== null) return;
-    const raw = get(KEY);
-    const stored = raw === null ? { resumes: [], activeId: null, taken: {} } : readStored(raw);
-    if (!stored) return;
-    // Somebody cleared the saved work in another tab: it does not come back from here.
-    if (raw === null && timer) {
-      clearTimeout(timer);
-      timer = null;
-    }
-    adopt(raw === null ? { resumes: [], activeId: null } : joinTabs(state as StoreState, stored, synced));
-    synced = stampsOf(stored.resumes);
-    taken = stored.taken;
-    publish();
-  });
+  window.addEventListener("storage", hear);
   return state;
 }
 
@@ -251,10 +212,11 @@ export const store = {
     if (line?.future.length) show(id, forward(line));
   },
 
-  duplicate(id: string): Resume | null {
+  /** A copy right behind the resume, for the same job or for another one. */
+  duplicate(id: string, job?: Job): Resume | null {
     const source = ensure().resumes.find((resume) => resume.id === id);
     if (!source) return null;
-    const copy: Resume = { ...structuredClone(source), id: newId(), name: `${source.name} (copy)`, updatedAt: Date.now(), builtIn: [...(source.builtIn ?? []).filter((mark) => mark !== "example"), "copy"] };
+    const copy: Resume = { ...structuredClone(source), ...(job && { job }), id: newId(), name: `${source.name} (copy)`, updatedAt: Date.now(), builtIn: [...(source.builtIn ?? []).filter((mark) => mark !== "example"), "copy"] };
     store.add(copy, ensure().resumes.indexOf(source) + 1);
     return copy;
   },
@@ -272,11 +234,35 @@ export const store = {
     };
   },
 
-  /** Deletes everything this app has stored, also what the first version left behind. */
+  /** Tries again to store what did not fit. */
+  save: write,
+
+  /** The names of resumes that were changed in both designs, once. */
+  changedTwice(): string[] {
+    ensure();
+    const names = twice;
+    twice = [];
+    return names;
+  },
+
+  /** Work that this browser holds and this app could not read, as it was stored. */
+  unreadable: (): string | null => get(BROKEN_KEY),
+  /** The answer puts it back. */
+  forgetUnreadable(): () => void {
+    const before = get(BROKEN_KEY);
+    window.localStorage.removeItem(BROKEN_KEY);
+    publish();
+    return () => {
+      if (before) window.localStorage.setItem(BROKEN_KEY, before);
+      publish();
+    };
+  },
+
+  /** Deletes everything this app has stored, also what the classic design has. */
   clear(): void {
     if (timer) clearTimeout(timer);
     timer = null;
-    for (const key of [KEY, OLD_KEY, BROKEN_KEY]) window.localStorage.removeItem(key);
+    for (const key of [KEY, CLASSIC_KEY, BROKEN_KEY]) window.localStorage.removeItem(key);
     state = { resumes: [], activeId: null };
     lines = new Map();
     synced = {};
@@ -303,7 +289,9 @@ export const useSaveStatus = (): SaveStatus =>
     () => "saved",
   );
 
-/** "11", "10", "01" or "00": whether there is something to undo and to redo. */
+export const useUnreadable = (): string | null => useSyncExternalStore(subscribe, store.unreadable, () => null);
+
+/** Whether there is something to undo and to redo. */
 export function useSteps(id: string): { canUndo: boolean; canRedo: boolean } {
   const steps = useSyncExternalStore(
     subscribe,

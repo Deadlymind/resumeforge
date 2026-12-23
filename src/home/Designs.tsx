@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useMemo, useState } from "react";
-import { MarksContext, marksOf } from "@/paper/marks";
+import { type CSSProperties, useState } from "react";
+import { MarksContext } from "@/paper/marks";
 import { Page } from "@/paper/Page";
 import { TEMPLATES } from "@/resume/defaults";
 import { LIMIT } from "@/resume/look";
@@ -11,14 +11,13 @@ import { useLocale } from "@/use-locale";
 import { allOn, demo, pageLabel } from "./demo";
 
 function Sheet({ id, name, blurb }: { id: TemplateId; name: string; blurb: string }) {
-  const { resume, outline, geometry, look } = demo(useLocale(), id);
-  const marks = useMemo(() => marksOf(look.words, "seen"), [look]);
+  const { resume, outline, geometry, seen } = demo(useLocale(), id);
   return (
     <li>
       <Link href={`/editor/?new=1&template=${id}`} className="design">
         <span className="design-sheet" role="img" aria-label={pageLabel(resume, name)}>
-          <MarksContext value={marks}>
-            <Page resume={resume} geometry={geometry} band={outline.band} columns={allOn(outline)} />
+          <MarksContext value={seen}>
+            <Page resume={resume} geometry={geometry} band={outline.band} columns={allOn(outline)} picture />
           </MarksContext>
         </span>
         <span className="design-name serif">{name}</span>

@@ -10,7 +10,7 @@ export type Sheaf = "resume" | "letter";
 export async function layOut<T>(resume: Resume, sheaves: readonly Sheaf[], work: (host: HTMLElement, again: (settings: Settings) => number) => T | Promise<T>): Promise<T> {
   const host = document.createElement("div");
   host.setAttribute("aria-hidden", "true");
-  host.style.cssText = "position:fixed;left:-100000px;top:0;visibility:hidden;pointer-events:none";
+  host.className = "rf-unseen";
   document.body.append(host);
   const root = createRoot(host);
   let round = 0;
