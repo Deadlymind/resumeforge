@@ -55,11 +55,13 @@ export function Hero() {
 
       <div className="hero-time">
         <Clock playback={playback} look={look} />
-        <h2 className="hero-stuck">What stuck</h2>
-        <Stuck look={look} />
-        <p className="hint">
-          <Link href="/faq/#first-look">How this is worked out</Link>
-        </p>
+        <div className="hero-stuck">
+          <h2>What stuck</h2>
+          <Stuck look={look} />
+          <p className="hint">
+            <Link href="/faq/#first-look">How this is worked out</Link>
+          </p>
+        </div>
       </div>
 
       <div className="hero-choices">

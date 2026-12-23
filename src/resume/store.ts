@@ -13,6 +13,8 @@ export const KEY = "resumeforge:v2";
 /** A copy of stored work that could not be read. It is kept, so that nothing is lost for good. */
 export const BROKEN_KEY = "resumeforge:unreadable";
 const SAVE_DELAY = 350;
+/** So many letters are not stored a second time beside those of the classic design. A browser keeps about 5.2 million for both. */
+const MUCH = 1_500_000;
 
 export type SaveStatus = "saved" | "saving" | "error";
 
@@ -93,11 +95,13 @@ function write(): void {
       taken = joinTaken(stored.taken, taken);
     }
     const all = { ...state, taken };
+    const whole = packed(all);
+    // What is still the same over there is only named here. That leaves room for both.
+    const short = () => packed(all, classic().resumes);
     try {
-      window.localStorage.setItem(KEY, packed(all));
+      window.localStorage.setItem(KEY, whole.length > MUCH ? short() : whole);
     } catch {
-      // The storage is full. Without a second copy of what the classic design has there may be room.
-      window.localStorage.setItem(KEY, packed(all, classic().resumes));
+      window.localStorage.setItem(KEY, short());
     }
     synced = stampsOf(state.resumes);
     status = "saved";

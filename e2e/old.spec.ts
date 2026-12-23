@@ -73,26 +73,43 @@ test("work goes on over there: it is news here, and nothing is overwritten", asy
   await shoot(page, "changed-twice");
 });
 
+let seed = 2_463_534_242;
+const noise = () => {
+  seed ^= seed << 13;
+  seed ^= seed >>> 17;
+  seed ^= seed << 5;
+  return seed & 255;
+};
+/** The two resumes with photos of their own. Noise cannot be packed, so a photo is as large as its number of dots says. */
+const withPhotos = (width: number, height: number) =>
+  oldStore(oldResumes().map((one) => ({ ...one, basics: { ...one.basics, photo: `data:image/png;base64,${png(width, height, () => [noise(), noise(), noise(), 255]).buffer.toString("base64")}` } })));
+const lengthOf = (page: Page, key: string) => page.evaluate((name) => (localStorage.getItem(name) ?? "").length, key);
+
+test("large photos are not kept twice, so the classic design has room to go on", async ({ page }) => {
+  await openWith(page, withPhotos(560, 400));
+  await expect(onPaper(page, "Ottilie Zwirn-Łódźka")).toBeVisible();
+  await expect.poll(() => lengthOf(page, V2)).toBeGreaterThan(100);
+  expect(await lengthOf(page, V1)).toBeGreaterThan(1_700_000);
+  expect(await lengthOf(page, V2)).toBeLessThan(5_000);
+  await page.reload();
+  await settle(page);
+  await expect(paper(page).locator("img")).toHaveCount(1);
+  await choose(page, RESUME_MENU, "Night shifts");
+  await expect(onPaper(page, "Night Porter")).toBeVisible();
+});
+
 test("photos that do not fit twice into the storage are only kept once", async ({ page }) => {
-  // Noise cannot be packed, so these are 1.5 million letters each. A browser keeps about 5.2 million for a site: the
-  // classic design has its two photos there, and there is no room for a second copy of both.
-  let seed = 2_463_534_242;
-  const noise = () => {
-    seed ^= seed << 13;
-    seed ^= seed >>> 17;
-    seed ^= seed << 5;
-    return seed & 255;
-  };
-  const photos = [1, 2].map(() => `data:image/png;base64,${png(700, 470, () => [noise(), noise(), noise(), 255]).buffer.toString("base64")}`);
-  for (const photo of photos) expect(photo.length).toBeGreaterThan(1_400_000);
-  await openWith(page, oldStore(oldResumes().map((one, i) => ({ ...one, basics: { ...one.basics, photo: photos[i] } }))));
+  // These are 1.5 million letters each. A browser keeps about 5.2 million for a site: the classic design has
+  // its two photos there, and there is no room for a second copy of both.
+  await openWith(page, withPhotos(700, 470));
+  expect(await lengthOf(page, V1)).toBeGreaterThan(2_800_000);
   await expect(onPaper(page, "Ottilie Zwirn-Łódźka")).toBeVisible();
   await choose(page, RESUME_MENU, "Night shifts");
   await field(page, "Professional title").fill("Porter");
   await field(page, "Professional title").fill("Night Porter");
   await expect(warning(page)).toHaveCount(0);
   await saved(page);
-  expect(await page.evaluate((key) => (localStorage.getItem(key) ?? "").length, V2)).toBeLessThan(1_700_000);
+  expect(await lengthOf(page, V2)).toBeLessThan(1_700_000);
   await page.reload();
   await settle(page);
   await expect(onPaper(page, "Night Porter")).toBeVisible();

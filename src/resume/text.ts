@@ -81,16 +81,14 @@ export function parseDate(raw: string): ParsedDate | null {
 
 /** Words for an end that has not come yet. People type them, although there is a box to tick. */
 const NOW = new Set(["now", "present", "today", "current", "currently", "ongoing", "to date"]);
-const isHere = (word: string): boolean => word === pageWord("Present").toLocaleLowerCase();
-export function isNow(raw: string): boolean {
-  const word = raw.trim().toLocaleLowerCase();
-  return NOW.has(word) || isHere(word);
-}
+const lower = (word: string): string => word.trim().toLocaleLowerCase(pageLocale());
+const isHere = (raw: string): boolean => lower(raw) === lower(pageWord("Present"));
+export const isNow = (raw: string): boolean => NOW.has(raw.trim().toLowerCase()) || isHere(raw);
 
 export function formatDate(raw: string, format: DateFormat): string {
   const d = parseDate(raw);
   // "Heute" on a page in German is "Present" once the dates are in English.
-  if (!d) return isHere(raw.trim().toLocaleLowerCase()) ? t("Present") : raw.trim();
+  if (!d) return isHere(raw) ? t("Present") : raw.trim();
   if (format === "YYYY" || d.month === 0) return String(d.year);
   if (format === "MM/YYYY") return `${String(d.month).padStart(2, "0")}/${d.year}`;
   if (locale() !== "en") {

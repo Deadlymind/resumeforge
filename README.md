@@ -11,7 +11,7 @@ A resume for the seven seconds it gets. Write on one side, see the finished page
 **The paper**
 
 - Five designs, eight font pairings and any accent colour, on A4 or US Letter. Changing the design keeps every word.
-- The page breaks in the editor are the page breaks of the file. A heading never stands alone at the foot of a page, a job title stays with its first line, and no line is cut through.
+- The page breaks in the editor are the page breaks of the file. A heading never stands alone at the foot of a page, a job title stays with its first line, the last point of a job is never alone at the top of the next page, and no line is cut through.
 - Fit to one or two pages: spacing, margins and type size shrink within good limits, never below 9 pt. If that is not enough, the app says how many pages there would be and changes nothing.
 - A click on the paper opens the field that the words come from.
 
@@ -33,7 +33,7 @@ A resume for the seven seconds it gets. Write on one side, see the finished page
 - Duplicate a resume for another job, note the company and the role, and compare two versions word by word.
 - Undo and redo for every resume. Deleted ones can be brought back for a moment.
 - Two tabs do not write over each other. When the storage of the browser is full, the app says so and offers a backup.
-- 20 languages, light and dark, keyboard shortcuts (press `?`), and it works offline once it has been opened.
+- 20 languages, light and dark, keyboard shortcuts (press `?`), and it works offline once it has been opened. Somebody who writes an English resume on a page in another language gets English dates and headings with one click.
 
 ## Two designs
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { t } from "@/i18n";
 import { copy, toast } from "@/kit";
 import { settingsDiff } from "@/resume/compare";
 import { fitTo } from "@/resume/fit";
 import { importResumes } from "@/resume/io";
 import { ops, type Update } from "@/resume/ops";
+import { blocksOf, outlineOf } from "@/resume/outline";
 import { fileToPhoto } from "@/resume/photo";
 import { store } from "@/resume/store";
 import type { Resume } from "@/resume/types";
@@ -51,6 +52,8 @@ export interface Actions {
   busy: boolean;
   /** Which sheets the main button saves. */
   sheaf: Sheaf;
+  /** Nothing has been written yet. The pale words on the paper are not this person's own. */
+  empty: boolean;
   pdf: () => void;
   both: () => void;
   word: () => void;
@@ -68,6 +71,12 @@ export interface Actions {
 export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Actions {
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
+  const empty = useMemo(() => sheaf === "resume" && !blocksOf(outlineOf(resume)).length, [resume, sheaf]);
+  /** Whether there are words to do something with. If not, it says so. */
+  const hasWords = (): boolean => {
+    if (empty) toast(t("The page is still empty."), { description: t("The pale words on it are only an example. Write your name first.") });
+    return !empty;
+  };
 
   const run = async (work: () => Promise<unknown>, failed: string) => {
     if (running.current) return;
@@ -112,13 +121,24 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
   return {
     busy,
     sheaf,
-    pdf: () => void run(() => savePdf(resume, sheaf), noPdf),
+    empty,
+    pdf: () => {
+      if (hasWords()) void run(() => savePdf(resume, sheaf), noPdf);
+    },
     both: () => void run(() => savePdf(resume, "letter", "resume"), noPdf),
-    word: () => void run(() => saveWord(resume, sheaf), t("The Word file could not be created.")),
-    text: () => saveText(resume, sheaf),
-    copyText: () => void copy(plainText(resume, sheaf), t("Copied as plain text")),
+    word: () => {
+      if (hasWords()) void run(() => saveWord(resume, sheaf), t("The Word file could not be created."));
+    },
+    text: () => {
+      if (hasWords()) saveText(resume, sheaf);
+    },
+    copyText: () => {
+      if (hasWords()) void copy(plainText(resume, sheaf), t("Copied as plain text"));
+    },
     backup: () => saveBackup(resume),
-    print: () => window.print(),
+    print: () => {
+      if (hasWords()) window.print();
+    },
     fit: (pages) => void run(() => fit(pages), t("The pages could not be counted.")),
     file: async () => [new File([await pdfOf(resume, sheaf)], nameOf(resume, "pdf", sheaf), { type: "application/pdf" })],
     take: (files) => {

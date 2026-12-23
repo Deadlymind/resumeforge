@@ -149,7 +149,7 @@ export function DocumentBar(props: BarProps) {
         <button type="button" className="icon-button bar-copy" aria-label="Copy as plain text" title="Copy as plain text" onClick={actions.copyText}>
           <Copy size={19} strokeWidth={1.9} aria-hidden="true" />
         </button>
-        <SendMenu iconOnly iconSize={19} className="icon-button bar-send" like={{ name: nameOf(resume, "pdf", actions.sheaf), type: "application/pdf" }} make={actions.file} />
+        <SendMenu iconOnly iconSize={19} className="icon-button bar-send" like={{ name: nameOf(resume, "pdf", actions.sheaf), type: "application/pdf" }} make={actions.file} idle={actions.empty ? t("The page is still empty.") : undefined} />
         <MoreExports actions={actions} letter={Boolean(resume.letter)} />
         <DownloadButton actions={actions} className="bar-save" />
       </div>

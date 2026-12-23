@@ -18,7 +18,7 @@ export default function EditorPage() {
       {FIRST.map((name) => (
         <link key={name} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={`/fonts/${name}.woff2`} />
       ))}
-      <Header />
+      <Header tight />
       <main id="content" className="editor">
         <h1 className="visually-hidden">Resume editor</h1>
         <script dangerouslySetInnerHTML={{ __html: `${WAIT};${FIT}` }} />

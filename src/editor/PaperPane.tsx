@@ -111,10 +111,10 @@ export function PaperPane({ outline, letter, breaks, fit, view, setView, current
               <MarksContext value={marks}>
                 <Leaves resume={resume} outline={outline} letter={letter} breaks={breaks} zoom={zoom} current={pointed ?? current} />
               </MarksContext>
-              {blocks.size === 0 && (
+              {(blocks.size === 0 || (letter && !resume.letter)) && (
                 // An empty sheet shows where the words will stand, in the design that is chosen.
                 <div className="ghost" aria-hidden="true">
-                  <Mini resume={resume} template={resume.settings.template} />
+                  <Mini resume={resume} template={resume.settings.template} letter={letter} />
                 </div>
               )}
             </div>

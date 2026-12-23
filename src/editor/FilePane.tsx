@@ -11,8 +11,8 @@ import { placeOf, useBench } from "./bench";
 
 /** What a finding means for somebody who hopes to be found. */
 function said({ id, found, unclear }: Finding): string {
-  if (id === "sections") return unclear.length ? t("Not every program knows this heading: {names}", { names: unclear.join(", ") }) : "";
-  if (id === "dates") return unclear.length ? t("No date it can read: {names}", { names: unclear.join(", ") }) : "";
+  if (id === "sections" && unclear.length) return t("Not every program knows this heading: {names}", { names: unclear.join(", ") });
+  if (id === "dates" && unclear.length) return t("No date it can read: {names}", { names: unclear.join(", ") });
   return found.length ? "" : t("Not found");
 }
 
@@ -46,28 +46,30 @@ export function FilePane({ outline, breaks }: { outline: Outline; breaks: Breaks
           </section>
         ))}
       </div>
-      <aside className="file-side" aria-label="What software finds">
-        <h2>What it finds</h2>
-        <dl className="finds">
-          {found.map((one) => {
-            const note = said(one);
-            return (
-              <div key={one.id}>
-                <dt>{one.label}</dt>
-                <dd data-user-content="">
-                  {one.found.join(", ")}
-                  {note && <span className="finds-note">{note}</span>}
-                </dd>
-              </div>
-            );
-          })}
-        </dl>
-        <button type="button" className="btn btn-small btn-quiet" disabled={!text.length} onClick={() => void copy(text.join("\n"))}>
-          <Copy size={17} strokeWidth={1.9} aria-hidden="true" />
-          Copy this text
-        </button>
-        <p className="hint">These are the simple rules that such programs share. What a particular one makes of your file, nobody outside can promise.</p>
-      </aside>
+      {text.length > 0 && (
+        <aside className="file-side" aria-label="What software finds">
+          <h2>What it finds</h2>
+          <dl className="finds">
+            {found.map((one) => {
+              const note = said(one);
+              return (
+                <div key={one.id}>
+                  <dt>{one.label}</dt>
+                  <dd data-user-content="">
+                    {one.found.join(", ")}
+                    {note && <span className="finds-note">{note}</span>}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <button type="button" className="btn btn-small btn-quiet" onClick={() => void copy(text.join("\n"))}>
+            <Copy size={17} strokeWidth={1.9} aria-hidden="true" />
+            Copy this text
+          </button>
+          <p className="hint">These are the simple rules that such programs share. What a particular one makes of your file, nobody outside can promise.</p>
+        </aside>
+      )}
     </div>
   );
 }

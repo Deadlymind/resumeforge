@@ -40,6 +40,10 @@ describe("the check", () => {
     expect(check({ advert: "- Managing queues\n- GDPR\n- Handover" })).toEqual(["GDPR: yes", "queues: yes", "Handover: yes"]);
     expect(check({ added: ["databases inventory"] })).toEqual(["databases inventory: yes"]);
     expect(check({ added: ["register"] })).toEqual(["register: yes"]);
+    // The example on the FAQ page.
+    const resume = demoResume();
+    resume.basics.headline = "Budget management for a lost property office";
+    expect(checkAdvert({ ...NO_JOB, added: ["managing budgets", "managing hotels"] }, outlineOf(resume)).map((term) => term.places.length)).toEqual([1, 0]);
   });
   it("does not find a word inside of another one", () => {
     expect(check({ added: ["age", "rain", "Java"] })).toEqual(["age: no", "rain: no", "Java: no"]);

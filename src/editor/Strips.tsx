@@ -20,7 +20,7 @@ export function Strips({ example, onOpenFile }: { example: boolean; onOpenFile: 
               Start with an empty page
             </button>
             <button type="button" className="text-button" onClick={onOpenFile}>
-              Open a file
+              Open a backup
             </button>
           </div>
         </div>

@@ -121,7 +121,7 @@
   padding-top: 18px;
   border-top: 1px solid var(--line);
 }
-.hero-stuck {
+.hero-stuck > h2 {
   margin-block: 34px 10px;
   font-size: 1.4rem;
   letter-spacing: -0.008em;
@@ -147,8 +147,9 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "say"
+      "clock"
       "page"
-      "time"
+      "stuck"
       "choices";
     grid-template-rows: none;
     gap: 22px;
@@ -163,8 +164,10 @@
     gap: 6px 22px;
   }
   .hero-page {
+    /* The place of the spot counts from the left, whatever way the language runs. */
+    direction: ltr;
     --wide-page: max(640px, 100cqw);
-    --window: min(430px, 52dvh);
+    --window: min(430px, 46dvh);
     height: var(--window);
     margin-inline: calc(-1 * var(--side));
     container-type: inline-size;
@@ -179,14 +182,35 @@
     translate: clamp(100cqw - var(--wide-page), 50cqw - var(--x) * var(--wide-page), 0px)
       clamp(var(--window) - var(--wide-page) * 1.4142, var(--window) * 0.42 - var(--y) * var(--wide-page) * 1.4142, 0px);
   }
-  .hero-time {
-    padding-top: 2px;
+  /* "Press play", says the text, so the button follows it, and the page moves right below. */
+  .hero-time,
+  .hero .clock-row {
+    display: contents;
+  }
+  .hero .clock {
+    grid-area: clock;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero .clock-time {
+    order: 1;
+  }
+  .hero .clock-time > .serif {
+    font-size: 2.3rem;
   }
   .hero-stuck {
-    margin-top: 22px;
+    grid-area: stuck;
   }
-  .clock-time > .serif {
-    font-size: 3.4rem;
+  .hero-stuck > h2 {
+    margin-top: 4px;
+  }
+}
+/* The headline has said what is counted here. */
+@media (max-width: 479px) {
+  .hero .clock-time > :last-child {
+    display: none;
   }
 }
 @media (max-width: 420px) {

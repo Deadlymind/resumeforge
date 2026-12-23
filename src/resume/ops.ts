@@ -30,9 +30,9 @@ export const ops = {
   letter: (patch: Partial<Letter>) => (r: Resume): Resume => ({ ...r, letter: edited(r.letter ?? newLetter(), patch) }),
   removeLetter: () => (r: Resume): Resume => ({ ...r, letter: null }),
 
-  addLink: () => (r: Resume): Resume => ({
+  addLink: (id: string) => (r: Resume): Resume => ({
     ...r,
-    basics: { ...r.basics, links: [...r.basics.links, { id: newId(), label: "", url: "" }] },
+    basics: { ...r.basics, links: [...r.basics.links, { id, label: "", url: "" }] },
   }),
   patchLink: (id: string, patch: { label?: string; url?: string }) => (r: Resume): Resume => ({
     ...r,

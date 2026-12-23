@@ -2,6 +2,8 @@
 // What the editor opens with: the panel, and whatever the address asks for. Both live outside of React,
 // because the address is only known in the browser, after the page from the server has been taken over.
 import { useSyncExternalStore } from "react";
+import { t } from "@/i18n";
+import { toast } from "@/kit";
 import { blankResume, newId, SECTION_KINDS, TEMPLATES } from "@/resume/defaults";
 import { ops } from "@/resume/ops";
 import { isBlank } from "@/resume/outline";
@@ -61,7 +63,10 @@ export function keepExample(resume: Resume): void {
 
 export function duplicate(resume: Resume, job?: Job): Resume | null {
   keepExample(resume);
-  return store.duplicate(resume.id, job);
+  const copy = store.duplicate(resume.id, job);
+  // The two look the same, and on a phone their names are cut before "(copy)".
+  if (copy) toast(t("“{name}” is open now.", { name: copy.name }), { description: t("What you change here leaves the original as it is.") });
+  return copy;
 }
 
 const isUntouched = ({ basics, sections, letter, job }: Resume): boolean =>

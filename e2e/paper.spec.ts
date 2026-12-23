@@ -7,7 +7,7 @@ import type { Resume, TemplateId } from "../src/resume/types";
 import { openReader, type ReadPdf, readPdf } from "./pdf";
 import { choose, dense, downloaded, kept, longResume, MORE_MENU, onPaper, openWith, paper, pick, unzip } from "./resumes";
 import { png } from "./samples";
-import { report, shoot, watch } from "./site";
+import { report, settle, shoot, watch } from "./site";
 
 const TEMPLATES: readonly TemplateId[] = ["classic", "modern", "compact", "minimal", "banner"];
 
@@ -168,6 +168,36 @@ test("fit to one page keeps every word, and one undo takes it back", async ({ pa
   await page.getByRole("button", { name: "Fit to one page" }).last().click();
   await expect(page.getByText("This is too much for one page.")).toBeVisible();
   await expect(size).toHaveValue("12");
+});
+
+test.describe("without a connection", () => {
+  test.use({ serviceWorkers: "allow" });
+  test("every design, a typeface that was never on the screen, and every kind of file", async ({ page, context }) => {
+    test.setTimeout(150_000);
+    await page.goto("/editor/");
+    await page.waitForFunction(() => document.documentElement.dataset.offline === "ready", undefined, { timeout: 60_000 });
+    await context.setOffline(true);
+    await page.goto("/editor/");
+    await settle(page);
+    const made: Buffer[] = [];
+    await page.getByRole("tab", { name: "Design" }).click();
+    for (const design of ["Classic", "Modern", "Compact", "Minimal", "Banner"]) {
+      await pick(page, "Template", design);
+      made.push(await pdfOf(page));
+    }
+    await page.getByRole("group", { name: "Font pairing" }).getByRole("radio", { name: /^EB Garamond/ }).check();
+    made.push(await pdfOf(page));
+    const word = await downloaded(page, () => choose(page, MORE_MENU, "Word file (.docx)"));
+    expect(Object.keys(unzip(word.data))).toContain("word/document.xml");
+    await context.setOffline(false);
+    const reader = await openReader(context);
+    for (const data of made) {
+      const pdf = await readPdf(reader, data);
+      expect(wordsOf(pdf)).toContain(dense("Raised the return rate from 18% to 63%"));
+      expect(pdf.missing).toEqual([]);
+    }
+    expect(made.at(-1)?.toString("latin1")).toContain("+ebgaramond");
+  });
 });
 
 test("the Word file has every word, real headings and working links", async ({ page }) => {

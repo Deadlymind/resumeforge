@@ -5,7 +5,7 @@ import { demoResume } from "../src/resume/sample";
 import { openReader, readPdf } from "./pdf";
 import { choose, dense, downloaded, field, kept, MORE_MENU, onPaper, openWith, paper, pick, readKept, RESUME_MENU, saved, V1, warning } from "./resumes";
 import { png } from "./samples";
-import { settle, shoot, watch } from "./site";
+import { calm, settle, shoot, torn, watch } from "./site";
 
 test("write a resume, undo, redo, and find it again", async ({ page }) => {
   const problems = watch(page);
@@ -56,6 +56,10 @@ test("add a job, put it at the top, delete it and bring it back", async ({ page 
   await field(page, "Full name").fill("Ottilie Zwirn");
   await page.getByRole("button", { name: /^Work experience/ }).click();
   await page.getByRole("button", { name: "Add position" }).click();
+  // Somebody who is not sure presses again: one empty entry is enough.
+  await page.getByRole("button", { name: "Add position" }).click();
+  await expect(page.locator(".entry")).toHaveCount(1);
+  await expect(field(page, "Job title")).toBeFocused();
   await field(page, "Job title").fill("Night Porter");
   await field(page, "Employer").fill("Station Hotel");
   await field(page, "Start").fill("3/2019");
@@ -80,6 +84,55 @@ test("add a job, put it at the top, delete it and bring it back", async ({ page 
   await expect(paper(page).locator(".rf-title")).toHaveText(["Night Porter"]);
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(paper(page).locator(".rf-title")).toHaveText(["Lamplighter", "Night Porter"]);
+});
+
+test("an empty page says so and is not saved as a file, and the letter shows a letter as its example", async ({ page }) => {
+  await page.goto("/editor/?new=1");
+  await settle(page);
+  const files: string[] = [];
+  page.on("download", (file) => files.push(file.suggestedFilename()));
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  await expect(page.getByText("The page is still empty.")).toBeVisible();
+  await choose(page, MORE_MENU, "Word file (.docx)");
+  await page.waitForTimeout(600);
+  expect(files).toEqual([]);
+  await expect(page.locator(".ghost")).toContainText("Raised the return rate");
+  await pick(page, "What the paper shows", "What software reads");
+  await expect(page.locator(".file")).toHaveText("Nothing yet. The words appear here as you write them.");
+  await page.getByRole("tab", { name: "Letter" }).click();
+  await expect(page.locator(".ghost")).toContainText("Dear hiring team,");
+  await expect(page.locator(".ghost")).not.toContainText("Raised the return rate");
+  await shoot(page, "empty-letter");
+  // With a name there is something to take away.
+  await page.getByRole("tab", { name: "Write" }).click();
+  await field(page, "Full name").fill("Ottilie Zwirn");
+  const { name } = await downloaded(page, () => page.getByRole("button", { name: "Download PDF" }).click());
+  expect(name).toBe("Ottilie Zwirn Resume.pdf");
+});
+
+test("a new link is ready for typing, and a link or a photo that goes by mistake comes back", async ({ page }) => {
+  await openWith(page, kept(demoResume()));
+  const labels = page.getByRole("textbox", { name: "Link label" });
+  await page.getByRole("button", { name: "Add link" }).click();
+  await page.getByRole("button", { name: "Add link" }).click();
+  await expect(labels).toHaveCount(2);
+  await expect(labels.last()).toBeFocused();
+  await page.keyboard.type("Talks");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("talks.example/odile");
+  await expect(onPaper(page, "talks.example/odile")).toBeVisible();
+  await page.getByRole("button", { name: "Remove link" }).first().click();
+  await expect(paper(page)).not.toContainText("linkedin.com");
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(onPaper(page, "linkedin.com/in/odile-fenwick-example")).toBeVisible();
+  await expect(onPaper(page, "talks.example/odile")).toBeVisible();
+
+  await page.locator("input[type=file][accept*=webp]:not([accept*=json])").setInputFiles(png(300, 300));
+  await expect(page.getByAltText("Your photo")).toBeVisible();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
+  await expect(page.getByAltText("Your photo")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(page.getByAltText("Your photo")).toBeVisible();
 });
 
 test("a click on the paper opens the field, with the cursor on its line", async ({ page }) => {
@@ -139,6 +192,7 @@ test("a version for another job, and what is different in it", async ({ page }) 
   await openWith(page, kept(demoResume()));
   await page.getByRole("tab", { name: "Job advert" }).click();
   await page.getByRole("button", { name: "Duplicate for another job" }).click();
+  await expect(page.getByText("“Sample resume (copy)” is open now.")).toBeVisible();
   await expect(field(page, "Company")).toHaveValue("");
   await expect(field(page, "Company")).toBeFocused();
   await expect(page.getByRole("button", { name: RESUME_MENU })).toContainText("Sample resume (copy)");
@@ -367,8 +421,69 @@ test("the whole of it without a mouse", async ({ page }) => {
   expect(name).toBe("Ottilie Zwirn Resume.pdf");
 });
 
+test("every panel and every view fits the narrowest phone, also with long words", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto("/editor/");
+  await settle(page);
+  const wrong: string[] = [];
+  for (const lang of ["en", "de", "ru", "ar"]) {
+    if (lang !== "en") {
+      await page.evaluate((wanted) => window.dispatchEvent(new CustomEvent("loadout-select", { detail: wanted })), lang);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+    }
+    await calm(page);
+    const look = async (where: string) => {
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (wide > 320) wrong.push(`${lang}, ${where}: ${wide} px wide`);
+      for (const word of await torn(page)) wrong.push(`${lang}, ${where}: ${word}`);
+    };
+    for (const i of [1, 2, 3, 0]) {
+      await page.getByRole("tab").nth(i).click();
+      await look(`panel ${i + 1}`);
+    }
+    await page.locator(".dock > button").nth(1).click();
+    for (const i of [1, 2, 0]) {
+      await page.locator(".desk-head label").nth(i).click();
+      await look(`view ${i + 1}`);
+    }
+    await page.locator(".dock > button").nth(0).click();
+  }
+  expect(wrong).toEqual([]);
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the first screen plays without scrolling, and the page follows the eye", async ({ page }) => {
+    await page.goto("/");
+    await settle(page);
+    /** Where the spot stands in the window, as shares of its width and height. */
+    const spot = () =>
+      page.evaluate(() => {
+        const box = (css: string) => (document.querySelector(css) as HTMLElement).getBoundingClientRect();
+        const [root, pane, sheet] = [document.querySelector(".hero") as HTMLElement, box(".hero-page"), box(".hero-sheet")];
+        const at = (name: string) => Number(root.style.getPropertyValue(name));
+        return { x: (sheet.left + at("--x") * sheet.width - pane.left) / pane.width, y: (sheet.top + at("--y") * sheet.height - pane.top) / pane.height };
+      });
+    for (const lang of ["en", "ar"]) {
+      if (lang !== "en") {
+        await page.evaluate((wanted) => window.dispatchEvent(new CustomEvent("loadout-select", { detail: wanted })), lang);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        await calm(page);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const play = page.locator(".hero .clock-play");
+      await expect(play).toBeInViewport({ ratio: 1 });
+      await play.tap();
+      for (let i = 0; i < 4; i++) {
+        await page.waitForTimeout(700);
+        const { x, y } = await spot();
+        expect([x > 0 && x < 1, y > 0 && y < 1], `${lang}: the spot stands at ${x.toFixed(2)} and ${y.toFixed(2)}`).toEqual([true, true]);
+      }
+      await play.tap();
+      await shoot(page, `phone-playing-${lang}`);
+    }
+  });
 
   test("write, look at the paper, and take the file", async ({ page }) => {
     const problems = watch(page);

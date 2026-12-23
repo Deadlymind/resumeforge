@@ -1,15 +1,15 @@
 /* The workspace: the form at one side, the paper on the desk, and notes in its margin. */
 
 /* The page is a place to work on: it fills the window, and its two halves scroll on their own. */
-.site-head:has(+ .editor) > .wrap {
+.site-head.is-tight > .wrap {
   max-width: none;
 }
 @media (min-width: 721px) {
-  .site-head:has(+ .editor) > .wrap {
+  .site-head.is-tight > .wrap {
     min-height: 58px;
     padding-inline: 22px 14px;
   }
-  .site-head:has(+ .editor) .brand img {
+  .site-head.is-tight .brand img {
     width: 32px;
     height: 32px;
   }
@@ -914,6 +914,8 @@ button.note-text:hover {
   font-size: 1rem;
   line-height: 1.2;
   text-align: center;
+  overflow-wrap: normal;
+  hyphens: manual;
 }
 .templates .mini {
   outline: 1px solid var(--line);
@@ -971,11 +973,14 @@ button.note-text:hover {
   outline-offset: 3px;
 }
 .colours-own {
-  display: grid;
-  grid-template-columns: auto auto 7em minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
   margin-block-start: 14px;
+}
+.colours-own > .control {
+  width: 7em;
 }
 .colours-own label {
   font-size: 0.98rem;
@@ -1316,7 +1321,7 @@ button.note-text:hover {
     z-index: 12;
     bottom: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.1fr);
+    grid-template-columns: repeat(2, minmax(min-content, 1fr)) minmax(min-content, 1.1fr);
     align-items: center;
     padding-inline: 6px;
     padding-block-end: env(safe-area-inset-bottom);
@@ -1337,6 +1342,8 @@ button.note-text:hover {
     color: var(--muted);
     font-weight: 600;
     line-height: 1.15;
+    overflow-wrap: normal;
+    hyphens: manual;
   }
   .dock > [aria-pressed]::before {
     content: "";
@@ -1434,6 +1441,9 @@ button.note-text:hover {
   .look-side .clock-time > .serif {
     font-size: 2.6rem;
   }
+  .desk-scroll:not([data-beside]) .clock-time > :last-child {
+    display: none;
+  }
   .clock-play {
     min-width: 0;
   }
@@ -1460,6 +1470,26 @@ button.note-text:hover {
   }
   .colours-row label {
     height: 46px;
+  }
+}
+
+/* Half a line of a phone has no room for a job title, and on the narrowest ones none for a telephone number. */
+@media (max-width: 559px) {
+  .advert-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 349px) {
+  .fold-body,
+  .only,
+  .letter-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .templates {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .desk-head .segments label {
+    padding-inline: 7px;
   }
 }
 

@@ -21,10 +21,11 @@ function Links({ pages, onFollow }: { pages: readonly (typeof PAGES)[number][]; 
   ));
 }
 
-export function Header() {
+/** `tight` is for a page that fills the window. It is a class of its own: `:has()` would only see the page once it is there. */
+export function Header({ tight }: { tight?: boolean }) {
   const menu = useRef<HTMLElement>(null);
   return (
-    <header className="site-head">
+    <header className={tight ? "site-head is-tight" : "site-head"}>
       <a className="skip" href="#content">
         Skip to content
       </a>

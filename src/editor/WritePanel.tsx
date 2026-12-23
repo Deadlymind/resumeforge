@@ -13,6 +13,7 @@ import { Segments, Switch, TextField } from "./fields";
 import { NotesHere } from "./Notes";
 import { SectionCard } from "./SectionCard";
 import { SortableList } from "./Sortable";
+import { useUndoToast } from "./undo";
 
 /** A heading that opens and closes what belongs to it. */
 export function Fold({ open, onToggle, lead, title, detail, tools, dimmed, children }: { open: boolean; onToggle: () => void; lead?: ReactNode; title: string; detail?: ReactNode; tools?: ReactNode; dimmed?: boolean; children: ReactNode }) {
@@ -54,6 +55,7 @@ const SHAPES: readonly { id: PhotoShape; label: string }[] = [
 
 function Photo() {
   const { resume, update } = useBench();
+  const undoable = useUndoToast();
   const input = useRef<HTMLInputElement>(null);
   const { photo } = resume.basics;
   const { showPhoto, photoShape } = resume.settings;
@@ -88,7 +90,14 @@ function Photo() {
             {photo ? "Replace photo" : "Add photo"}
           </button>
           {photo && (
-            <button type="button" className="text-button" onClick={() => update(ops.basics({ photo: "" }))}>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => {
+                update(ops.basics({ photo: "" }));
+                undoable(t("Removed the photo"));
+              }}
+            >
               Remove
             </button>
           )}
@@ -106,9 +115,20 @@ function Photo() {
 }
 
 function Basics() {
-  const { resume, update } = useBench();
+  const { resume, update, goTo } = useBench();
+  const undoable = useUndoToast();
   const { basics } = resume;
   const set = (field: "name" | "headline" | "email" | "phone" | "location" | "website") => (value: string) => update(ops.basics({ [field]: value }), `basics.${field}`);
+  const addLink = () => {
+    const empty = basics.links.find((link) => !link.label.trim() && !link.url.trim());
+    const id = empty?.id ?? newId();
+    if (!empty) update(ops.addLink(id));
+    goTo({ panel: "write", section: BASICS, field: `basics.${id}.label` });
+  };
+  const removeLink = (id: string, title: string) => {
+    update(ops.removeLink(id));
+    if (title) undoable(t("Removed “{title}”", { title }));
+  };
   return (
     <>
       <TextField field="basics.name" label="Full name" value={basics.name} placeholder="Amelia Hartwell" autoComplete="name" onChange={set("name")} wide />
@@ -122,14 +142,14 @@ function Basics() {
         <legend className="label">Other links</legend>
         {basics.links.map((link) => (
           <div key={link.id} className="link-row">
-            <input className="control" aria-label="Link label" translate="no" dir="auto" value={link.label} placeholder="LinkedIn" autoComplete="off" onChange={(event) => update(ops.patchLink(link.id, { label: event.target.value }), `${link.id}.label`)} />
+            <input className="control" aria-label="Link label" translate="no" dir="auto" data-field={`basics.${link.id}.label`} value={link.label} placeholder="LinkedIn" autoComplete="off" onChange={(event) => update(ops.patchLink(link.id, { label: event.target.value }), `${link.id}.label`)} />
             <input className="control" aria-label="Link address" translate="no" dir="auto" inputMode="url" data-field={`basics.${link.id}`} value={link.url} placeholder="linkedin.com/in/you" autoComplete="off" onChange={(event) => update(ops.patchLink(link.id, { url: event.target.value }), `${link.id}.url`)} />
-            <button type="button" className="icon-button" aria-label="Remove link" title="Remove link" onClick={() => update(ops.removeLink(link.id))}>
+            <button type="button" className="icon-button" aria-label="Remove link" title="Remove link" onClick={() => removeLink(link.id, link.label.trim() || link.url.trim())}>
               <X size={18} strokeWidth={1.9} aria-hidden="true" />
             </button>
           </div>
         ))}
-        <button type="button" className="text-button add" onClick={() => update(ops.addLink())}>
+        <button type="button" className="text-button add" onClick={addLink}>
           <Plus size={18} strokeWidth={2} aria-hidden="true" />
           Add link
         </button>
