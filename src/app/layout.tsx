@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
+import { Source_Sans_3 } from "next/font/google";
 import { DesignArrives } from "@/design/arrive";
 import { Arrive } from "@/kit/Arrive";
 import { SITE } from "@/lib/site";
@@ -7,8 +7,6 @@ import { Shell } from "@/shell/Shell";
 import { LanguageRuntime } from "./language";
 import "./globals.css";
 
-// Source Serif has a cut for headings and one for text; the browser takes the right one for each size.
-const serif = Source_Serif_4({ subsets: ["latin"], axes: ["opsz"], display: "swap", variable: "--font-serif" });
 const sans = Source_Sans_3({ subsets: ["latin"], display: "swap", variable: "--font-sans" });
 
 const card = { url: "/social/en.png", width: 1200, height: 630 };
@@ -36,7 +34,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={sans.variable}>
       <head>
         <DesignArrives here="new" />
       </head>

@@ -1,5 +1,3 @@
-@import "./fonts.css";
-
 /*
  * The paper. All sizes are in em of the body text, or in --u, which is one CSS pixel at full size.
  * The PDF is drawn from what the browser lays out here: plain colours only, no pseudo-elements, no
@@ -50,7 +48,7 @@
   font-style: italic;
 }
 /* These alphabets need more room between their lines. */
-.rf-root:is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
+.rf-root:is(:lang(ar), :lang(fa), :lang(ur), :lang(hi), :lang(bn)) {
   line-height: max(1.55, var(--rf-leading));
 }
 

@@ -163,7 +163,7 @@
     gap: 6px 22px;
   }
   .hero-page {
-    --wide-page: 640px;
+    --wide-page: max(640px, 100cqw);
     --window: min(430px, 52dvh);
     height: var(--window);
     margin-inline: calc(-1 * var(--side));
@@ -173,7 +173,7 @@
     background: var(--sheet);
   }
   .hero-sheet {
-    width: max(var(--wide-page), 100cqw);
+    width: var(--wide-page);
     box-shadow: none;
     /* The spot stays in the middle, and the page never leaves its window. */
     translate: clamp(100cqw - var(--wide-page), 50cqw - var(--x) * var(--wide-page), 0px)
@@ -311,8 +311,8 @@
   grid-area: sheet;
 }
 .reader-sheet [data-bk] {
-  opacity: clamp(0.07, var(--b) - var(--at) + 1, 1);
-  transition: opacity 0.18s ease-out;
+  filter: opacity(clamp(0.07, var(--b) - var(--at) + 1, 1));
+  transition: filter 0.18s ease-out;
 }
 .reader-text {
   grid-area: text;

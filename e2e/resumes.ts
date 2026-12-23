@@ -124,8 +124,14 @@ export const dense = (text: string): string => text.normalize("NFC").replace(/[\
 /** The menu of the resume, or the one with more kinds of files. */
 export async function choose(page: Page, menu: RegExp | string, item: string): Promise<void> {
   await page.getByRole("button", { name: menu }).click();
-  await page.getByRole("menuitem", { name: item }).click();
+  await page.getByRole("menuitem", { name: item }).or(page.getByRole("menuitemradio", { name: item })).first().click();
 }
+/** A field of the form. The panel around it may have the same name. */
+export const field = (page: Page, name: string): Locator => page.getByRole("textbox", { name, exact: true });
+/** One of several choices, such as "Compact" under "Template". */
+export const pick = (page: Page, group: string, name: string): Promise<void> => page.getByRole("group", { name: group }).first().getByRole("radio", { name, exact: true }).check();
+/** What the workspace says in a bar across the page. Next.js has an empty one of its own. */
+export const warning = (page: Page): Locator => page.locator(".strip[role=alert]");
 export const RESUME_MENU = /Open resume menu/;
 export const MORE_MENU = "More export options";
 

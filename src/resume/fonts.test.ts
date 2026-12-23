@@ -46,6 +46,8 @@ describe("the typefaces", () => {
 describe("the language of a resume", () => {
   it("comes from its words, not from the page around it", () => {
     expect(voiceOf(saying("ليلى مظلة", "أعادت آلاف المظلات إلى أصحابها"))).toEqual({ language: "ar", dir: "rtl" });
+    expect(voiceOf(saying("پروانه چترساز", "هزاران چتر را به صاحبان آنها بازگرداند"))).toEqual({ language: "fa", dir: "rtl" });
+    expect(voiceOf(saying("אודיל המדומיינת", "החזירה אלפי מטריות לבעליהן"))).toEqual({ language: "he", dir: "rtl" });
     expect(voiceOf(saying("伞小虚", "一个冬天把九千三百只手套还给了失主"))).toEqual({ language: "zh", dir: "ltr" });
     expect(voiceOf(saying("傘野 かり子", "ひと冬で9300個の手袋を持ち主に返しました"))).toEqual({ language: "ja", dir: "ltr" });
     expect(voiceOf(demoResume())).toEqual({ language: "en", dir: "ltr" });

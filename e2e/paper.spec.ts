@@ -5,7 +5,7 @@ import { newItem, newSection } from "../src/resume/defaults";
 import { demoResume } from "../src/resume/sample";
 import type { Resume, TemplateId } from "../src/resume/types";
 import { openReader, type ReadPdf, readPdf } from "./pdf";
-import { choose, dense, downloaded, kept, longResume, MORE_MENU, openWith, paper, unzip } from "./resumes";
+import { choose, dense, downloaded, kept, longResume, MORE_MENU, openWith, paper, pick, unzip } from "./resumes";
 import { png } from "./samples";
 import { report, shoot, watch } from "./site";
 
@@ -15,9 +15,9 @@ const pdfOf = async (page: Page) => (await downloaded(page, () => page.getByRole
 const wordsOf = (pdf: ReadPdf) => dense(pdf.pages.join("\n"));
 /** The words as "What software reads" shows them. */
 async function promised(page: Page): Promise<string> {
-  await page.getByText("What software reads", { exact: true }).click();
+  await pick(page, "What the paper shows", "What software reads");
   const rows = await page.locator(".file-text p").allTextContents();
-  await page.getByText("Page", { exact: true }).click();
+  await pick(page, "What the paper shows", "Page");
   return dense(rows.join("\n"));
 }
 /** A paragraph may go on over the page, with the line at the foot in between: "1 of 2". So the text is compared without these lines. */
@@ -75,7 +75,7 @@ const NAMES: Record<string, { name: string; text: string }> = {
   accents: { name: "Žofie Łódźka-Ångström", text: "Œuvre complète à Saint-Étienne, größere Straßenschäden, İzmir'de çığ, năm việc" },
   cyrillic: { name: "Ёлкин Фёдор Выдуманный", text: "Вернул владельцам 9300 перчаток за одну зиму. Їжак і ґанок" },
   greek: { name: "Οδύσσεια Φανταστική", text: "Επέστρεψε χιλιάδες ομπρέλες στους ιδιοκτήτες τους" },
-  arabic: { name: "ليلى مظلة الخيالية", text: "أعادت آلاف المظلات إلى أصحابها خلال شتاء واحد" },
+  arabic: { name: "ليلى مظلة الخيالية", text: "أعادت آلاف المظلات إلى أصحابها خلال شتاءٍ واحد" },
   chinese: { name: "伞小虚", text: "一个冬天把九千三百只手套还给了失主" },
   japanese: { name: "傘野 かり子", text: "ひと冬で9300個の手袋を持ち主に返しました" },
   korean: { name: "우산 가공인", text: "한 겨울 동안 장갑 9300개를 주인에게 돌려주었습니다" },
@@ -91,10 +91,11 @@ for (const [script, { name, text }] of Object.entries(NAMES)) {
     const pdf = await readPdf(reader, await pdfOf(page));
     await shoot(reader, `pdf-${script}`);
     report(`pdf-${script}`, pdf);
-    const found = dense(pdf.pages.join("\n"));
-    expect(found).toContain(dense(name));
-    // A long line may be read in two pieces, so its words are looked up one by one.
-    for (const word of text.split(/\s+/)) expect(found).toContain(dense(word));
+    // Whole sentences, with the spaces between their words and no others. Chinese and Japanese have none where a line ends.
+    const plain = (words: string) => words.normalize("NFC").replace(/[\u00ad\u200b-\u200f\u2066-\u2069]/g, "").replace(/\s+/g, " ");
+    const found = plain(pdf.pages.join("\n").replaceAll("\n", /[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? "" : " "));
+    expect(found).toContain(plain(name));
+    expect(found).toContain(plain(text));
     expect(pdf.title).toContain(name);
     expect(pdf.missing).toEqual([]);
   });
@@ -155,7 +156,7 @@ test("the Word file has every word, real headings and working links", async ({ p
   const resume = demoResume({ template: "modern" });
   resume.basics.name = 'Odile "O" <Fenwick> & Co';
   await openWith(page, kept(resume));
-  await page.getByText("What software reads", { exact: true }).click();
+  await pick(page, "What the paper shows", "What software reads");
   const { name, data } = await downloaded(page, () => choose(page, MORE_MENU, "Word file (.docx)"));
   expect(name).toMatch(/\.docx$/);
   const files = unzip(data);

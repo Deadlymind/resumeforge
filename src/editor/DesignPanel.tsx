@@ -21,10 +21,21 @@ function Templates() {
       <legend>Template</legend>
       {TEMPLATES.map(({ id, name, blurb }) => (
         <label key={id}>
-          <input type="radio" name="template" checked={resume.settings.template === id} onChange={() => update(ops.settings({ template: id }))} />
+          <input
+            type="radio"
+            name="template"
+            aria-labelledby={`template-${id}`}
+            aria-describedby={`template-${id}-is`}
+            checked={resume.settings.template === id}
+            onChange={() => update(ops.settings({ template: id }))}
+          />
           <Mini resume={later} template={id} />
-          <span className="templates-name">{name}</span>
-          <span className="visually-hidden">{blurb}</span>
+          <span id={`template-${id}`} className="templates-name">
+            {name}
+          </span>
+          <span id={`template-${id}-is`} className="visually-hidden">
+            {blurb}
+          </span>
         </label>
       ))}
       <p className="hint">{TEMPLATES.find((one) => one.id === resume.settings.template)?.blurb}</p>

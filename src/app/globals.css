@@ -1,3 +1,5 @@
+@import "../paper/fonts.css";
+
 /* ResumeForge: a letterhead, a stopwatch, and a warm wash where the eye has been. */
 
 :root {
@@ -29,7 +31,7 @@
   /* Darker than the paper, so that the spot of attention looks lit. */
   --veil: rgb(196 187 186 / 0.62);
 
-  --display: var(--font-serif), "RF Source Serif", Georgia, serif;
+  --display: var(--font-serif, "RF Source Serif"), "RF Source Serif", Georgia, serif;
   --text: var(--font-sans), "RF Source Sans", system-ui, sans-serif;
   --wide: 1328px;
   --side: clamp(16px, 4vw, 56px);
@@ -65,18 +67,24 @@
   --sheet-shadow: 0 0 0 1px rgb(0 0 0 / 0.5), 0 18px 44px -10px rgb(0 0 0 / 0.7);
   --veil: rgb(28 23 25 / 0.68);
 }
+/* A page with large headings, which are set in a cut of their own. It has no box. */
+.large-type {
+  display: contents;
+  --display: var(--font-serif), "RF Source Serif", Georgia, serif;
+  --k-display: var(--display);
+}
 /* Alphabets that the two typefaces do not have. */
-:is(html, .own-type):lang(ja) {
-  --display: var(--font-serif), "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+:is(html, .large-type, .own-type):lang(ja) {
+  --display: var(--font-serif, "RF Source Serif"), "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
 }
-:is(html, .own-type):lang(ko) {
-  --display: var(--font-serif), "Malgun Gothic", "Apple SD Gothic Neo", "Noto Serif CJK KR", sans-serif;
+:is(html, .large-type, .own-type):lang(ko) {
+  --display: var(--font-serif, "RF Source Serif"), "Malgun Gothic", "Apple SD Gothic Neo", "Noto Serif CJK KR", sans-serif;
 }
-:is(html, .own-type):lang(zh) {
-  --display: var(--font-serif), "Microsoft YaHei", "PingFang SC", "Noto Serif CJK SC", sans-serif;
+:is(html, .large-type, .own-type):lang(zh) {
+  --display: var(--font-serif, "RF Source Serif"), "Microsoft YaHei", "PingFang SC", "Noto Serif CJK SC", sans-serif;
 }
-:is(html, .own-type):is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
-  --display: "Loadout Script", var(--font-serif), Georgia, serif;
+:is(html, .large-type, .own-type):is(:lang(ar), :lang(ur), :lang(hi), :lang(bn)) {
+  --display: "Loadout Script", var(--font-serif, "RF Source Serif"), Georgia, serif;
   --text: "Loadout Script", var(--font-sans), system-ui, sans-serif;
 }
 /* language.css gives nearly every element of these four a font. This names the same ones, a little more strongly. */
@@ -359,6 +367,10 @@ legend {
 .site-tools .ld-lang {
   height: 40px;
   border-radius: 2px;
+  font-family: var(--text);
+}
+.site-tools .ld-lang span {
+  font-size: 0.94rem;
 }
 .menu-button {
   display: none;

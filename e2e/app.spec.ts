@@ -1,11 +1,9 @@
 // What people do with ResumeForge: write, change their mind, answer an advert, take a file with them and find everything again.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { demoResume } from "../src/resume/sample";
-import { choose, dense, downloaded, kept, MORE_MENU, onPaper, openWith, paper, readKept, RESUME_MENU, saved, V1 } from "./resumes";
+import { choose, dense, downloaded, field, kept, MORE_MENU, onPaper, openWith, paper, pick, readKept, RESUME_MENU, saved, V1, warning } from "./resumes";
 import { png } from "./samples";
 import { settle, shoot, watch } from "./site";
-
-const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
 
 test("write a resume, undo, redo, and find it again", async ({ page }) => {
   const problems = watch(page);
@@ -41,7 +39,8 @@ test("write a resume, undo, redo, and find it again", async ({ page }) => {
 test("a page that closes right after a key press has kept it", async ({ page }) => {
   await page.goto("/editor/");
   await settle(page);
-  await field(page, "Full name").pressSequentially("x");
+  await field(page, "Full name").press("End");
+  await page.keyboard.type("x");
   await page.reload();
   await settle(page);
   await expect(field(page, "Full name")).toHaveValue("Odile Fenwickx");
@@ -103,7 +102,7 @@ test("notes stand in the margin, lead to their line and can be put aside", async
   await settle(page, 700);
   const margin = page.getByRole("complementary", { name: "Notes" });
   const note = margin.locator("li").first();
-  await expect(note).toContainText("Responsible for");
+  await expect(note).toContainText("Starts with “Responsible”");
   await note.locator(".note-text").click();
   await expect(field(page, "What you did")).toBeFocused();
   await expect(field(page, "What you did")).toHaveValue(/^- Responsible for 1,200 coats/);
@@ -144,7 +143,7 @@ test("a version for another job, and what is different in it", async ({ page }) 
   await page.getByRole("tab", { name: "Write" }).click();
   await field(page, "Professional title").fill("Head of Lost Property");
   await page.getByRole("tab", { name: "Design" }).click();
-  await page.getByRole("group", { name: "Template" }).getByText("Compact", { exact: true }).click();
+  await pick(page, "Template", "Compact");
   await choose(page, RESUME_MENU, "Compare…");
   const dialog = page.getByRole("dialog", { name: "Compare two versions" });
   await expect(dialog.locator("ins").filter({ hasText: "Head of" })).toBeVisible();
@@ -234,7 +233,7 @@ test("plain text is copied and saved in the order of the paper", async ({ page }
   const { name, data } = await downloaded(page, () => choose(page, MORE_MENU, "Plain text (.txt)"));
   expect(name).toBe("Odile Fenwick Resume.txt");
   expect(dense(data.toString("utf8"))).toBe(dense(copied));
-  const order = ["Odile Fenwick", "odile.fenwick@example.com", "Raised the return rate", "Harbour & Quay Ferries", "BA Museum Studies", "Customer service"].map((text) => copied.indexOf(text));
+  const order = ["ODILE FENWICK", "odile.fenwick@example.com", "Raised the return rate", "Harbour & Quay Ferries", "BA Museum Studies", "Customer service"].map((text) => copied.indexOf(text));
   expect(order.every((at, i) => at >= 0 && (i === 0 || at > (order[i - 1] as number)))).toBe(true);
 });
 
@@ -253,7 +252,7 @@ test("full storage is said, a backup is offered, and nothing on the page is lost
   await page.getByRole("button", { name: /^Work experience/ }).click();
   await page.getByRole("button", { name: /^Lost Property Manager/ }).click();
   await field(page, "What you did").fill(`- ${"A long line about umbrellas. ".repeat(90)}`);
-  await expect(page.getByRole("alert")).toContainText("Your last changes are not saved");
+  await expect(warning(page)).toContainText("Your last changes are not saved");
   await shoot(page, "storage-full");
   const { data } = await downloaded(page, () => page.getByRole("button", { name: "Save a backup" }).click());
   expect(data.toString("utf8")).toContain("A long line about umbrellas.");
@@ -261,7 +260,7 @@ test("full storage is said, a backup is offered, and nothing on the page is lost
     for (const key of Object.keys(localStorage)) if (key.startsWith("filler-")) localStorage.removeItem(key);
   });
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(warning(page)).toHaveCount(0);
   await saved(page);
   expect(JSON.stringify(await readKept(page))).toContain("A long line about umbrellas.");
 });
@@ -292,9 +291,8 @@ test("the first screen plays", async ({ page }) => {
   expect(Number(await time.textContent())).toBeLessThan(6);
   await page.waitForTimeout(5200);
   await shoot(page, "home-played");
-  const designs = page.getByRole("group", { name: "Design" }).first();
   for (const name of ["Modern", "Compact", "Minimal", "Banner"]) {
-    await designs.getByText(name, { exact: true }).click();
+    await pick(page, "Design", name);
     await expect(page.locator(`.hero-sheet .rf-${name.toLowerCase()}`).first()).toBeVisible();
     await shoot(page, `home-${name.toLowerCase()}`);
   }
@@ -303,7 +301,7 @@ test("the first screen plays", async ({ page }) => {
 test("the first look plays on somebody's own page, also with the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openWith(page, kept(demoResume()));
-  await page.getByText("First look", { exact: true }).click();
+  await pick(page, "What the paper shows", "First look");
   await expect(page.locator(".stuck li").first()).toHaveText("Odile Fenwick");
   const time = page.locator("[data-time]");
   await expect(time).toHaveText("7.0");

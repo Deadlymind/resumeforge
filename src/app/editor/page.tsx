@@ -9,15 +9,20 @@ export const metadata: Metadata = {
   alternates: { canonical: "/editor/" },
 };
 
+const FIRST = ["source-serif-4-600", "source-sans-3-latin-400", "source-sans-3-latin-600"] as const;
+
 export default function EditorPage() {
   return (
     <>
+      {/* The typefaces of the example on the paper. The headings of the workspace are set in the same serif. */}
+      {FIRST.map((name) => (
+        <link key={name} rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href={`/fonts/${name}.woff2`} />
+      ))}
       <Header />
       <main id="content" className="editor">
         <h1 className="visually-hidden">Resume editor</h1>
-        <script dangerouslySetInnerHTML={{ __html: WAIT }} />
+        <script dangerouslySetInnerHTML={{ __html: `${WAIT};${FIT}` }} />
         <Editor />
-        <script dangerouslySetInnerHTML={{ __html: FIT }} />
       </main>
     </>
   );

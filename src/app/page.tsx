@@ -6,6 +6,7 @@ import { Hero } from "@/home/Hero";
 import { Reader } from "@/home/Reader";
 import { Footer } from "@/shell/Footer";
 import { Header } from "@/shell/Header";
+import { LargeType } from "@/shell/LargeType";
 import "@/home/home.css";
 
 const jsonLd = {
@@ -21,7 +22,7 @@ const jsonLd = {
 
 export default function HomePage() {
   return (
-    <>
+    <LargeType>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Header />
       <main id="content">
@@ -32,6 +33,6 @@ export default function HomePage() {
         <Closing />
       </main>
       <Footer />
-    </>
+    </LargeType>
   );
 }

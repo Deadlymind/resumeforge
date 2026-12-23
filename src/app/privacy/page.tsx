@@ -3,6 +3,7 @@ import { DesignNote } from "@/design/DesignSwitch";
 import { SITE } from "@/lib/site";
 import { Footer } from "@/shell/Footer";
 import { Header } from "@/shell/Header";
+import { LargeType } from "@/shell/LargeType";
 import { ClearWork } from "./ClearWork";
 import "../article.css";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <>
+    <LargeType>
       <Header />
       <main id="content" className="wrap article">
         <h1>Your resume never leaves your device</h1>
@@ -66,6 +67,6 @@ export default function PrivacyPage() {
         </dl>
       </main>
       <Footer />
-    </>
+    </LargeType>
   );
 }

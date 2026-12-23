@@ -133,6 +133,11 @@ html[data-waits] .bench:not([data-ready]) {
 .strip[data-tone="bad"] {
   background: color-mix(in srgb, var(--bad) 11%, var(--panel));
 }
+.strip-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 22px;
+}
 .strip .text-button {
   padding-block: 6px;
 }
@@ -208,7 +213,8 @@ html[data-waits] .bench:not([data-ready]) {
   align-items: center;
   min-height: 54px;
 }
-.write > [data-place] > .fold > .fold-head {
+/* In line with the other parts, which have a handle in front. */
+.write > [data-place] > .fold > .fold-head:not(:has(> .grip)) {
   padding-inline-start: 26px;
 }
 .fold-button {
@@ -218,7 +224,8 @@ html[data-waits] .bench:not([data-ready]) {
   gap: 2px 10px;
   min-width: 0;
   min-height: 46px;
-  padding: 6px 4px;
+  padding-block: 6px;
+  padding-inline: 0 4px;
   border: 0;
   background: transparent;
   text-align: start;
@@ -279,7 +286,6 @@ html[data-waits] .bench:not([data-ready]) {
   place-items: center;
   width: 26px;
   height: 40px;
-  margin-inline-start: -4px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -443,6 +449,10 @@ html[data-waits] .bench:not([data-ready]) {
 .photo-frame.is-rounded {
   border-radius: 12px;
 }
+/* The words for the shapes are written small in all languages. */
+.photo .segments span {
+  text-transform: capitalize;
+}
 .photo-tools {
   display: grid;
   gap: 8px;
@@ -576,8 +586,13 @@ button.note-text:hover {
   display: grid;
   gap: 14px;
   justify-items: start;
+  /* As wide as the paper, never the other way round. It stays in sight when a large paper is moved sideways. */
+  contain: inline-size;
+  position: sticky;
+  inset-inline-start: 24px;
+  justify-self: start;
   width: 100%;
-  max-width: 640px;
+  max-width: min(640px, 100cqi - 48px);
   padding-block-start: 8px;
 }
 .notes-below h2 {
@@ -639,6 +654,7 @@ button.note-text:hover {
   min-height: 0;
   overflow: auto scroll;
   overscroll-behavior: contain;
+  container-type: inline-size;
 }
 .desk-page,
 .look {
@@ -1297,7 +1313,7 @@ button.note-text:hover {
     gap: 9px;
     min-width: 0;
     min-height: 62px;
-    padding: 6px;
+    padding: 6px 2px;
     border: 0;
     background: transparent;
     color: var(--muted);
@@ -1327,6 +1343,19 @@ button.note-text:hover {
     margin-inline: 6px;
   }
 }
+/* "Предпросмотр" is a long word: on a phone it stands below its picture. */
+@media (max-width: 559px) {
+  .dock > [aria-pressed] {
+    flex-direction: column;
+    gap: 3px;
+    padding-block: 7px 5px;
+    font-size: 0.94rem;
+    line-height: 1.1;
+  }
+  .dock-page {
+    width: 19px;
+  }
+}
 @media (max-width: 559px) {
   .desk-page,
   .look {
@@ -1343,6 +1372,8 @@ button.note-text:hover {
     box-shadow: 0 1px 0 var(--line);
   }
   .notes-below {
+    inset-inline-start: 0;
+    max-width: 100cqi;
     padding-inline: 16px;
   }
   .desk-scroll:not([data-beside]) .look-side > * {

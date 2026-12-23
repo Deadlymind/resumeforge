@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FAQ } from "@/lib/faq";
 import { Footer } from "@/shell/Footer";
 import { Header } from "@/shell/Header";
+import { LargeType } from "@/shell/LargeType";
 import "../article.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ const jsonLd = {
 
 export default function FaqPage() {
   return (
-    <>
+    <LargeType>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Header />
       <main id="content" className="wrap article">
@@ -42,6 +43,6 @@ export default function FaqPage() {
         </div>
       </main>
       <Footer />
-    </>
+    </LargeType>
   );
 }

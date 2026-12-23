@@ -169,8 +169,8 @@ export function TextArea({ field, label, value, onChange, kind, rows = 4, placeh
   const id = useId();
   const ref = useRef<HTMLTextAreaElement>(null);
   const plain = kind === "list";
-  const act = (action: (area: HTMLTextAreaElement) => void) => () => {
-    if (ref.current) action(ref.current);
+  const act = (action: (area: HTMLTextAreaElement, onChange: (value: string) => void) => void) => {
+    if (ref.current) action(ref.current, onChange);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -197,14 +197,14 @@ export function TextArea({ field, label, value, onChange, kind, rows = 4, placeh
         {!plain && (
           <div className="field-tools">
             {kind === "points" && (
-              <button type="button" className="icon-button" aria-label="Toggle bullet list" title="Bullet list" onClick={act((area) => toggleBullets(area, onChange))}>
+              <button type="button" className="icon-button" aria-label="Toggle bullet list" title="Bullet list" onClick={() => act(toggleBullets)}>
                 <List size={18} strokeWidth={1.9} aria-hidden="true" />
               </button>
             )}
-            <button type="button" className="icon-button" aria-label="Bold" title="Bold (Ctrl+B)" onClick={act((area) => wrap(area, "**", onChange))}>
+            <button type="button" className="icon-button" aria-label="Bold" title="Bold (Ctrl+B)" onClick={() => act((area) => wrap(area, "**", onChange))}>
               <Bold size={17} strokeWidth={2} aria-hidden="true" />
             </button>
-            <button type="button" className="icon-button" aria-label="Italic" title="Italic (Ctrl+I)" onClick={act((area) => wrap(area, "*", onChange))}>
+            <button type="button" className="icon-button" aria-label="Italic" title="Italic (Ctrl+I)" onClick={() => act((area) => wrap(area, "*", onChange))}>
               <Italic size={17} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>

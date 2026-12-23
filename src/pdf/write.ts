@@ -15,6 +15,8 @@ export type Tag = "H1" | "H2" | "H3" | "P" | "LI" | "Figure" | "Artifact";
 export interface Letter {
   s: string;
   x: number;
+  /** How wide it is, for letters that no typeface here can draw. */
+  w?: number;
 }
 
 /** A line, or a part of one, in a single style. Points from the top left corner of the page. */
@@ -213,11 +215,14 @@ async function putFont(book: Book, ink: Ink, font: Sfnt): Promise<void> {
   book.put(ink.id, `<< /Type /Font /Subtype /Type0 /BaseFont /${name} /Encoding /Identity-H /DescendantFonts [${letters} 0 R] /ToUnicode ${map} 0 R >>`);
 }
 
-/** Half an em for every unseen letter; the real distance is set in the line itself. */
+/** For unseen letters that nobody has measured: half an em. */
 const unseenWidth = 500;
 
-/** A font without any outline. It carries the text of a line that is drawn as a picture. */
-async function putUnseen(book: Book, ink: Ink): Promise<void> {
+/**
+ * A font without any outline. It carries the text of a line that is drawn as a picture. Every letter has the width it has
+ * on the picture, or readers would see gaps and overlaps, and cut the words where there are none.
+ */
+async function putUnseen(book: Book, ink: Ink, widths: readonly number[]): Promise<void> {
   // The smallest font that readers accept: two empty glyphs, 1000 units to the em.
   const table = (size: number, fill: (data: DataView) => void): Uint8Array => {
     const bytes = new Uint8Array(size);
@@ -242,7 +247,7 @@ async function putUnseen(book: Book, ink: Ink): Promise<void> {
   for (let i = 0; i < count; i++) glyphs[i * 2 + 1] = 1;
   const same = await book.stream("", glyphs);
   const letters = book.add(
-    `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW ${unseenWidth} /CIDToGlyphMap ${same} 0 R >>`,
+    `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${name} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW ${unseenWidth} /W [1 [${widths.map(n).join(" ")}]] /CIDToGlyphMap ${same} 0 R >>`,
   );
   const map = await book.stream("", unicodeMap(ink.used));
   book.put(ink.id, `<< /Type /Font /Subtype /Type0 /BaseFont /${name} /Encoding /Identity-H /DescendantFonts [${letters} 0 R] /ToUnicode ${map} 0 R >>`);
@@ -313,8 +318,9 @@ export async function writePdf(sheets: readonly Sheet[], faces: Faces, about: Ab
     }
     return entry.ink;
   };
-  /** Letters without an outline get numbers of their own. */
+  /** Letters without an outline get numbers of their own, one for each width they have. */
   const unseen = new Map<string, number>();
+  const unseenWidths: number[] = [];
 
   const nodes: Node[] = [];
   /** What each page's marks, and each link, belong to. */
@@ -392,14 +398,16 @@ export async function writePdf(sheets: readonly Sheet[], faces: Faces, about: Ab
         out.push(`q\n${n(w)} 0 0 ${n(h)} ${n(x)} ${n(flip(y + h))} cm\n/I${id} Do\nQ`);
         const ink = inkFor("unseen", "UnseenLetters");
         fontsHere.add("unseen");
-        const letters = op.letters.map(({ s, x: at }) => {
-          let code = unseen.get(s);
+        const letters = op.letters.map(({ s, x: at, w: wide }) => {
+          const width = wide === undefined ? unseenWidth : Math.round((wide * 1000) / op.size);
+          const key = `${s} ${width}`;
+          let code = unseen.get(key);
           if (code === undefined) {
-            code = unseen.size + 1;
-            unseen.set(s, code);
+            code = unseenWidths.push(width);
+            unseen.set(key, code);
             ink.used.set(code, s);
           }
-          return { code, width: unseenWidth, x: at };
+          return { code, width, x: at };
         });
         out.push(`BT\n3 Tr\n/F${ink.id} ${n(op.size)} Tf\n1 0 0 1 ${n(letters[0]?.x ?? 0)} ${n(flip(op.y))} Tm\n${line(letters, op.size)}\n0 Tr\nET`);
       } else {
@@ -447,7 +455,7 @@ export async function writePdf(sheets: readonly Sheet[], faces: Faces, about: Ab
     );
   }
 
-  for (const { ink, font } of inks.values()) await (font ? putFont(book, ink, font) : putUnseen(book, ink));
+  for (const { ink, font } of inks.values()) await (font ? putFont(book, ink, font) : putUnseen(book, ink, unseenWidths));
 
   // Bullet points in a row are one list.
   const top: string[] = [];

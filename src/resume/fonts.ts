@@ -35,7 +35,7 @@ export const FONT_FAMILIES: Readonly<Record<string, FontFamily>> = {
     css: "RF Source Serif V",
     fallback: "serif",
     faces: files("source-serif-4v", FULL, ["latin", "latin-ext", "vietnamese"]),
-    letters: `${WEST} 100-17f 1a0-1a1 1af-1b0 218-21b 1ea0-1ef9`,
+    letters: `${WEST} 100-12b 12e-131 134-165 168-17f 1a0-1a1 1af-1b0 218-21b 1ea0-1ef9`,
     standIn: "source-sans",
   },
   inter: {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/shell/Footer";
 import { Header } from "@/shell/Header";
+import { LargeType } from "@/shell/LargeType";
 import "./article.css";
 
 export const metadata: Metadata = {
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <>
+    <LargeType>
       <Header />
       <main id="content" className="wrap article nothing">
         <div>
@@ -27,6 +28,6 @@ export default function NotFound() {
         <div className="nothing-sheet" aria-hidden="true" />
       </main>
       <Footer />
-    </>
+    </LargeType>
   );
 }

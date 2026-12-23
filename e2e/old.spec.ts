@@ -1,11 +1,10 @@
 // The resumes of the classic design are in here as well, whole, and the classic design keeps its own copy as it was.
 import { expect, type Page, test } from "@playwright/test";
 import { openReader, readPdf } from "./pdf";
-import { choose, dense, downloaded, oldResumes, oldStore, onPaper, openWith, paper, readKept, RESUME_MENU, saved, V1, V2 } from "./resumes";
+import { choose, dense, downloaded, field, oldResumes, oldStore, onPaper, openWith, paper, readKept, RESUME_MENU, saved, V1, V2, warning } from "./resumes";
 import { png } from "./samples";
 import { settle, shoot, watch } from "./site";
 
-const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
 const classicOf = (page: Page) => page.evaluate((key) => localStorage.getItem(key), V1);
 const picture = (size: number) => `data:image/png;base64,${png(size, size, (x, y) => [x % 256, y % 256, 90, 255]).buffer.toString("base64")}`;
 /** What a resume of the classic design prints. */
@@ -84,14 +83,14 @@ test("photos that do not fit twice into the storage are only kept once", async (
     seed ^= seed << 5;
     return seed & 255;
   };
-  const photos = [1, 2].map(() => `data:image/png;base64,${png(750, 500, () => [noise(), noise(), noise(), 255]).buffer.toString("base64")}`);
+  const photos = [1, 2].map(() => `data:image/png;base64,${png(700, 470, () => [noise(), noise(), noise(), 255]).buffer.toString("base64")}`);
   for (const photo of photos) expect(photo.length).toBeGreaterThan(1_400_000);
   await openWith(page, oldStore(oldResumes().map((one, i) => ({ ...one, basics: { ...one.basics, photo: photos[i] } }))));
   await expect(onPaper(page, "Ottilie Zwirn-Łódźka")).toBeVisible();
   await choose(page, RESUME_MENU, "Night shifts");
   await field(page, "Professional title").fill("Porter");
   await field(page, "Professional title").fill("Night Porter");
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(warning(page)).toHaveCount(0);
   await saved(page);
   expect(await page.evaluate((key) => (localStorage.getItem(key) ?? "").length, V2)).toBeLessThan(1_700_000);
   await page.reload();

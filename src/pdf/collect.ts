@@ -278,7 +278,7 @@ function textOps(run: Run, face: readonly Sfnt[], before: boolean, after: boolea
   return groups.map((group): TextOp => {
     const text = group.letters.map((one) => one.s).join("");
     // The file holds a line as the eye sees it, from left to right.
-    const seen: Letter[] = [...group.letters].sort((a, b) => a.left - b.left).map((one) => ({ s: one.s, x: one.left * PT }));
+    const seen = [...group.letters].sort((a, b) => a.left - b.left).flatMap(placed);
     const mixed = group.letters.some((one, i) => i > 0 && one.left < (group.letters[i - 1] as { left: number }).left - 0.01);
     return {
       t: "text",
@@ -295,6 +295,17 @@ function textOps(run: Run, face: readonly Sfnt[], before: boolean, after: boolea
       spoken: mixed ? text : undefined,
     };
   });
+}
+
+/** Scripts that run from right to left. */
+const LEFTWARDS = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/;
+
+/** A letter with its place. In a script that runs from right to left its accents stand before it: a file holds the line as the eye sees it. */
+function placed({ s, left, right }: Run["letters"][number]): Letter[] {
+  const [x, w] = [left * PT, (right - left) * PT];
+  const signs = Array.from(s);
+  if (signs.length < 2 || !LEFTWARDS.test(s)) return [{ s, x, w }];
+  return signs.reverse().map((sign, i) => ({ s: sign, x, w: i === signs.length - 1 ? w : 0 }));
 }
 
 /** Turns laid out pages into what the PDF writer needs. `alt` describes the photo. */

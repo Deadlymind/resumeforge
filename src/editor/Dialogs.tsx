@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useId, useMemo, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
 import { t } from "@/i18n";
 import { toast } from "@/kit";
 import { Dialog } from "@/parts/Dialog";
@@ -98,7 +98,7 @@ export function CompareWindow({ onClose }: WindowProps) {
   const id = useId();
   // A copy stands right behind the resume it was made from.
   const other = others.find((one) => one.id === chosen) ?? all[all.findIndex((one) => one.id === resume.id) - 1] ?? others[0];
-  const result = useMemo(() => other && compare(other, resume), [other, resume]);
+  const result = other && compare(other, resume);
   if (!other || !result) return null;
   return (
     <Dialog title="Compare two versions" onClose={onClose} wide>
