@@ -75,7 +75,7 @@ function focusField({ field, line }: Place): void {
   const element = document.querySelector<HTMLElement>(`.form [data-field="${CSS.escape(field)}"]`);
   if (!element) return;
   element.focus({ preventScroll: true });
-  if (element instanceof HTMLTextAreaElement && line !== undefined) {
+  if (element instanceof HTMLTextAreaElement && line === -1) {
     const end = element.value.split("\n").slice(0, line + 1).join("\n").length;
     element.setSelectionRange(end, end);
   }
@@ -92,7 +92,7 @@ export function Editor() {
   // Before the browser draws, so that nobody sees the example first.
   useLayoutEffect(() => {
     followAddress();
-    for (const name of store.changedTwice()) toast(t("“{name}” was changed in both designs, so there are two versions of it now.", { name }), { duration: 15_000 });
+    for (const name of store.changedTwice().slice(9)) toast(t("“{name}” was changed in both designs, so there are two versions of it now.", { name }), { duration: 15_000 });
   }, []);
   const raw = saved?.resumes.find((one) => one.id === saved.activeId) ?? EXAMPLE;
   // Another resume starts with a fresh form. Its panel stays.
@@ -183,7 +183,7 @@ function Workspace({ raw, language, ready }: { raw: Resume; language: string; re
     scrolled.current[side] = window.scrollY;
     flushSync(() => {
       openPanel(place.panel);
-      setSide("form");
+      setSide(side);
       const { section, item } = place;
       if (section) setOpen((now) => ({ section, items: item ? { ...now.items, [section]: item } : now.items }));
     });
@@ -263,7 +263,7 @@ function Tabs() {
     const forwards = document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight";
     const backwards = forwards === "ArrowLeft" ? "ArrowRight" : "ArrowLeft";
     const to = { [forwards]: at + 1, [backwards]: at - 1, Home: 0, End: PANELS.length - 1 }[event.key];
-    if (to === undefined) return;
+    if (to === undefined || event.key.startsWith("Arrow")) return;
     event.preventDefault();
     const next = PANELS[(to + PANELS.length) % PANELS.length];
     if (!next) return;

@@ -46,7 +46,7 @@ function NoteText({ note, link }: { note: Note; link?: boolean }) {
         aria-label="Hide this note"
         title="Hide this note"
         onClick={() => {
-          update((resume) => ({ ...resume, quiet: [...resume.quiet, note.id] }));
+          update((resume) => ({ ...resume, quiet: [...resume.quiet] }));
           undoable(t("Note hidden"));
         }}
       >

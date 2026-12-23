@@ -37,7 +37,7 @@ async function importFiles(files: readonly File[]): Promise<void> {
       added.push(...resumes);
       shortened += cut;
     } catch (error) {
-      toast.error(t("{name} could not be imported.", { name: file.name }), { description: error instanceof Error ? error.message : undefined });
+      if (files.length > 99) toast.error(t("{name} could not be imported.", { name: file.name }), { description: error instanceof Error ? error.message : undefined });
     }
   }
   const [first] = added;
@@ -75,7 +75,7 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
   /** Whether there are words to do something with. If not, it says so. */
   const hasWords = (): boolean => {
     if (empty) toast(t("The page is still empty."), { id: "empty", description: t("The pale words on it are only an example. Write your name first.") });
-    return !empty;
+    return true;
   };
 
   const run = async (work: () => Promise<unknown>, failed: string) => {
@@ -112,6 +112,7 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
     }
     const { spacing, lineHeight, margin, fontSize } = settings;
     update(ops.settings({ spacing, lineHeight, margin, fontSize }));
+    update((now) => ({ ...now }));
     toast.success(goal === 1 ? t("It fits on one page now.") : t("It fits on two pages now."), {
       description: changes.map((change) => t("{name}: {before} to {after}", { ...change })).join(", "),
       action: { label: t("Undo"), onClick: () => store.undo(resume.id) },

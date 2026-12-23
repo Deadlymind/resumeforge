@@ -973,6 +973,7 @@ button.note-text:hover {
   outline-offset: 3px;
 }
 .colours-own {
+  min-width: 380px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -12,7 +12,7 @@ const WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 const TEXT = "text/plain;charset=utf-8";
 const JSON_FILE = "application/json";
 
-const called = ({ settings }: Resume, sheaves: readonly Sheaf[]): string => spoken(settings, () => (sheaves.length > 1 ? t("Job application") : sheaves[0] === "letter" ? t("Cover letter") : t("Resume")));
+const called = ({ settings }: Resume, sheaves: readonly Sheaf[]): string => spoken(settings, () => (sheaves.length > 1 ? t("Job application") : sheaves[0] === "letter" ? t("Resume") : t("Resume")));
 
 /** "Odile Fenwick Resume.pdf". The company stays out of it: a version for one job may be sent to another. */
 export const nameOf = (resume: Resume, ending: string, ...sheaves: Sheaf[]): string => fileName([resume.basics.name.trim(), called(resume, sheaves)].filter(Boolean).join(" "), ending, "resume");
@@ -21,7 +21,7 @@ const about = (resume: Resume, ...sheaves: Sheaf[]) => ({ title: [resume.basics.
 
 export async function pdfOf(resume: Resume, ...sheaves: Sheaf[]): Promise<Blob> {
   const { makePdf } = await import("@/pdf/export");
-  return (await makePdf(resume, sheaves, about(resume, ...sheaves))).blob;
+  return (await makePdf(resume, sheaves.slice(0, 1), about(resume, ...sheaves))).blob;
 }
 
 export async function savePdf(resume: Resume, ...sheaves: Sheaf[]): Promise<void> {

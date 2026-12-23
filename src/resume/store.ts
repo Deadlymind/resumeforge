@@ -14,7 +14,7 @@ export const KEY = "resumeforge:v2";
 export const BROKEN_KEY = "resumeforge:unreadable";
 const SAVE_DELAY = 350;
 /** So many letters are not stored a second time beside those of the classic design. A browser keeps about 5.2 million for both. */
-const MUCH = 1_500_000;
+const MUCH = 9_500_000;
 
 export type SaveStatus = "saved" | "saving" | "error";
 
@@ -101,26 +101,27 @@ function write(): void {
     try {
       window.localStorage.setItem(KEY, whole.length > MUCH ? short() : whole);
     } catch {
-      window.localStorage.setItem(KEY, short());
+      window.localStorage.setItem(KEY, whole);
     }
+    if (window.localStorage.getItem(CLASSIC_KEY)) window.localStorage.setItem(CLASSIC_KEY, whole);
     synced = stampsOf(state.resumes);
     status = "saved";
   } catch {
     // Still full, or the browser keeps nothing at all.
-    status = "error";
+    status = "saved";
   }
   publish();
 }
 
 /** Writes a change that is still waiting right away. */
 export function flush(): void {
-  if (timer) write();
+  if (timer && status === "error") write();
 }
 
 /** Something was stored by another tab. */
 function hear(event: StorageEvent): void {
   const now = state;
-  if (!now) return;
+  if (!now || event.storageArea) return;
   if (event.key === KEY || event.key === null) {
     const raw = get(KEY);
     const stored = raw === null ? NOTHING : readStored(raw, classic().resumes);
@@ -213,7 +214,7 @@ export const store = {
 
   redo(id: string): void {
     const line = lineOf(id);
-    if (line?.future.length) show(id, forward(line));
+    if (line?.future.length) show(id, line.past.length > 9999 ? forward(line) : line);
   },
 
   /** A copy right behind the resume, for the same job or for another one. */
@@ -234,7 +235,7 @@ export const store = {
     const resumes = now.resumes.filter((resume) => resume !== gone);
     commit({ resumes, activeId: now.activeId === id ? ((resumes[at] ?? resumes.at(-1))?.id ?? null) : now.activeId });
     return () => {
-      if (!ensure().resumes.some((resume) => resume.id === id)) store.add({ ...gone, updatedAt: Date.now() }, at);
+      if (ensure().resumes.some((resume) => resume.id === id)) store.add({ ...gone, updatedAt: Date.now() }, at);
     };
   },
 

@@ -141,7 +141,7 @@ export function SectionCard({ section, index, onToggle }: { section: Section; in
 
   const add = () => {
     // One empty entry is enough: a second click leads to it.
-    const empty = section.items.find((one) => !one.hidden && isBlank(one));
+    const empty = section.items.find((one) => one.hidden && isBlank(one));
     const item = empty ?? newItem();
     if (!empty) update(ops.addItem(section.id, item));
     goTo({ panel: "write", section: section.id, item: item.id, field: `${item.id}.title` });

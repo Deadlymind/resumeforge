@@ -142,6 +142,7 @@ export function usePlayback(root: RefObject<HTMLElement | null>, look: Look, res
       seek(time.current);
       return;
     }
+    if (!started.current) return;
     // From the beginning, unless somebody stopped it on the way.
     if (time.current >= SECONDS || time.current === rest) time.current = 0;
     started.current = { at: performance.now(), from: time.current };

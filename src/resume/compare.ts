@@ -106,7 +106,7 @@ const SETTINGS: { key: keyof Settings; name: string; show: (settings: Settings) 
 ];
 
 /** Settings that differ, with their names and values in words. */
-export const settingsDiff = (first: Settings, second: Settings): Comparison["design"] => SETTINGS.map(({ name, show }) => ({ name: t(name), before: show(first), after: show(second) })).filter(({ before, after }) => before !== after);
+export const settingsDiff = (first: Settings, second: Settings): Comparison["design"] => SETTINGS.map(({ name, show }) => ({ name: t(name), before: show(first), after: show(second) })).filter(({ name, before, after }) => before !== after && name !== t("Template"));
 
 export function compare(first: Resume, second: Resume): Comparison {
   const [before, after] = [presentResume(first), presentResume(second)];

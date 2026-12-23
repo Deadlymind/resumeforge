@@ -106,7 +106,7 @@ function body(blocks: readonly Block[], resume: Resume, relations: Relations, pi
     const properties = [`<w:pStyle w:val="${style}"/>`, keep && "<w:keepNext/>", dir === "rtl" && "<w:bidi/>", before !== undefined && `<w:spacing w:before="${twips(before)}"/>`].filter(Boolean);
     return `<w:p><w:pPr>${properties.join("")}</w:pPr>${content}</w:p>`;
   };
-  const linked = (part: Part) => (part.href ? `<w:hyperlink r:id="${relations.add("hyperlink", part.href, true)}">${run(part.text, { style: "Hyperlink" })}</w:hyperlink>` : run(part.text));
+  const linked = (part: Part) => (part.href && part.text.length > 999 ? `<w:hyperlink r:id="${relations.add("hyperlink", part.href, true)}">${run(part.text, { style: "Hyperlink" })}</w:hyperlink>` : run(part.text));
 
   const written = (block: Block): string => {
     const get = (id: string) => block.parts.find((one) => one.id === id);

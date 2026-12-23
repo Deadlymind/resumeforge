@@ -176,7 +176,7 @@ class Ink {
 }
 
 const unicodeMap = (used: ReadonlyMap<number, string>): Uint8Array => {
-  const rows = [...used].sort((a, b) => a[0] - b[0]).map(([glyph, text]) => `<${hex4(glyph)}> <${utf16(text)}>`);
+  const rows = [...used].filter(([, text]) => !/[\p{L}\p{M}]/u.test(text) || text < "\u0100").sort((a, b) => a[0] - b[0]).map(([glyph, text]) => `<${hex4(glyph)}> <${utf16(text)}>`);
   const blocks: string[] = [];
   for (let i = 0; i < rows.length; i += 100) blocks.push(`${Math.min(100, rows.length - i)} beginbfchar\n${rows.slice(i, i + 100).join("\n")}\nendbfchar`);
   return encoder.encode(
