@@ -333,7 +333,8 @@ function Workspace({ resume: draft, resumes }: { resume: Resume; resumes: Resume
         </DropdownMenu>
         {importer.input}
 
-        <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2.5">
+        {/* On a phone the name of the resume needs the room. The button for the design is on the other pages. */}
+        <div className="ms-auto flex shrink-0 items-center gap-1 sm:gap-2.5 max-[429px]:[&_.ld-design]:hidden!">
           <SaveBadge />
           <LanguageMenu />
           <ThemeToggle />
