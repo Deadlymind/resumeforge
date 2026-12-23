@@ -366,11 +366,16 @@ test("the first screen plays", async ({ page }) => {
   await page.goto("/");
   await settle(page);
   const time = page.locator("[data-time]").first();
+  const at = async () => Number(await time.textContent());
+  // It rests where something can be seen, starts from the beginning, and stops after seven seconds by itself.
+  expect(await at()).toBeGreaterThan(4);
   await page.getByRole("button", { name: "Play" }).click();
+  await expect.poll(at).toBeLessThan(2);
   await page.waitForTimeout(2600);
   await shoot(page, "home-playing");
-  expect(Number(await time.textContent())).toBeLessThan(6);
-  await page.waitForTimeout(5200);
+  expect(await at()).toBeGreaterThan(2);
+  await expect(time).toHaveText("7.0");
+  await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await shoot(page, "home-played");
   for (const name of ["Modern", "Compact", "Minimal", "Banner"]) {
     await pick(page, "Design", name);
@@ -457,13 +462,13 @@ test.describe("on a phone", () => {
   test("the first screen plays without scrolling, and the page follows the eye", async ({ page }) => {
     await page.goto("/");
     await settle(page);
-    /** Where the spot stands in the window, as shares of its width and height. */
+    /** Where the spot stands in the window, as shares of its width and height, and how many words have been read. */
     const spot = () =>
       page.evaluate(() => {
         const box = (css: string) => (document.querySelector(css) as HTMLElement).getBoundingClientRect();
         const [root, pane, sheet] = [document.querySelector(".hero") as HTMLElement, box(".hero-page"), box(".hero-sheet")];
         const at = (name: string) => Number(root.style.getPropertyValue(name));
-        return { x: (sheet.left + at("--x") * sheet.width - pane.left) / pane.width, y: (sheet.top + at("--y") * sheet.height - pane.top) / pane.height };
+        return { x: (sheet.left + at("--x") * sheet.width - pane.left) / pane.width, y: (sheet.top + at("--y") * sheet.height - pane.top) / pane.height, read: at("--n") };
       });
     for (const lang of ["en", "ar"]) {
       if (lang !== "en") {
@@ -475,11 +480,15 @@ test.describe("on a phone", () => {
       const play = page.locator(".hero .clock-play");
       await expect(play).toBeInViewport({ ratio: 1 });
       await play.tap();
+      const words: number[] = [];
       for (let i = 0; i < 4; i++) {
         await page.waitForTimeout(700);
-        const { x, y } = await spot();
+        const { x, y, read } = await spot();
         expect([x > 0 && x < 1, y > 0 && y < 1], `${lang}: the spot stands at ${x.toFixed(2)} and ${y.toFixed(2)}`).toEqual([true, true]);
+        words.push(read);
       }
+      // Four words in a second.
+      expect((words.at(-1) as number) - (words[0] as number), `${lang}: words read in two seconds`).toBeGreaterThan(4);
       await play.tap();
       await shoot(page, `phone-playing-${lang}`);
     }

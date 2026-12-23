@@ -97,7 +97,6 @@ export const FONT_FAMILIES: Readonly<Record<string, FontFamily>> = {
 export interface FontPair {
   id: string;
   label: string;
-  note: string;
   heading: string;
   body: string;
   /** Some faces look smaller at the same size, so they get a small boost. */
@@ -105,14 +104,14 @@ export interface FontPair {
 }
 
 export const FONT_PAIRS: readonly FontPair[] = [
-  { id: "source", label: "Source Serif + Source Sans", note: "Bookish headings, clear text", heading: "source-serif-4", body: "source-sans", scale: 1.06 },
-  { id: "editorial", label: "Source Serif + Inter", note: "Serif headings, sans text", heading: "source-serif-4", body: "inter", scale: 1 },
-  { id: "source-serif", label: "Source Serif", note: "Bookish serif", heading: "source-serif-4", body: "source-serif-4", scale: 1.02 },
-  { id: "garamond", label: "EB Garamond", note: "Traditional serif", heading: "eb-garamond", body: "eb-garamond", scale: 1.12 },
-  { id: "elegant", label: "Playfair + Lato", note: "High-contrast headings", heading: "playfair-display", body: "lato", scale: 1.02 },
-  { id: "inter", label: "Inter", note: "Clean sans serif", heading: "inter", body: "inter", scale: 1 },
-  { id: "dm-sans", label: "DM Sans", note: "Friendly geometric", heading: "dm-sans", body: "dm-sans", scale: 1 },
-  { id: "lato", label: "Lato", note: "Warm humanist sans", heading: "lato", body: "lato", scale: 1.02 },
+  { id: "source", label: "Source Serif + Source Sans", heading: "source-serif-4", body: "source-sans", scale: 1.06 },
+  { id: "editorial", label: "Source Serif + Inter", heading: "source-serif-4", body: "inter", scale: 1 },
+  { id: "source-serif", label: "Source Serif", heading: "source-serif-4", body: "source-serif-4", scale: 1.02 },
+  { id: "garamond", label: "EB Garamond", heading: "eb-garamond", body: "eb-garamond", scale: 1.12 },
+  { id: "elegant", label: "Playfair + Lato", heading: "playfair-display", body: "lato", scale: 1.02 },
+  { id: "inter", label: "Inter", heading: "inter", body: "inter", scale: 1 },
+  { id: "dm-sans", label: "DM Sans", heading: "dm-sans", body: "dm-sans", scale: 1 },
+  { id: "lato", label: "Lato", heading: "lato", body: "lato", scale: 1.02 },
 ];
 
 export const getFontPair = (id: string): FontPair => FONT_PAIRS.find((pair) => pair.id === id) ?? (FONT_PAIRS.find((pair) => pair.id === "inter") as FontPair);
