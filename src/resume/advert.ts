@@ -51,6 +51,12 @@ const FILLER: Record<string, string> = {
   ru: "опыт опыта лет год года команда команде команду работа работы работе должность вакансия компания компании обязанности обязанность задачи навыки знание знания требования условия ищем предлагаем зарплата график полный занятость кандидат желательно плюсом образование уровень",
   uk: "досвід досвіду років рік року команда команді команду робота роботи роботі посада вакансія компанія компанії обов'язки завдання навички знання вимоги умови шукаємо пропонуємо зарплата графік повна зайнятість кандидат бажано плюсом освіта рівень",
 };
+/** Words that only join others to one name: "atención al cliente", "permis de conduire", "uprawnienia na wózki". */
+const JOINS = new Set("de para del della dello dell dei degli delle di da do dos das du des d la le les el los las al ai alla alle per van voor na po od z ze w по на в с для от із з до від".split(" "));
+const joins = (word: string): boolean => JOINS.has(word.toLowerCase());
+/** Vietnamese writes every syllable on its own, so its names have more words. */
+const VIETNAMESE = /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i;
+
 const sets = new Map<string, Set<string>>();
 const setOf = (list: Record<string, string>, language: string): Set<string> => {
   const key = `${list === SMALL ? "s" : "f"}${language}`;
@@ -203,6 +209,9 @@ export function termsOf(advert: string, most = 24): { text: string; count: numbe
   const read = lines.map((line) => ({ ...line, tokens: tokens(line.text) }));
   const found = new Map<string, { text: string; count: number; score: number }>();
   const covered = new Set<string>();
+  /** The words of known skills only, and the words of each point that was taken. */
+  const named = new Set<string>();
+  const taken: Set<string>[] = [];
   const add = (text: string, score: number, count = 1, id = idOf(text)) => {
     if (!id) return;
     const old = found.get(id);
@@ -228,7 +237,11 @@ export function termsOf(advert: string, most = 24): { text: string; count: numbe
       // As the advert writes it: that is what somebody searches the resumes for.
       shown ||= line.text.slice(name.at.from, name.at.to);
       score = Math.max(score, (common ? 1.2 : 4) + (line.wanted ? 1 : 0));
-      for (const token of line.tokens) if (token.from >= name.at.from && token.to <= name.at.to) covered.add(stem(token.text));
+      for (const token of line.tokens) {
+        if (token.from < name.at.from || token.to > name.at.to) continue;
+        covered.add(stem(token.text));
+        named.add(stem(token.text));
+      }
     }
     if (count) add(shown, score + Math.min(count, 4) * 0.4, count, idOf(names[0] as string));
   }
@@ -243,24 +256,30 @@ export function termsOf(advert: string, most = 24): { text: string; count: numbe
     for (const piece of pieces) {
       const text = piece.trim().replace(LEAD, "").replace(TAIL, "").trim();
       // Small words inside split it once more: "work with designers on our design system".
+      const every = tokens(text);
+      const oneName = language !== "en" && every.length < 7 && every.some((word) => joins(word.text)) && every.every((word) => joins(word.text) || !small.has(word.text.toLowerCase()));
       const parts: Token[][] = [[]];
-      for (const word of tokens(text)) {
-        if (small.has(word.text.toLowerCase())) parts.push([]);
+      for (const word of every) {
+        if (small.has(word.text.toLowerCase()) && !oneName) parts.push([]);
         else (parts.at(-1) as Token[]).push(word);
       }
       const whole = parts.length === 1;
+      const weak = (word: Token) => noise(word.text) || (oneName && joins(word.text));
       for (const words of parts) {
-        while (words[0] && noise(words[0].text)) words.shift();
-        while (words.length && noise((words.at(-1) as Token).text)) words.pop();
+        while (words[0] && weak(words[0])) words.shift();
+        while (words.length && weak(words.at(-1) as Token)) words.pop();
         const [begin, end] = [words[0], words.at(-1)];
-        if (!begin || !end || words.length > 3) continue;
-        const known = words.filter((word) => covered.has(stem(word.text))).length;
-        if (known && words.length - known < 2) continue;
+        const main = words.filter((word) => !(oneName && joins(word.text))).map((word) => stem(word.text));
+        if (!begin || !end || main.length > (VIETNAMESE.test(text) ? 7 : 3)) continue;
+        // "Excel macros" when Excel is there already, or the same words once more. "Route planning" beside "Budget planning" stays.
+        const known = main.filter((word) => named.has(word)).length;
+        if ((known && main.length - known < 2) || taken.some((term) => main.every((word) => term.has(word)))) continue;
         if (words.length === 1) {
           const abbreviation = begin.text.length > 1 && begin.text === begin.text.toUpperCase() && /\p{L}/u.test(begin.text);
           if (!abbreviation && (begin.text.length < (whole ? 4 : 6) || /^\d/.test(begin.text) || (language === "de" && !/^\p{Lu}/u.test(begin.text)) || (!whole && (language || "en") === "en"))) continue;
         }
         add(text.slice(begin.from, end.to), (whole ? 2.4 : 1.6) + (words.length > 1 ? 0.5 : 0));
+        taken.push(new Set(main));
         for (const word of words) covered.add(stem(word.text));
       }
     }
@@ -323,7 +342,7 @@ export function placesOf(term: string, blocks: readonly Block[]): Place[] {
         continue;
       }
       const words = tokens(part.text);
-      const hit = names.map((name) => find(name, words)).find(Boolean) ?? find(names[0] as string[], words, true);
+      const hit = names.map((name) => find(name, words)).find(Boolean) ?? find((names[0] as string[]).filter((word) => !joins(word)), words, true);
       if (hit) out.push({ block: block.key, part: part.id, ...hit });
     }
   }

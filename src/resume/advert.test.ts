@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { afterEach, describe, expect, it } from "vitest";
+import { setDictionary } from "../i18n";
 import { checkAdvert, languageOf, placesOf, termsOf } from "./advert";
 import { NO_JOB } from "./defaults";
 import { blocksOf, outlineOf } from "./outline";
+import { presentResume } from "./presentation";
 import { demoResume } from "./sample";
 import type { Job } from "./types";
 
@@ -24,6 +27,13 @@ describe("the terms of an advert", () => {
     expect(terms("")).toEqual([]);
     expect(terms("  \n - \n")).toEqual([]);
   });
+  it("keep a name together that is joined by small words", () => {
+    // Spanish, French, Polish and Vietnamese write one skill as several words.
+    expect(terms("Lo que traes:\n- Atención al cliente\n- Carné de carretillero\n- Trabajo en equipo con los proveedores")).toEqual(expect.arrayContaining(["Atención al cliente", "Carné de carretillero"]));
+    expect(terms("Votre profil :\n- Permis de conduire\n- Gestion des stocks et de la caisse")).toEqual(expect.arrayContaining(["Permis de conduire", "Gestion des stocks"]));
+    expect(terms("Wymagania:\n- Obsługa klienta\n- Uprawnienia na wózki widłowe")).toEqual(expect.arrayContaining(["Obsługa klienta", "Uprawnienia na wózki widłowe"]));
+    expect(terms("Yêu cầu:\n- Lập kế hoạch ngân sách\n- Chăm sóc khách hàng")).toEqual(expect.arrayContaining(["Lập kế hoạch ngân sách", "Chăm sóc khách hàng"]));
+  });
   it("tells the language of an advert", () => {
     expect(languageOf("Wir suchen eine Person mit Erfahrung im Kundenservice und Freude an der Arbeit")).toBe("de");
     expect(languageOf("We are looking for somebody with experience in customer service and a love of the work")).toBe("en");
@@ -34,6 +44,19 @@ describe("the check", () => {
   it("finds four of the six things the example advert asks for", () => {
     const { job } = demoResume();
     expect(check(job).sort()).toEqual(["Budget planning: no", "Customer service: yes", "Data protection: yes", "Forklift licence: no", "Inventory databases: yes", "Staff rotas: yes"]);
+  });
+  describe("finds the same four of six in every language", () => {
+    afterEach(() => setDictionary("en", {}));
+    const folder = "public/locales";
+    for (const file of readdirSync(folder).filter((name) => /^[a-z]{2}\.json$/.test(name) && name !== "en.json")) {
+      it(file.slice(0, 2), () => {
+        setDictionary(file.slice(0, 2), JSON.parse(readFileSync(`${folder}/${file}`, "utf8")));
+        const resume = presentResume(demoResume());
+        const found = checkAdvert(resume.job, outlineOf(resume));
+        expect(found.filter((term) => term.places.length).map((term) => term.text)).toHaveLength(4);
+        expect(found.filter((term) => !term.places.length).map((term) => term.text)).toHaveLength(2);
+      });
+    }
   });
   it("knows the same thing in other forms and under its other names", () => {
     // The resume says "data protection" and "queue".
