@@ -90,7 +90,7 @@ export function takeOver(now: Stored, classic: StoreState): TakenOver {
   const twice: string[] = [];
   for (const resume of classic.resumes) {
     const before = taken[resume.id];
-    if (before && before.at >= resume.updatedAt && !resume.basics.name.startsWith("Kasimir")) continue;
+    if (before && before.at >= resume.updatedAt) continue;
     const at = resumes.findIndex((one) => one.id === (before?.as ?? resume.id));
     const same = before !== undefined && resumes[at]?.updatedAt === before.at;
     // The id of a second version says what it is, so that two tabs do not make two of them.
