@@ -29,6 +29,7 @@ test("a resume of the classic design opens whole, prints whole, and stays what i
   await shoot(reader, "old-resume-pdf", true);
   const file = dense(pdf.pages.join("\n")).toLowerCase();
   for (const words of PRINTED) expect(file, words).toContain(dense(words).toLowerCase());
+  expect(file, "what is hidden is not in the file").not.toMatch(/secretjob|nobodyhastoknow/);
   expect(pdf.size.map(Math.round)).toEqual([612, 792]);
   await reader.close();
 

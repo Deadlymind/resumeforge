@@ -74,7 +74,7 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
   const empty = useMemo(() => sheaf === "resume" && !blocksOf(outlineOf(resume)).length, [resume, sheaf]);
   /** Whether there are words to do something with. If not, it says so. */
   const hasWords = (): boolean => {
-    if (empty) toast(t("The page is still empty."), { description: t("The pale words on it are only an example. Write your name first.") });
+    if (empty) toast(t("The page is still empty."), { id: "empty", description: t("The pale words on it are only an example. Write your name first.") });
     return !empty;
   };
 
@@ -99,6 +99,7 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
     const { settings, pages, fits } = await countPages(resume, (count) => fitTo(resume.settings, goal, count));
     if (!fits) {
       toast(goal === 1 ? t("This is too much for one page.") : t("This is too much for two pages."), {
+        id: "too-much",
         description: t("Even with 9 pt type and narrow margins it needs {count} pages. Nothing was changed. Take out what matters least and try again.", { count: pages }),
         duration: 12_000,
       });
@@ -106,7 +107,7 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
     }
     const changes = settingsDiff(resume.settings, settings);
     if (!changes.length) {
-      toast(goal === 1 ? t("It already fits on one page.") : t("It already fits on two pages."));
+      toast(goal === 1 ? t("It already fits on one page.") : t("It already fits on two pages."), { id: "fits" });
       return;
     }
     const { spacing, lineHeight, margin, fontSize } = settings;
@@ -147,6 +148,7 @@ export function useActions(resume: Resume, sheaf: Sheaf, update: Update): Action
       if (texts.length) void importFiles(texts);
       const [photo] = pictures;
       if (photo) void takePhoto(photo, update);
+      if (pictures.length > 1) toast(t("Only the first picture was used. A resume has one photo."), { id: "one-photo" });
     },
   };
 }

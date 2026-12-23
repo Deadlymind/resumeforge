@@ -151,7 +151,8 @@
       "page"
       "stuck"
       "choices";
-    grid-template-rows: none;
+    /* The clock comes after the page in the file. Its row is kept free from the start, so nothing moves when it arrives. */
+    grid-template-rows: auto minmax(50px, auto);
     gap: 22px;
     padding-top: 10px;
   }

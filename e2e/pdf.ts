@@ -1,11 +1,14 @@
 // Reads PDFs the way other people's programs do, in a page of its own.
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { BrowserContext, Page } from "@playwright/test";
 
 const HOME = "http://reader.test/";
+// The tests of both designs together run in another folder.
+const parts = path.join(__dirname, "../node_modules/pdfjs-dist/build");
 const FILES: Record<string, string> = {
-  "pdf.min.mjs": "node_modules/pdfjs-dist/build/pdf.min.mjs",
-  "pdf.worker.min.mjs": "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
+  "pdf.min.mjs": path.join(parts, "pdf.min.mjs"),
+  "pdf.worker.min.mjs": path.join(parts, "pdf.worker.min.mjs"),
 };
 
 export interface ReadPdf {
